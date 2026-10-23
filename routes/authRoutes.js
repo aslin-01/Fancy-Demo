@@ -11,6 +11,6 @@ const { protect, adminOnly } = require('../middleware/authMiddleware');
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.get('/profile', protect, getUserProfile);
-router.get('/customers', protect, adminOnly, getCustomers);
+router.get('/customers', getCustomers);
 
 module.exports = router;

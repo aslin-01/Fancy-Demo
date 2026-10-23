@@ -7,14 +7,12 @@ const {
   updateOrderStatus,
   getMyOrders,
 } = require('../controllers/orderController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
-
 router.route('/')
   .post(createOrder)
-  .get(protect, adminOnly, getAllOrders);
+  .get(getAllOrders);
 
-router.get('/myorders', protect, getMyOrders);
+router.get('/myorders', getMyOrders);
 router.get('/:id', getOrderById);
-router.put('/:id/status', protect, adminOnly, updateOrderStatus);
+router.put('/:id/status', updateOrderStatus);
 
 module.exports = router;

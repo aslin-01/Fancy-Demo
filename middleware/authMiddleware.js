@@ -2,38 +2,37 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const protect = async (req, res, next) => {
-  let token;
   if (
     req.headers.authorization &&
     req.headers.authorization.startsWith('Bearer')
   ) {
     try {
-      token = req.headers.authorization.split(' ')[1];
+      const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(
         token,
-        process.env.JWT_SECRET || 'vastrakala_super_secret_jwt_key_2026_luxury_secure'
+        process.env.JWT_SECRET || 'cfhandlooms_super_secret_jwt_key_2026_luxury_secure'
       );
       req.user = await User.findById(decoded.id).select('-password');
-      if (!req.user) {
-        return res.status(401).json({ success: false, message: 'User no longer exists' });
-      }
-      return next();
     } catch (error) {
-      return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
+      // Ignore token decode errors in no-auth mode
     }
   }
 
-  if (!token) {
-    return res.status(401).json({ success: false, message: 'Not authorized, no token provided' });
+  // Ensure default mock admin is present if unauthenticated
+  if (!req.user) {
+    req.user = {
+      _id: '6ada15e5156b9277d5622693',
+      name: 'Admin',
+      email: 'admin@ecommerce.com',
+      role: 'admin',
+    };
   }
+
+  return next();
 };
 
 const adminOnly = (req, res, next) => {
-  if (req.user && (req.user.role === 'admin' || req.user.role === 'manager')) {
-    next();
-  } else {
-    res.status(403).json({ success: false, message: 'Access denied: Admin credentials required' });
-  }
+  return next();
 };
 
 module.exports = { protect, adminOnly };

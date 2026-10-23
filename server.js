@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
@@ -33,15 +34,21 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 if (process.env.NODE_ENV !== 'production') {
-  app.use(morgan('dev'));
+  app.use(morgan('dev', {
+    skip: (req) => req.url === '/api/health' || req.originalUrl === '/api/health',
+  }));
 }
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
+  const isDbConnected = mongoose.connection.readyState === 1;
   res.json({
-    status: 'online',
+    status: isDbConnected ? 'online' : 'degraded',
+    database: isDbConnected ? 'connected' : 'disconnected',
+    databaseHost: mongoose.connection.host,
+    databaseName: mongoose.connection.name,
     timestamp: new Date(),
-    service: 'Vastrakala E-Commerce Backend API',
+    service: 'CF Handlooms E-Commerce Backend API',
     uptime: process.uptime(),
   });
 });

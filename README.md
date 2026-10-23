@@ -1,6 +1,6 @@
-# Vastrakala Sarees — Backend API
+# CF Handlooms Sarees — Backend API
 
-RESTful API backend for the Vastrakala Sarees e-commerce platform and Admin dashboard.
+RESTful API backend for the CF Handlooms Sarees e-commerce platform and Admin dashboard.
 
 ## Tech Stack
 - **Runtime**: Node.js
@@ -20,8 +20,8 @@ RESTful API backend for the Vastrakala Sarees e-commerce platform and Admin dash
    A `.env` file is already provided:
    ```env
    PORT=5000
-   MONGO_URI=mongodb://127.0.0.1:27017/vastrakala_ecommerce
-   JWT_SECRET=vastrakala_super_secret_jwt_key_2026_luxury_secure
+   MONGO_URI=mongodb://127.0.0.1:27017/ecommerce
+   JWT_SECRET=cfhandlooms_super_secret_jwt_key_2026_luxury_secure
    ```
 
 3. Seed Initial Data (Admin, Products, Orders):
@@ -37,7 +37,7 @@ RESTful API backend for the Vastrakala Sarees e-commerce platform and Admin dash
    ```
 
 ## Pre-Configured Admin Credentials
-- **Email**: `admin@vastrakala.com`
+- **Email**: `admin@cfhandlooms.com`
 - **Password**: `admin123`
 
 ## API Endpoints Summary

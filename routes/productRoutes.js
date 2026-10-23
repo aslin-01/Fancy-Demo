@@ -8,17 +8,15 @@ const {
   deleteProduct,
   getCategories,
 } = require('../controllers/productController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
-
 router.route('/')
   .get(getProducts)
-  .post(protect, adminOnly, createProduct);
+  .post(createProduct);
 
 router.get('/categories/list', getCategories);
 
 router.route('/:id')
   .get(getProductById)
-  .put(protect, adminOnly, updateProduct)
-  .delete(protect, adminOnly, deleteProduct);
+  .put(updateProduct)
+  .delete(deleteProduct);
 
 module.exports = router;

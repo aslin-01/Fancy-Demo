@@ -1,13 +1,34 @@
 const mongoose = require('mongoose');
 
+const LOCAL_FALLBACK_URI = 'mongodb://127.0.0.1:27017/ecommerce';
+
 const connectDB = async () => {
+  const primaryUri = process.env.MONGO_URI || LOCAL_FALLBACK_URI;
+  const isRemote = !primaryUri.includes('127.0.0.1') && !primaryUri.includes('localhost');
+
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/vastrakala_ecommerce');
+    const conn = await mongoose.connect(primaryUri, {
+      serverSelectionTimeoutMS: 5000,
+    });
     console.log(`✅ MongoDB Connected: ${conn.connection.host} / ${conn.connection.name}`);
+    return conn;
   } catch (error) {
-    console.error(`❌ MongoDB Connection Error: ${error.message}`);
-    console.warn('⚠️ Please ensure MongoDB is running locally on port 27017 or provide MONGO_URI in .env');
-    // Do not exit process in development to allow server to provide clear status responses
+    console.error(`❌ Primary MongoDB Connection Error: ${error.message}`);
+
+    if (isRemote) {
+      console.log('🔄 Attempting fallback to local MongoDB (127.0.0.1:27017)...');
+      try {
+        const localConn = await mongoose.connect(LOCAL_FALLBACK_URI, {
+          serverSelectionTimeoutMS: 3000,
+        });
+        console.log(`✅ MongoDB Connected to Local Fallback: ${localConn.connection.host} / ${localConn.connection.name}`);
+        return localConn;
+      } catch (localError) {
+        console.error(`❌ Local MongoDB Fallback Error: ${localError.message}`);
+      }
+    }
+
+    console.warn('⚠️ Please ensure MongoDB is running locally on port 27017 or whitelist 0.0.0.0/0 in MongoDB Atlas.');
   }
 };
 
