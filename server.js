@@ -6,11 +6,12 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
-const authRoutes = require('./routes/authRoutes');
-const productRoutes = require('./routes/productRoutes');
-const orderRoutes = require('./routes/orderRoutes');
+const authRoutes      = require('./routes/authRoutes');
+const productRoutes   = require('./routes/productRoutes');
+const orderRoutes     = require('./routes/orderRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const attributeRoutes = require('./routes/attributeRoutes');
+const exchangeRoutes  = require('./routes/exchangeRoutes');
 
 process.on('uncaughtException', (err) => {
   console.error('CRITICAL UNCAUGHT EXCEPTION:', err);
@@ -55,11 +56,12 @@ app.get('/api/health', (req, res) => {
 });
 
 // Mount Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/auth',       authRoutes);
+app.use('/api/products',   productRoutes);
+app.use('/api/orders',     orderRoutes);
+app.use('/api/dashboard',  dashboardRoutes);
 app.use('/api/attributes', attributeRoutes);
+app.use('/api/exchanges',  exchangeRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);
@@ -67,9 +69,10 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, () => {
-  console.log(`?? Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`);
-  console.log(`?? API Health Check: http://localhost:${PORT}/api/health`);
+  console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`);
+  console.log(`💊 API Health Check: http://localhost:${PORT}/api/health`);
+  console.log(`🔄 Exchange API:     http://localhost:${PORT}/api/exchanges`);
 });
 
 server.keepAliveTimeout = 65000;
-server.headersTimeout = 66000;
+server.headersTimeout   = 66000;
