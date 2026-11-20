@@ -60,6 +60,17 @@ const getProductById = async (req, res) => {
     }
     if (!product) {
       product = await Product.findOne({ sku: req.params.id.toUpperCase() });
+      if (!product && req.params.id) {
+        const decoded = decodeURIComponent(req.params.id).trim();
+        const slugName = decoded.replace(/-[0-9]{3,6}$/, '').replace(/-/g, ' ').trim();
+        product = await Product.findOne({
+          $or: [
+            { sku: new RegExp(`^${decoded}$`, 'i') },
+            { name: new RegExp(`^${decoded}$`, 'i') },
+            { name: new RegExp(`^${slugName}$`, 'i') },
+          ],
+        });
+      }
     }
 
     if (!product) {
@@ -83,6 +94,7 @@ const createProduct = async (req, res) => {
       category,
       fabric,
       color,
+      colors,
       occasion,
       price,
       mrp,
@@ -96,6 +108,7 @@ const createProduct = async (req, res) => {
       washCare,
       inStock,
       stockCount,
+      lowStockAlert,
       isBestSeller,
       isNewArrival,
     } = req.body;
@@ -111,12 +124,13 @@ const createProduct = async (req, res) => {
       category: category || 'Silk',
       fabric: fabric || 'Pure Silk',
       color: color || 'Multicolor',
+      colors: Array.isArray(colors) ? colors : [],
       occasion: occasion || 'Festive',
       price: Number(price),
       mrp: Number(mrp || price),
       rating: Number(rating) || 4.5,
       reviews: Number(reviews) || 0,
-      image: image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
+      image: image || (Array.isArray(gallery) && gallery[0]) || (Array.isArray(colors) && colors[0]?.images && colors[0].images[0]) || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
       gallery: gallery || [],
       description: description || '',
       length: length || '6.3 metres (with blouse piece)',
@@ -124,6 +138,7 @@ const createProduct = async (req, res) => {
       washCare: washCare || 'Dry clean only',
       inStock: inStock !== undefined ? inStock : true,
       stockCount: Number(stockCount) || 20,
+      lowStockAlert: lowStockAlert !== undefined && lowStockAlert !== '' ? Number(lowStockAlert) : 10,
       isBestSeller: Boolean(isBestSeller),
       isNewArrival: Boolean(isNewArrival),
     });
@@ -139,12 +154,30 @@ const createProduct = async (req, res) => {
 // @access  Private/Admin
 const updateProduct = async (req, res) => {
   try {
-    let product = await Product.findById(req.params.id);
+    const rawId = req.params.id;
+    let product;
+    if (rawId && rawId.match(/^[0-9a-fA-F]{24}$/)) {
+      product = await Product.findById(rawId);
+    }
+    if (!product && rawId) {
+      product = await Product.findOne({ sku: rawId.toUpperCase().trim() });
+    }
+    if (!product && rawId) {
+      const decoded = decodeURIComponent(rawId).trim();
+      const slugName = decoded.replace(/-[0-9]{3,6}$/, '').replace(/-/g, ' ').trim();
+      product = await Product.findOne({
+        $or: [
+          { sku: new RegExp(`^${decoded}$`, 'i') },
+          { name: new RegExp(`^${decoded}$`, 'i') },
+          { name: new RegExp(`^${slugName}$`, 'i') },
+        ],
+      });
+    }
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
 
-    product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    product = await Product.findByIdAndUpdate(product._id, req.body, {
       new: true,
       runValidators: true,
     });

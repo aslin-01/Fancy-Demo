@@ -18,7 +18,12 @@ const getDashboardStats = async (req, res) => {
     const totalRevenue = allOrders.reduce((sum, ord) => sum + (ord.totalAmount || 0), 0);
     const pendingOrdersCount = await Order.countDocuments({ orderStatus: 'Pending' });
     const processingOrdersCount = await Order.countDocuments({ orderStatus: 'Processing' });
-    const lowStockCount = await Product.countDocuments({ stockCount: { $lte: 5 } });
+    const lowStockCount = await Product.countDocuments({
+      $or: [
+        { inStock: false },
+        { $expr: { $lte: ['$stockCount', { $ifNull: ['$lowStockAlert', 10] }] } },
+      ],
+    });
 
     // 2. Orders by Status
     const statusCounts = await Order.aggregate([

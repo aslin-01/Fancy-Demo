@@ -28,6 +28,14 @@ const productSchema = new mongoose.Schema(
       type: String,
       default: 'Multicolor',
     },
+    colors: [
+      {
+        id: String,
+        name: String,
+        code: String,
+        images: [String],
+      },
+    ],
     occasion: {
       type: String,
       default: 'Festive',
@@ -81,6 +89,11 @@ const productSchema = new mongoose.Schema(
     stockCount: {
       type: Number,
       default: 25,
+      min: 0,
+    },
+    lowStockAlert: {
+      type: Number,
+      default: 10,
       min: 0,
     },
     isBestSeller: {

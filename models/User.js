@@ -18,14 +18,26 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Please add a password'],
+      default: 'cfhandlooms2026',
       minlength: 6,
       select: false,
     },
     role: {
       type: String,
-      enum: ['customer', 'admin', 'manager'],
-      default: 'customer',
+      default: 'Authorized Customer',
+    },
+    canAccessWebsite: {
+      type: Boolean,
+      default: true,
+    },
+    status: {
+      type: String,
+      enum: ['Active', 'Suspended'],
+      default: 'Active',
+    },
+    allowedPages: {
+      type: [String],
+      default: ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'hero-banner', 'user-access'],
     },
     phone: {
       type: String,
@@ -48,6 +60,9 @@ const userSchema = new mongoose.Schema(
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
+  }
+  if (!this.password) {
+    this.password = 'cfhandlooms2026';
   }
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
