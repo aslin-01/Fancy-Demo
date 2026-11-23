@@ -250,7 +250,7 @@ const createAuthorizedUser = async (req, res) => {
       role: role || 'Authorized Customer',
       status: status || 'Active',
       canAccessWebsite: canAccessWebsite !== false,
-      allowedPages: allowedPages || ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'hero-banner', 'user-access'],
+      allowedPages: allowedPages || ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'hero-banner', 'offers', 'user-access'],
       password: 'cfhandlooms2026',
     });
 

@@ -13,6 +13,7 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const attributeRoutes = require('./routes/attributeRoutes');
 const exchangeRoutes  = require('./routes/exchangeRoutes');
 const bannerRoutes    = require('./routes/bannerRoutes');
+const offerRoutes     = require('./routes/offerRoutes');
 
 process.on('uncaughtException', (err) => {
   console.error('CRITICAL UNCAUGHT EXCEPTION:', err);
@@ -62,8 +63,13 @@ app.use('/api/products',   productRoutes);
 app.use('/api/orders',     orderRoutes);
 app.use('/api/dashboard',  dashboardRoutes);
 app.use('/api/attributes', attributeRoutes);
+app.use('/api/categories', (req, res, next) => {
+  req.url = '/categories' + (req.url === '/' ? '' : req.url);
+  return attributeRoutes(req, res, next);
+});
 app.use('/api/exchanges',  exchangeRoutes);
 app.use('/api/banners',    bannerRoutes);
+app.use('/api/offers',     offerRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);
@@ -75,6 +81,7 @@ const server = app.listen(PORT, () => {
   console.log(`💊 API Health Check: http://localhost:${PORT}/api/health`);
   console.log(`🔄 Exchange API:     http://localhost:${PORT}/api/exchanges`);
   console.log(`🎨 Banners API:      http://localhost:${PORT}/api/banners`);
+  console.log(`🏷️ Offers API:       http://localhost:${PORT}/api/offers`);
 });
 
 server.keepAliveTimeout = 65000;
