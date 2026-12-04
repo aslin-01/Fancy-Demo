@@ -67,20 +67,20 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
     : navItems;
 
   return (
-    <aside className="w-72 shrink-0 bg-[#FFFFFF] text-[#1E293B] flex flex-col justify-between border-r border-[#E2E8F0] select-none h-screen sticky top-0 z-30">
+    <aside className={theme.sidebar.container}>
       {/* Brand Header */}
       <div>
-        <div className="p-3 border-b border-[#E2E8F0] bg-[#F1F5F9]">
-          <div className="flex items-center gap-3">
+        <div className={theme.sidebar.brandBox}>
+          <div className={theme.sidebar.brandRow}>
             <img
-              src="/brand-logo.jpg"
-              alt="Madha Fancy Official Logo"
-              className="h-10 w-10 object-contain bg-[#FFFFFF] border border-[#926806]/40 shrink-0"
+              src="/brand-logo-1.jpg"
+              alt="CF Handlooms Official Logo"
+              className={theme.sidebar.brandLogo}
             />
-            <div className="min-w-0 flex-1 overflow-visible">
-              <div className="flex items-center gap-2 overflow-visible">
-                <span className={`${theme.fonts.display} font-semibold text-2xl leading-normal text-[#926806] tracking-wide whitespace-nowrap overflow-visible`}>
-                  Madha Fancy
+            <div className={theme.sidebar.brandTextWrap}>
+              <div className={theme.sidebar.brandTitleRow}>
+                <span className={theme.sidebar.brandTitle}>
+                  CF Handlooms
                 </span>
               </div>
             </div>
@@ -88,8 +88,8 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
         </div>
 
         {/* Navigation Items */}
-        <nav className="px-3 py-2 space-y-1.5">
-          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#64748B]">
+        <nav className={theme.sidebar.nav}>
+          <div className={theme.sidebar.menuHeading}>
             Main Menu
           </div>
           {visibleNavItems.map((item) => {
@@ -99,26 +99,22 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-xs tracking-wide uppercase font-semibold transition-colors duration-150 cursor-pointer border border-l-4 ${
-                  isActive
-                    ? 'bg-[#FEF9E7]/70 text-[#926806] border-[#E2E8F0] border-l-[#B8860B]'
-                    : 'text-[#475569] border-transparent border-l-transparent hover:bg-[#F1F5F9] hover:text-[#926806]'
+                className={`${theme.sidebar.itemBase} ${
+                  isActive ? theme.sidebar.itemActive : theme.sidebar.itemIdle
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className={theme.sidebar.itemLabelGroup}>
                   <Icon
-                    className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive ? 'text-[#926806]' : 'text-[#64748B]'
+                    className={`${theme.sidebar.iconBase} ${
+                      isActive ? theme.sidebar.iconActive : theme.sidebar.iconIdle
                     }`}
                   />
                   <span>{item.label}</span>
                 </div>
                 {item.badge && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold transition-colors ${
-                      isActive
-                        ? 'bg-[#FEF9E7] text-[#926806] border border-[#E2E8F0]'
-                        : 'bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]'
+                    className={`${theme.sidebar.badgeBase} ${
+                      isActive ? theme.sidebar.badgeActive : theme.sidebar.badgeIdle
                     }`}
                   >
                     {item.badge}
@@ -131,16 +127,15 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       </div>
 
       {/* Bottom Footer Section: User Profile */}
-      <div className="p-4 border-t border-[#E2E8F0] bg-[#F1F5F9]">
-
+      <div className={theme.sidebar.footer}>
         {/* User Access Identity Badge */}
-        <div className="flex items-center gap-3 pt-1 px-1">
-          <div className="w-8 h-8 rounded-full bg-white border border-[#926806] flex items-center justify-center text-xs font-bold text-[#926806]">
+        <div className={theme.sidebar.profileRow}>
+          <div className={theme.sidebar.avatar}>
             SA
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-[#1E293B] truncate">Super Admin</p>
-            <p className="text-[10px] uppercase tracking-wider text-[#64748B] truncate">Madha Fancy</p>
+          <div className={theme.sidebar.profileInfo}>
+            <p className={theme.sidebar.profileName}>Super Admin</p>
+            <p className={theme.sidebar.profileRole}>CF Handlooms</p>
           </div>
         </div>
       </div>

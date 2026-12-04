@@ -3,13 +3,25 @@ import {
   Search,
   X,
   Printer,
+  ShoppingBag,
+  Clock,
+  Eye,
+  User,
+  MapPin,
+  Truck,
+  Package,
+  ArrowLeft,
 } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomDropdown } from '../components/CustomDropdown';
+import { CalendarPicker } from '../components/CalendarPicker';
+import { Pagination, usePagination } from '../components/Pagination';
 import { api } from '../services/api';
 import { theme } from '../theme';
 
 export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
   const [statusFilter, setStatusFilter] = useState('All');
+  const [dateFilter, setDateFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -17,13 +29,31 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
 
   const filteredOrders = (orders || []).filter((o) => {
     const matchesStatus = statusFilter === 'All' || o.orderStatus === statusFilter;
+    const matchesDate = (() => {
+      if (!dateFilter) return true;
+      const d = o.createdAt ? new Date(o.createdAt) : new Date();
+      if (Number.isNaN(d.getTime())) return true;
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}` === dateFilter;
+    })();
     const matchesSearch =
       o.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       o.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       o.customerEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       o.customerPhone?.includes(searchTerm);
-    return matchesStatus && matchesSearch;
+    return matchesStatus && matchesDate && matchesSearch;
   });
+
+  const {
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    paginatedItems: paginatedOrders,
+    startItem,
+    endItem,
+  } = usePagination(filteredOrders, 10);
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
@@ -51,286 +81,425 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
     }
   };
 
+  const pendingCount = orders.filter((o) => o.orderStatus === 'Pending').length;
+
+  if (selectedOrder) {
+    const activeOrder = orders.find((o) => o._id === selectedOrder._id) || selectedOrder;
+    return (
+      <OrderDetailPage
+        order={activeOrder}
+        onBack={() => setSelectedOrder(null)}
+        onStatusChange={handleStatusChange}
+        onTrackingSave={handleTrackingSave}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold font-display text-foreground">Customer Orders</h2>
-          <div className={theme.dividers.goldLeft} />
-          <p className={`${theme.typography.bodyMuted} mt-2`}>
-            Track customer deliveries, update fulfillment status, and generate shipping invoices
-          </p>
-        </div>
-      </div>
+      <div className={theme.cards.unified}>
+        {/* Single-Row Header */}
+        <div className={theme.cards.headerRow}>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className={theme.typography.pageTitle}>
+                Customer Orders
+              </h1>
+              <span className={theme.badges.pill}>
+                <ShoppingBag className="w-3 h-3 text-[#8B5E0B]" />
+                {orders.length} {orders.length === 1 ? 'Order' : 'Orders'}
+              </span>
+              {pendingCount > 0 && (
+                <span className={theme.badges.pillAmber}>
+                  <Clock className="w-3 h-3 text-amber-600" />
+                  {pendingCount} Pending
+                </span>
+              )}
+            </div>
+            <p className={theme.typography.pageSubtitle}>
+              Track customer deliveries, update fulfillment status, and generate shipping invoices.
+            </p>
+          </div>
 
-      {/* Filter Tabs & Search */}
-      <div className={`${theme.cards.base} p-4 flex flex-col md:flex-row items-center justify-between gap-4`}>
-        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-          {statuses.map((s) => (
-            <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
-              className={
-                statusFilter === s
-                  ? theme.badges.filterChipActive
-                  : theme.badges.filterChipInactive
-              }
-            >
-              {s}
-            </button>
-          ))}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <div className={theme.forms.searchWrap}>
+              <Search className={theme.forms.searchIcon} />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search order, customer..."
+                className={theme.forms.searchInput}
+              />
+            </div>
+
+            <CalendarPicker
+              value={dateFilter}
+              onChange={(val) => setDateFilter(val)}
+              placeholder="dd/mm/yyyy"
+              className="w-full sm:w-auto min-w-[180px]"
+            />
+
+            <CustomDropdown
+              value={statusFilter}
+              onChange={(val) => setStatusFilter(val)}
+              options={statuses.map((s) => ({
+                value: s,
+                label:
+                  s === 'All'
+                    ? `All Statuses (${orders.length})`
+                    : `${s} (${orders.filter((o) => o.orderStatus === s).length})`,
+              }))}
+              allowCustom={false}
+              searchable={false}
+              placeholder="All Statuses"
+              className="w-full sm:w-auto min-w-[170px]"
+              triggerClassName="!h-10 !text-xs"
+            />
+          </div>
         </div>
 
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search order ID, customer, phone..."
-            className={`${theme.forms.input} pl-9`}
+        {/* Orders Table */}
+        <div className={theme.table.wrapper}>
+          <div className={theme.table.scroll}>
+            <table className={theme.table.cleanTable}>
+              <thead>
+                <tr className={theme.table.headRow}>
+                  <th className={theme.table.headCellFirst}>Order ID</th>
+                  <th className={theme.table.headCell}>Date</th>
+                  <th className={theme.table.headCell}>Customer</th>
+                  <th className={theme.table.headCell}>Items</th>
+                  <th className={theme.table.headCell}>Payment</th>
+                  <th className={theme.table.headCell}>Total Amount</th>
+                  <th className={theme.table.headCell}>Order Status</th>
+                  <th className={theme.table.headCellLast}>Actions</th>
+                </tr>
+              </thead>
+              <tbody className={theme.table.body}>
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="py-14 px-5 text-center text-[#6E5D47] text-xs">
+                      No orders match your filter criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedOrders.map((ord) => {
+                    const statusStyle =
+                      theme.badges.statusTones[ord.orderStatus] || theme.badges.statusTones.Pending;
+
+                    return (
+                      <tr key={ord._id || ord.orderNumber} className={theme.table.rowHover}>
+                        <td className={`${theme.table.cellFirst} whitespace-nowrap`}>
+                          <div className="font-mono font-semibold tracking-wide text-xs text-[#8B5E0B]">
+                            {ord.orderNumber}
+                          </div>
+                          {ord.exchangeId && (
+                            <div className="text-[10px] font-mono text-emerald-700 mt-0.5">
+                              Exch: {ord.exchangeId}
+                            </div>
+                          )}
+                        </td>
+                        <td className={`${theme.table.cell} text-[#6E5D47] whitespace-nowrap`}>
+                          {ord.createdAt
+                            ? new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })
+                            : 'Today'}
+                        </td>
+                        <td className={`${theme.table.cell} whitespace-nowrap`}>
+                          <p className="font-semibold text-xs text-[#12100D] leading-snug">
+                            {ord.customerName}
+                          </p>
+                        </td>
+                        <td className={`${theme.table.cell} text-[#4A3E2D] font-medium whitespace-nowrap`}>
+                          {ord.items?.length || 1} item{(ord.items?.length || 1) > 1 ? 's' : ''}
+                        </td>
+                        <td className={`${theme.table.cell} whitespace-nowrap`}>
+                          <span className={theme.badges.paymentTag}>
+                            {ord.paymentMethod || 'UPI'} · {ord.paymentStatus || 'Paid'}
+                          </span>
+                        </td>
+                        <td className={`${theme.table.cell} font-bold text-[#12100D] text-sm tabular-nums whitespace-nowrap`}>
+                          ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                        </td>
+                        <td className={`${theme.table.cell} whitespace-nowrap`}>
+                          <CustomDropdown
+                            value={ord.orderStatus}
+                            onChange={(val) => handleStatusChange(ord._id, val)}
+                            options={['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']}
+                            allowCustom={false}
+                            searchable={false}
+                            showChevron={false}
+                            portal={true}
+                            className="inline-block w-auto"
+                            triggerClassName={`!h-8 !min-w-[108px] !px-3.5 !rounded-full !text-xs !font-semibold !justify-center ${statusStyle}`}
+                          />
+                        </td>
+                        <td className={theme.table.cellLast}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(ord)}
+                            className={theme.buttons.iconCircle}
+                            title="View order details"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredOrders.length}
+            startItem={startItem}
+            endItem={endItem}
+            onPageChange={setCurrentPage}
+            itemLabel="orders"
+            rightMeta={
+              pendingCount > 0 ? (
+                <span className="text-xs font-semibold text-amber-700">
+                  • {pendingCount} awaiting fulfillment
+                </span>
+              ) : null
+            }
           />
         </div>
       </div>
-
-      {/* Orders Table */}
-      <div className={`${theme.cards.base} overflow-hidden`}>
-        <div className={theme.table.container}>
-          <table className={theme.table.table}>
-            <thead className="bg-secondary/40 border-b border-border">
-              <tr>
-                <th className={theme.table.th}>Order ID</th>
-                <th className={theme.table.th}>Date</th>
-                <th className={theme.table.th}>Customer</th>
-                <th className={theme.table.th}>Items</th>
-                <th className={theme.table.th}>Payment</th>
-                <th className={theme.table.th}>Total Amount</th>
-                <th className={theme.table.th}>Order Status</th>
-                <th className={`${theme.table.th} text-right`}>Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredOrders.length === 0 ? (
-                <tr>
-                  <td colSpan="8" className="py-12 text-center text-muted-foreground text-xs">
-                    No orders match your filter criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredOrders.map((ord) => (
-                  <tr key={ord._id || ord.orderNumber} className={theme.table.trHover}>
-                    <td className={`${theme.table.td} font-body font-semibold tracking-wider text-[#926806]`}>
-                      {ord.orderNumber}
-                    </td>
-                    <td className={`${theme.table.td} text-muted-foreground`}>
-                      {ord.createdAt
-                        ? new Date(ord.createdAt).toLocaleDateString('en-IN', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })
-                        : 'Today'}
-                    </td>
-                    <td className={theme.table.td}>
-                      <p className="font-semibold text-foreground">{ord.customerName}</p>
-                      <p className="text-[10px] text-muted-foreground">{ord.customerPhone}</p>
-                    </td>
-                    <td className={`${theme.table.td} text-muted-foreground`}>
-                      {ord.items?.length || 1} item{(ord.items?.length || 1) > 1 ? 's' : ''}
-                    </td>
-                    <td className={theme.table.td}>
-                      <span className="uppercase text-[10px] font-semibold px-2 py-0.5 rounded-sm bg-secondary text-foreground border border-border">
-                        {ord.paymentMethod || 'UPI'} • {ord.paymentStatus || 'Paid'}
-                      </span>
-                    </td>
-                    <td className={`${theme.table.td} font-bold text-foreground text-sm`}>
-                      ₹{ord.totalAmount?.toLocaleString('en-IN')}
-                    </td>
-                    <td className={theme.table.td}>
-                      <select
-                        value={ord.orderStatus}
-                        onChange={(e) => handleStatusChange(ord._id, e.target.value)}
-                        className={theme.forms.select}
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Processing">Processing</option>
-                        <option value="Shipped">Shipped</option>
-                        <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                    </td>
-                    <td className={`${theme.table.td} text-right`}>
-                      <button
-                        onClick={() => setSelectedOrder(ord)}
-                        className={theme.buttons.secondarySm}
-                      >
-                        Details
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Order Detail Modal */}
-      {selectedOrder && (
-        <OrderDetailModal
-          order={selectedOrder}
-          onClose={() => setSelectedOrder(null)}
-          onStatusChange={handleStatusChange}
-          onTrackingSave={handleTrackingSave}
-        />
-      )}
     </div>
   );
 };
 
-// Sub-component: Order Detail Modal
-const OrderDetailModal = ({ order, onClose, onTrackingSave }) => {
+// Sub-component: Order Detail Inner Page
+const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
   const [trackingInput, setTrackingInput] = useState(order.trackingNumber || '');
+  const formattedDate = order.createdAt
+    ? new Date(order.createdAt).toLocaleDateString('en-IN', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : 'Today';
+
   return (
-    <div className={theme.modal.backdrop} onClick={onClose}>
-      <div
-        className="fixed left-1/2 top-1/2 z-50 w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card p-6 space-y-5 my-8"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div>
-            <span className="text-[10px] uppercase font-body text-[#926806] font-bold tracking-widest">
-              Official Tax Invoice
-            </span>
-            <h3 className="text-xl font-display font-semibold text-foreground mt-0.5">
-              Order {order.orderNumber}
-            </h3>
-            <div className={theme.dividers.goldLeft} />
+    <div className="space-y-6">
+      <div className={theme.cards.unifiedClipped}>
+        {/* Top Page Header */}
+        <div className={theme.cards.detailHeaderGrid}>
+          <div className="min-w-0 md:justify-self-start">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={theme.typography.eyebrow}>
+                Official Tax Invoice
+              </span>
+              <span className="text-[11px] text-[#6E5D47]">· {formattedDate}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 mt-0.5">
+              <h1 className={theme.typography.detailTitle}>
+                Order {order.orderNumber}
+              </h1>
+              {order.exchangeId && (
+                <span className={theme.badges.pillEmerald}>
+                  Exch: {order.exchangeId}
+                </span>
+              )}
+            </div>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground cursor-pointer">
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="md:justify-self-center">
+            <StatusBadge status={order.orderStatus} />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 md:justify-self-end">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={theme.buttons.neutral}
+            >
+              <Printer className="w-3.5 h-3.5 text-[#8B5E0B]" />
+              <span>Print Invoice</span>
+            </button>
+            <button
+              type="button"
+              onClick={onBack}
+              className={theme.buttons.neutral}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Orders</span>
+            </button>
+          </div>
         </div>
 
-        {/* Customer & Address */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-secondary/40 p-4 rounded-md border border-border text-xs">
-          <div>
-            <h4 className="font-semibold text-foreground mb-1 uppercase tracking-wider text-[11px]">
-              Patron Details
-            </h4>
-            <p className="font-bold text-foreground">{order.customerName}</p>
-            <p className="text-muted-foreground">{order.customerEmail}</p>
-            <p className="text-muted-foreground">{order.customerPhone}</p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-foreground mb-1 uppercase tracking-wider text-[11px]">
-              Shipping Destination
-            </h4>
-            <p className="text-foreground">{order.shippingAddress?.address}</p>
-            <p className="text-muted-foreground">
-              {order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.pin}
-            </p>
-          </div>
-        </div>
-
-        {/* Items List */}
-        <div>
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-[0.15em] mb-2">
-            Order Items
-          </h4>
-          <div className="space-y-2">
-            {(order.items || []).map((item, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-3 p-3 bg-secondary/30 rounded-md border border-border text-xs"
-              >
-                {item.image && (
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-12 h-14 object-cover rounded-md bg-secondary border border-border"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-foreground truncate">{item.name}</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Qty: {item.qty} × ₹{item.price?.toLocaleString('en-IN')}
-                  </p>
-                </div>
-                <div className="text-right font-bold text-foreground">
-                  ₹{((item.qty || 1) * (item.price || 0)).toLocaleString('en-IN')}
-                </div>
+        {/* Page Content Body */}
+        <div className="p-6 space-y-5 bg-white">
+          {/* Customer & Shipping */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={theme.cards.detailSubcard}>
+              <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                <User className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                <span>Patron Details</span>
               </div>
-            ))}
-          </div>
-        </div>
+              <p className="text-sm font-semibold text-[#12100D] pt-0.5">{order.customerName}</p>
+              {order.customerEmail && (
+                <p className="text-xs text-[#6E5D47] break-all">{order.customerEmail}</p>
+              )}
+              {order.customerPhone && (
+                <p className="text-xs text-[#6E5D47] tabular-nums">{order.customerPhone}</p>
+              )}
+            </div>
 
-        {/* Cost Summary */}
-        <div className="bg-secondary/40 p-4 rounded-md border border-border text-xs space-y-1.5">
-          <div className="flex justify-between text-muted-foreground">
-            <span>Subtotal</span>
-            <span>₹{order.subtotal?.toLocaleString('en-IN')}</span>
+            <div className={theme.cards.detailSubcard}>
+              <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                <MapPin className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                <span>Shipping Destination</span>
+              </div>
+              <p className="text-xs font-medium text-[#12100D] leading-relaxed pt-0.5">
+                {order.shippingAddress?.address || '—'}
+              </p>
+              <p className="text-xs text-[#6E5D47]">
+                {[order.shippingAddress?.city, order.shippingAddress?.state].filter(Boolean).join(', ')}
+                {order.shippingAddress?.pin ? ` - ${order.shippingAddress.pin}` : ''}
+              </p>
+            </div>
           </div>
-          <div className="flex justify-between text-muted-foreground">
-            <span>Shipping</span>
-            <span>{order.shippingFee === 0 ? 'FREE' : `₹${order.shippingFee}`}</span>
-          </div>
-          <div className="flex justify-between text-foreground font-bold text-sm pt-2 border-t border-border">
-            <span>Total Paid</span>
-            <span className="text-[#926806]">₹{order.totalAmount?.toLocaleString('en-IN')}</span>
-          </div>
-        </div>
 
-        {/* Courier Tracking & Order Notes */}
-        <div className="bg-secondary/30 p-4 rounded-md border border-border text-xs space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-2">
-            <div className="flex-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
-                Courier Tracking ID
-              </label>
+          {/* Items List */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeadingLg}`}>
+                <Package className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                <span>Order Items ({order.items?.length || 0})</span>
+              </div>
+              <span className={theme.badges.paymentTag}>
+                {order.paymentMethod || 'UPI'} · {order.paymentStatus || 'Paid'}
+              </span>
+            </div>
+
+            <div className={`${theme.cards.detailWhiteBox} divide-y divide-[#E6D5B8]/60`}>
+              {(order.items || []).map((item, idx) => (
+                <div key={idx} className="flex items-center gap-3.5 px-4 py-3 text-xs">
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-11 h-12 object-cover rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] shrink-0"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-xs text-[#12100D] truncate">{item.name}</p>
+                    <p className="text-[11px] text-[#6E5D47] mt-0.5 tabular-nums">
+                      Qty: {item.qty} × ₹{item.price?.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <div className="text-right font-semibold text-sm text-[#12100D] tabular-nums whitespace-nowrap">
+                    ₹{((item.qty || 1) * (item.price || 0)).toLocaleString('en-IN')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Cost Summary */}
+          <div className={`${theme.cards.detailSubcard} text-xs !space-y-2`}>
+            <div className="flex justify-between text-[#6E5D47]">
+              <span>Subtotal</span>
+              <span className="tabular-nums font-medium text-[#12100D]">
+                ₹{order.subtotal?.toLocaleString('en-IN')}
+              </span>
+            </div>
+            <div className="flex justify-between text-[#6E5D47]">
+              <span>Shipping</span>
+              <span className="tabular-nums font-medium text-[#12100D]">
+                {order.shippingFee === 0 ? 'FREE' : `₹${order.shippingFee}`}
+              </span>
+            </div>
+            {order.exchangeId && (
+              <div className="flex justify-between text-emerald-700 font-semibold">
+                <span>Exchange Credit ({order.exchangeId})</span>
+                <span className="tabular-nums">− ₹{(order.exchangeCreditUsed || 0).toLocaleString('en-IN')}</span>
+              </div>
+            )}
+            <div className="flex justify-between items-center text-[#12100D] font-bold text-sm pt-2.5 border-t border-[#E6D5B8]">
+              <span>Total Paid</span>
+              <span className="text-base text-[#8B5E0B] tabular-nums">
+                ₹{order.totalAmount?.toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+
+          {/* Courier Tracking & Order Notes */}
+          <div className={`${theme.cards.detailSubcard} !bg-[#FAF7F2]/40 text-xs !space-y-3`}>
+            <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+              <Truck className="w-3.5 h-3.5 text-[#8B5E0B]" />
+              <span>Courier Tracking ID</span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
               <input
                 type="text"
                 value={trackingInput}
                 onChange={(e) => setTrackingInput(e.target.value)}
                 placeholder="e.g. DTDC84920193"
-                className={`${theme.forms.input} font-mono`}
+                className={`flex-1 ${theme.forms.controlInput}`}
               />
+              <button
+                type="button"
+                onClick={() => onTrackingSave(order._id, trackingInput.trim())}
+                className={`${theme.buttons.neutral} !h-10`}
+              >
+                Save Tracking
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onTrackingSave(order._id, trackingInput.trim())}
-              className={theme.buttons.secondarySm}
-            >
-              Save Tracking
-            </button>
+            {order.notes && (
+              <p className="text-xs text-[#6E5D47] pt-1 border-t border-[#E6D5B8]/60">
+                <strong className="text-[#12100D]">Order Notes:</strong> {order.notes}
+              </p>
+            )}
           </div>
-          {order.notes && (
-            <p className="text-muted-foreground">
-              <strong className="text-foreground">Order Notes:</strong> {order.notes}
-            </p>
-          )}
         </div>
 
-        {/* Status Actions */}
-        <div className="flex items-center justify-between pt-4 border-t border-border text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Status:</span>
-            <StatusBadge status={order.orderStatus} />
+        {/* Bottom Actions Bar */}
+        <div className={theme.cards.detailFooterRow}>
+          <div className="flex items-center gap-2.5 text-[#6E5D47]">
+            <span>Fulfillment Status:</span>
+            {onStatusChange ? (
+              <CustomDropdown
+                value={order.orderStatus}
+                onChange={(val) => onStatusChange(order._id, val)}
+                options={['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']}
+                allowCustom={false}
+                searchable={false}
+                showChevron={false}
+                portal={true}
+                className="inline-block w-auto"
+                triggerClassName={`!h-8 !min-w-[108px] !px-3.5 !rounded-full !text-xs !font-semibold !justify-center ${
+                  theme.badges.statusTones[order.orderStatus] || theme.badges.statusTones.Pending
+                }`}
+              />
+            ) : (
+              <StatusBadge status={order.orderStatus} />
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
+              type="button"
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground hover:border-[#926806] transition-colors cursor-pointer"
+              className={theme.buttons.neutral}
             >
-              <Printer className="w-3.5 h-3.5 text-[#926806]" />
+              <Printer className="w-3.5 h-3.5 text-[#8B5E0B]" />
               <span>Print Invoice</span>
             </button>
             <button
-              onClick={onClose}
-              className={theme.buttons.primary}
+              type="button"
+              onClick={onBack}
+              className={theme.buttons.solidGold}
             >
-              Close
+              Back to Orders
             </button>
           </div>
         </div>

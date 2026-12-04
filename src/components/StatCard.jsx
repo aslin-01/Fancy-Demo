@@ -4,12 +4,12 @@ import { theme } from '../theme';
 
 export const StatCard = ({ title, value, change, isPositive, icon: Icon }) => {
   return (
-    <div className="bg-card border border-border rounded-lg p-5 hover:border-[#926806] transition-colors group">
+    <div className="bg-card border border-border rounded-lg p-5 hover:border-[#8B5E0B] transition-colors group">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
           {title}
         </span>
-        <div className="w-10 h-10 rounded-md bg-secondary border border-border flex items-center justify-center text-[#926806] group-hover:scale-105 group-hover:bg-[#B8860B]/20 transition-all">
+        <div className="w-10 h-10 rounded-md bg-secondary border border-border flex items-center justify-center text-[#8B5E0B] group-hover:scale-105 group-hover:bg-[#B87D14]/20 transition-all">
           <Icon className="w-5 h-5" />
         </div>
       </div>

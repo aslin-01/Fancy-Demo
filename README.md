@@ -1,6 +1,6 @@
-# Madha Fancy — Luxury Admin Frontend
+# CF Handlooms — Luxury Admin Frontend
 
-A royal, state-of-the-art Admin Management Portal built for Madha Fancy.
+A royal, state-of-the-art Admin Management Portal built for CF Handlooms.
 
 ## Features
 - **Royal Aesthetic**: Tailored deep amber gold and warm ivory palette matching the official website.
@@ -26,5 +26,5 @@ A royal, state-of-the-art Admin Management Portal built for Madha Fancy.
    Admin Portal runs at **http://localhost:5174**
 
 3. Default Admin Credentials:
-   - **Email**: `admin@madhafancy.com`
+   - **Email**: `admin@cfhandlooms.com`
    - **Password**: `admin123`

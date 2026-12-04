@@ -26,7 +26,7 @@ import {
   ChevronDown,
   Link as LinkIcon
 } from 'lucide-react';
-import { api, STORE_URL } from '../services/api';
+import { api } from '../services/api';
 import { theme } from '../theme';
 import { CustomDropdown } from '../components/CustomDropdown';
 import { SuggestionInput } from '../components/SuggestionInput';
@@ -174,7 +174,7 @@ export const POPULAR_COLORS = [
   { name: 'Purple', hex: '#800080' },
   { name: 'Lavender', hex: '#E6E6FA' },
   { name: 'Violet', hex: '#EE82EE' },
-  { name: 'Off White', hex: '#F8FAFC' },
+  { name: 'Off White', hex: '#FAF7F2' },
   { name: 'Cream', hex: '#FFFDD0' },
   { name: 'Beige', hex: '#F5F5DC' },
   { name: 'Silver', hex: '#C0C0C0' },
@@ -480,7 +480,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
   const [colors, setColors] = useState([]);
   const [selectedColorId, setSelectedColorId] = useState(null);
   const [colorInput, setColorInput] = useState('');
-  const [colorPickerHex, setColorPickerHex] = useState('#926806');
+  const [colorPickerHex, setColorPickerHex] = useState('#8B5E0B');
 
   // Currently active selected color (for attaching images and live preview)
   const activeColor = useMemo(() => {
@@ -514,13 +514,13 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
       return {
         backgroundColor: `${hex}18`,
         borderColor: hex,
-        color: '#1E293B',
+        color: '#12100D',
       };
     }
     return {
-      backgroundColor: '#F8FAFC',
-      borderColor: '#926806',
-      color: '#1E293B',
+      backgroundColor: '#FAF7F2',
+      borderColor: '#8B5E0B',
+      color: '#12100D',
     };
   };
 
@@ -730,7 +730,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
         initColors = initialProduct.colors.map((c, i) => ({
           id: c.id || 'col_' + i,
           name: c.name || c.code || `Color ${i + 1}`,
-          code: c.code || c.name || '#926806',
+          code: c.code || c.name || '#8B5E0B',
           images: Array.isArray(c.images) ? c.images : [],
         }));
       } else if (initialProduct.color && String(initialProduct.color).trim()) {
@@ -738,7 +738,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
         initColors = rawColors.map((cName, i) => ({
           id: 'col_' + i,
           name: cName,
-          code: cName.startsWith('#') ? cName : '#926806',
+          code: cName.startsWith('#') ? cName : '#8B5E0B',
           images: i === 0 ? existingGallery : [],
         }));
       }
@@ -823,7 +823,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
           initColors = initialProduct.colors.map((c, i) => ({
             id: c.id || 'col_' + i,
             name: c.name || c.code || `Color ${i + 1}`,
-            code: c.code || c.name || '#926806',
+            code: c.code || c.name || '#8B5E0B',
             images: Array.isArray(c.images) ? c.images : [],
           }));
         } else if (initialProduct.color && String(initialProduct.color).trim()) {
@@ -831,7 +831,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
           initColors = rawColors.map((cName, i) => ({
             id: 'col_' + i,
             name: cName,
-            code: cName.startsWith('#') ? cName : '#926806',
+            code: cName.startsWith('#') ? cName : '#8B5E0B',
             images: i === 0 ? existingGallery : [],
           }));
         }
@@ -947,43 +947,43 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
   };
 
   return (
-    <div className="space-y-6">
+    <div className={theme.cards.unified}>
 
-      {/* Top Breadcrumb & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+      {/* Top Formal Header & Navigation Bar */}
+      <div className={`${theme.cards.detailHeaderRow} rounded-t-xl`}>
         <div>
-          <nav className="flex items-center gap-2 text-xs font-semibold text-[#64748B] mb-2 uppercase tracking-wider">
+          <nav className="flex items-center gap-2 text-[11px] font-semibold text-[#6E5D47] mb-1 uppercase tracking-wider">
             <button
               type="button"
               onClick={onBack}
-              className="hover:text-[#926806] transition-colors flex items-center gap-1 cursor-pointer"
+              className="hover:text-[#8B5E0B] transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>Catalog</span>
             </button>
             <span>/</span>
-            <span className="text-[#926806]">
+            <span className="text-[#8B5E0B]">
               {isEdit ? 'Edit Product' : 'Add New Product'}
             </span>
           </nav>
 
           <div>
-            <h1 className={`text-2xl sm:text-3xl font-semibold ${theme.fonts.display} text-[#1E293B]`}>
-              {isEdit ? 'Edit Jewellery Listing' : 'Add New Jewellery to Store'}
+            <h1 className={theme.typography.pageTitle}>
+              {isEdit ? 'Edit Product Details' : 'Add New Product'}
             </h1>
-            <p className="text-xs text-[#64748B] font-body mt-0.5">
+            <p className={theme.typography.pageSubtitle}>
               {isEdit
-                ? 'Update your jewellery details, pricing, stock levels, and media imagery.'
-                : 'Configure details, high-res photography, colors, pricing, and live inventory for storefront customers.'}
+                ? 'Update product specifications, pricing, stock availability, and gallery photography.'
+                : 'Complete the specifications, pricing, inventory, and media details below to publish.'}
             </p>
           </div>
         </div>
 
         {/* Quick Top Actions */}
-        <div className="flex items-center gap-2 sm:self-end">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+            className={`${theme.buttons.neutral} h-10 px-4 uppercase tracking-wider`}
           >
             Cancel
           </button>
@@ -991,7 +991,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
             type="button"
             onClick={handleSubmit}
             disabled={loading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 font-medium text-xs tracking-wider uppercase hover:from-[#F5ECDA] hover:to-[#E6D19D] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            className={theme.buttons.solidGoldLg}
           >
             {loading ? (
               <>
@@ -1001,8 +1001,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
             ) : (
               <>
                 <PackagePlus className="w-4 h-4" />
-                <span>{isEdit ? 'Save Changes' : 'Publish Jewellery'}</span>
-                <Sparkles className="w-3.5 h-3.5 text-[#B8860B]" />
+                <span>{isEdit ? 'Save Changes' : 'Publish Product'}</span>
               </>
             )}
           </button>
@@ -1011,7 +1010,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
       {/* Success Notification Banner */}
       {successInfo && (
-        <div className="p-5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-950 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="mx-6 mt-6 p-5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-950 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="w-10 h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold shrink-0">
               <Check className="w-5 h-5 stroke-[2.5]" />
@@ -1027,15 +1026,6 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
           </div>
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <a
-              href={STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 text-xs font-semibold uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all"
-            >
-              <span>View On Store</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
             {!isEdit && (
               <button
                 type="button"
@@ -1052,7 +1042,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
             <button
               type="button"
               onClick={onBack}
-              className="px-3.5 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider cursor-pointer"
+              className="px-3.5 py-2 rounded-md border border-[#E6D5B8] bg-white text-[#12100D] hover:bg-[#FAF7F2] text-xs font-semibold uppercase tracking-wider cursor-pointer"
             >
               Back to Catalog
             </button>
@@ -1062,7 +1052,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
       {/* Error Alert */}
       {error && (
-        <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center gap-3 font-body animate-in fade-in">
+        <div className="mx-6 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center gap-3 font-body animate-in fade-in">
           <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
           <div className="flex-1">
             <p className="font-semibold">Unable to Save Product</p>
@@ -1071,19 +1061,33 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
         </div>
       )}
 
-      {/* Main Single Card Form */}
+      {/* Main Formal Single-Card Form */}
       <form onSubmit={handleSubmit}>
-        <div className="bg-white rounded-lg border border-[#E2E8F0] p-6 space-y-6">
+        <div className="divide-y divide-[#E6D5B8]/70 shadow-none">
 
-          {/* SECTION 1: Basic Information */}
-          <div className="space-y-5">
+          {/* SECTION 1: General Information */}
+          <div className="p-6 space-y-5 shadow-none">
+            <div className="pb-3 border-b border-[#E6D5B8]/70 flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#12100D]">
+                  1. General Information
+                </h2>
+                <p className="text-xs text-[#6E5D47]">
+                  Product SKU, title, category classification, material, and occasion
+                </p>
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#FAF7F2] text-[#8B5E0B] border border-[#E6D5B8]">
+                Required
+              </span>
+            </div>
+
             {/* Row 1: Product Code (40%) and Product Name (60%) */}
             <div className="flex flex-col sm:flex-row gap-4 items-start">
               {/* Product Code / SKU (40%) - Auto-generated and non-editable */}
               <div className="w-full sm:w-[40%]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`${theme.forms.label} !mb-0`}>
-                    Product Code (SKU) <span className="text-[#926806]">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                    Product Code (SKU) <span className="text-[#8B5E0B]">*</span>
                   </label>
                   <button
                     type="button"
@@ -1093,7 +1097,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                         sku: generateSKU(p.category || p.fabric || 'Silk', products),
                       }))
                     }
-                    className="text-[11px] text-[#926806] hover:text-[#926806] hover:underline font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="text-[11px] text-[#8B5E0B] hover:underline font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                     title="Regenerate sequential Product Code"
                   >
                     <RefreshCw className="w-3 h-3" />
@@ -1107,15 +1111,15 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   readOnly
                   tabIndex={-1}
                   placeholder="e.g. SIL-001"
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-sm text-[#1E293B] font-body font-semibold tracking-wider uppercase outline-none cursor-not-allowed select-none"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2] text-sm text-[#12100D] font-mono font-semibold tracking-wider uppercase outline-none shadow-none cursor-not-allowed select-none"
                   required
                 />
               </div>
 
               {/* Product Name / Title (60%) */}
               <div className="w-full sm:w-[60%]">
-                <label className={theme.forms.label}>
-                  Product Name / Title <span className="text-[#926806]">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
+                  Product Name / Title <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1123,7 +1127,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Antique Matte Kemp Temple Bridal Combo Set"
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm text-[#1E293B] placeholder-[#A89D8B] outline-none focus:outline-none focus:border-[#B8860B] font-medium"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm text-[#12100D] placeholder-[#A89D8B] outline-none shadow-none focus:outline-none focus:border-[#B87D14] font-medium"
                   required
                 />
               </div>
@@ -1134,16 +1138,16 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
               {/* Category */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`${theme.forms.label} !mb-0`}>
-                    Category <span className="text-[#926806]">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                    Category <span className="text-[#8B5E0B]">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => openAttributeModal('category')}
-                    className="text-[11px] font-bold text-[#926806] hover:text-[#926806] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                    className={theme.buttons.badgeAdd}
                   >
-                    <Plus className="w-3 h-3 stroke-[3]" />
-                    <span>Add Category</span>
+                    <Plus className="w-3 h-3 stroke-[2.5]" />
+                    <span>Add</span>
                   </button>
                 </div>
                 <CustomDropdown
@@ -1165,16 +1169,16 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
               {/* Fabric Weave */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`${theme.forms.label} !mb-0`}>
-                    Fabric Weave
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                    Fabric / Material
                   </label>
                   <button
                     type="button"
                     onClick={() => openAttributeModal('fabric')}
-                    className="text-[11px] font-bold text-[#926806] hover:text-[#926806] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                    className={theme.buttons.badgeAdd}
                   >
-                    <Plus className="w-3 h-3 stroke-[3]" />
-                    <span>Add Fabric</span>
+                    <Plus className="w-3 h-3 stroke-[2.5]" />
+                    <span>Add</span>
                   </button>
                 </div>
                 <CustomDropdown
@@ -1195,16 +1199,16 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
               {/* Occasion */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className={`${theme.forms.label} !mb-0`}>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
                     Occasion
                   </label>
                   <button
                     type="button"
                     onClick={() => openAttributeModal('occasion')}
-                    className="text-[11px] font-bold text-[#926806] hover:text-[#926806] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                    className={theme.buttons.badgeAdd}
                   >
-                    <Plus className="w-3 h-3 stroke-[3]" />
-                    <span>Add Occasion</span>
+                    <Plus className="w-3 h-3 stroke-[2.5]" />
+                    <span>Add</span>
                   </button>
                 </div>
                 <CustomDropdown
@@ -1221,29 +1225,35 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                 />
               </div>
             </div>
-
-
           </div>
 
           {/* SECTION 2: Pricing & Inventory Control */}
-          <div className="space-y-4">
+          <div className="p-6 space-y-5 shadow-none">
+            <div className="pb-3 border-b border-[#E6D5B8]/70 flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#12100D]">
+                  2. Pricing &amp; Inventory
+                </h2>
+                <p className="text-xs text-[#6E5D47]">
+                  Selling price, MRP, stock availability, alert threshold, and care notes
+                </p>
+              </div>
+              {discountPercent > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF7F2] text-[#8B5E0B] border border-[#E6D5B8]">
+                  {discountPercent}% Discount
+                </span>
+              )}
+            </div>
+
             {/* Price, MRP & Stock in One 3-Column Row */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
               {/* Selling Price */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label className={theme.forms.label}>
-                    Selling Price (₹) <span className="text-[#926806]">*</span>
-                  </label>
-                  {discountPercent > 0 && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-[10px] font-bold bg-[#F8FAFC] text-[#926806] border border-[#E2E8F0]">
-                      <Sparkles className="w-2.5 h-2.5" />
-                      {discountPercent}% OFF
-                    </span>
-                  )}
-                </div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
+                  Selling Price (₹) <span className="text-[#8B5E0B]">*</span>
+                </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#926806] pointer-events-none">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#8B5E0B] pointer-events-none">
                     ₹
                   </span>
                   <input
@@ -1252,7 +1262,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     value={formData.price}
                     onChange={handleChange}
                     placeholder="e.g. 14999"
-                    className="w-full h-11 pl-8 pr-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm font-bold text-[#926806] outline-none focus:outline-none focus:border-[#B8860B]"
+                    className="w-full h-11 pl-8 pr-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm font-bold text-[#8B5E0B] outline-none shadow-none focus:outline-none focus:border-[#B87D14]"
                     required
                     min="1"
                   />
@@ -1261,11 +1271,11 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
               {/* MRP */}
               <div>
-                <label className={theme.forms.label}>
-                  MRP / Original Price (₹) <span className="text-[#926806]">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
+                  MRP / Original Price (₹) <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#64748B] pointer-events-none">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6E5D47] pointer-events-none">
                     ₹
                   </span>
                   <input
@@ -1274,7 +1284,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     value={formData.mrp}
                     onChange={handleChange}
                     placeholder="e.g. 19999"
-                    className="w-full h-11 pl-8 pr-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm font-semibold text-[#64748B] line-through outline-none focus:border-[#B8860B]"
+                    className="w-full h-11 pl-8 pr-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm font-semibold text-[#6E5D47] line-through outline-none shadow-none focus:border-[#B87D14]"
                     required
                     min="1"
                   />
@@ -1283,11 +1293,11 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
               {/* Inventory Stock Quantity */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label className={theme.forms.label}>
-                    Inventory Stock Quantity <span className="text-[#926806]">*</span>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                    Stock Quantity <span className="text-[#8B5E0B]">*</span>
                   </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none mb-1.5">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       name="inStock"
@@ -1295,8 +1305,8 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                       onChange={handleChange}
                       className="sr-only peer"
                     />
-                    <div className="relative w-8 h-4.5 bg-gray-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#B8860B]"></div>
-                    <span className="text-[11px] font-bold">
+                    <div className="relative w-8 h-4.5 bg-gray-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#B87D14]"></div>
+                    <span className="text-[11px] font-semibold">
                       {formData.inStock ? (
                         <span className="text-emerald-700">In Stock</span>
                       ) : (
@@ -1312,20 +1322,20 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   onChange={handleChange}
                   placeholder="e.g. 25"
                   min="0"
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm font-semibold text-[#1E293B] outline-none focus:border-[#B8860B]"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm font-semibold text-[#12100D] outline-none shadow-none focus:border-[#B87D14]"
                 />
               </div>
             </div>
 
-            {/* Row 2: Low Stock Alert, Blouse Piece & Wash Care in One Row */}
+            {/* Row 2: Low Stock Alert, Clasp/Blouse & Wash Care */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
               {/* Low Stock Alert */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label className={theme.forms.label}>
-                    Low Stock Alert <span className="text-[#926806]">*</span>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                    Low Stock Alert <span className="text-[#8B5E0B]">*</span>
                   </label>
-                  <span className="text-[11px] text-[#64748B] font-medium">Threshold</span>
+                  <span className="text-[11px] text-[#6E5D47]">Threshold</span>
                 </div>
                 <input
                   type="number"
@@ -1334,45 +1344,56 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   onChange={handleChange}
                   placeholder="e.g. 10"
                   min="0"
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm font-semibold text-[#1E293B] outline-none focus:border-[#B8860B]"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm font-semibold text-[#12100D] outline-none shadow-none focus:border-[#B87D14]"
                 />
-                <p className="text-[10px] text-[#64748B] mt-1">
-                  Product shows in Low Stock Alerts only when stock is ≤ this value
+                <p className="text-[10px] text-[#6E5D47] mt-1">
+                  Alerts trigger when stock drops to or below this threshold
                 </p>
               </div>
 
               {/* Blouse Piece */}
               <div>
-                <label className={theme.forms.label}>Blouse Piece</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
+                  Blouse Piece / Fitting
+                </label>
                 <SuggestionInput
                   name="blousePiece"
                   value={formData.blousePiece}
                   onChange={handleChange}
-                  placeholder="e.g. Attached (80 cm)"
+                  placeholder="e.g. Adjustable golden thread / screw lock"
                   suggestions={BLOUSE_PIECE_SUGGESTIONS}
                 />
               </div>
 
               {/* Wash Care */}
               <div>
-                <label className={theme.forms.label}>Wash Care</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
+                  Care Instructions
+                </label>
                 <SuggestionInput
                   name="washCare"
                   value={formData.washCare}
                   onChange={handleChange}
-                  placeholder="e.g. Dry Clean Only"
+                  placeholder="e.g. Store in airtight pouch"
                   suggestions={WASH_CARE_SUGGESTIONS}
                 />
               </div>
             </div>
           </div>
 
-          {/* SECTION 3: Description */}
-          <div className="space-y-4">
+          {/* SECTION 3: Description & Highlights */}
+          <div className="p-6 space-y-5 shadow-none">
+            <div className="pb-3 border-b border-[#E6D5B8]/70">
+              <h2 className="font-display text-lg font-semibold text-[#12100D]">
+                3. Description &amp; Highlights
+              </h2>
+              <p className="text-xs text-[#6E5D47]">
+                Detailed product copy and storefront promotional badges
+              </p>
+            </div>
 
-            {/* Description */}
             <div>
-              <label className={theme.forms.label}>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-1.5">
                 Detailed Description
               </label>
               <textarea
@@ -1380,62 +1401,53 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                placeholder="Describe the weave, pallu, border zari, artisan story, and styling tips..."
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs sm:text-sm text-[#1E293B] outline-none focus:border-[#B8860B] font-body"
+                placeholder="Describe craftsmanship, finish, dimensions, and styling details..."
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E6D5B8] bg-card text-xs sm:text-sm text-[#12100D] outline-none shadow-none focus:border-[#B87D14] font-body"
               />
             </div>
-          </div>
 
-          {/* Product Badges & Highlights */}
-          <div className="space-y-2">
-            <label className={theme.forms.label}>
-              Product Badges & Highlights
-            </label>
-            <div className="flex items-center gap-6 text-xs font-semibold text-[#1E293B]">
-              <label className={`flex items-center gap-2 cursor-pointer select-none ${theme.forms.labelInline}`}>
-                <input
-                  type="checkbox"
-                  name="isNewArrival"
-                  checked={formData.isNewArrival}
-                  onChange={handleChange}
-                  className="w-4 h-4 rounded text-[#926806] border-[#E2E8F0] focus:ring-[#B8860B]"
-                />
-                <span className="flex items-center gap-1">
-                  <span>New Arrival</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-[#B8860B] text-[#1E293B] font-bold">
-                    NEW
-                  </span>
-                </span>
+            <div className="pt-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D] mb-2.5">
+                Product Badges &amp; Highlights
               </label>
-
-              <label className={`flex items-center gap-2 cursor-pointer select-none ${theme.forms.labelInline}`}>
-                <input
-                  type="checkbox"
-                  name="isBestSeller"
-                  checked={formData.isBestSeller}
-                  onChange={handleChange}
-                  className="w-4 h-4 rounded text-[#926806] border-[#E2E8F0] focus:ring-[#B8860B]"
-                />
-                <span className="flex items-center gap-1">
-                  <span>Best Seller</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-xs bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-bold">
-                    BEST
+              <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#12100D]">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    name="isNewArrival"
+                    checked={formData.isNewArrival}
+                    onChange={handleChange}
+                    className="w-4 h-4 rounded accent-[#B87D14] border-[#E6D5B8]"
+                  />
+                  <span className="flex items-center gap-1.5">
+                    <span>New Arrival</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#B87D14] text-white font-bold uppercase">
+                      New
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+              </div>
             </div>
           </div>
 
-          {/* SECTION 4: Color Palette */}
-          <div className="space-y-4">
+          {/* SECTION 4: Color Variants & Media Gallery */}
+          <div className="p-6 space-y-5 shadow-none">
+            <div className="pb-3 border-b border-[#E6D5B8]/70">
+              <h2 className="font-display text-lg font-semibold text-[#12100D]">
+                4. Color Variants &amp; Product Photos
+              </h2>
+              <p className="text-xs text-[#6E5D47]">
+                Add product color options and upload or link gallery photography for each variant
+              </p>
+            </div>
             <div>
               {/* TOP: Added Color Chips (displayed right above the input box) */}
               <div className="space-y-2 mb-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#1E293B] flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#12100D] flex items-center gap-1.5">
                     <span>Added Colors ({colors.length})</span>
                     {colors.length > 0 && (
-                      <span className="text-[11px] font-normal text-[#64748B]">
+                      <span className="text-[11px] font-normal text-[#6E5D47]">
                         — Click to select & assign photos below
                       </span>
                     )}
@@ -1444,12 +1456,12 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     <span
                       className="text-[11px] font-bold px-2 py-0.5 rounded-sm flex items-center gap-1 border"
                       style={{
-                        backgroundColor: activeColor.code && activeColor.code.startsWith('#') ? `${activeColor.code}15` : '#F8FAFC',
-                        borderColor: activeColor.code && activeColor.code.startsWith('#') ? `${activeColor.code}60` : '#E2E8F0',
-                        color: '#1E293B',
+                        backgroundColor: activeColor.code && activeColor.code.startsWith('#') ? `${activeColor.code}15` : '#FAF7F2',
+                        borderColor: activeColor.code && activeColor.code.startsWith('#') ? `${activeColor.code}60` : '#E6D5B8',
+                        color: '#12100D',
                       }}
                     >
-                      <span className="text-[#64748B]">Active:</span>
+                      <span className="text-[#6E5D47]">Active:</span>
                       <span
                         className="w-2.5 h-2.5 rounded-full border border-black/20"
                         style={{ backgroundColor: activeColor.code }}
@@ -1460,7 +1472,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                 </div>
 
                 {colors.length === 0 ? (
-                  <div className="p-3 rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC]/60 text-xs text-[#64748B]">
+                  <div className="p-3 rounded-lg border border-dashed border-[#E6D5B8] bg-[#FAF7F2]/60 text-xs text-[#6E5D47]">
                     Enter a color code or name below and click <strong>+ Add Color</strong> to add it here.
                   </div>
                 ) : (
@@ -1474,7 +1486,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                           style={getActiveColorStyle(c.code, isActive)}
                           className={`group flex items-center gap-2 pl-2.5 pr-2 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${isActive
                             ? 'font-bold'
-                            : 'bg-white text-[#1E293B] border-[#E2E8F0] hover:border-[#926806] hover:bg-[#F8FAFC]'
+                            : 'bg-white text-[#12100D] border-[#E6D5B8] hover:border-[#8B5E0B] hover:bg-[#FAF7F2]'
                             }`}
                         >
                           {/* Color preview circle */}
@@ -1482,12 +1494,12 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                             className="w-4 h-4 rounded-full border border-black/20 shrink-0"
                             style={{ backgroundColor: c.code }}
                           />
-                          <span className={isActive ? 'text-[#1E293B] font-bold' : 'text-[#1E293B]'}>{c.name}</span>
+                          <span className={isActive ? 'text-[#12100D] font-bold' : 'text-[#12100D]'}>{c.name}</span>
 
                           {isActive && (
                             <Check
                               className="w-3.5 h-3.5 stroke-[3]"
-                              style={{ color: c.code && c.code.startsWith('#') ? c.code : '#926806' }}
+                              style={{ color: c.code && c.code.startsWith('#') ? c.code : '#8B5E0B' }}
                             />
                           )}
 
@@ -1498,7 +1510,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                               e.stopPropagation();
                               handleRemoveColor(c.id);
                             }}
-                            className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-colors cursor-pointer text-[#64748B]"
+                            className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-rose-600 hover:text-white transition-colors cursor-pointer text-[#6E5D47]"
                             title="Remove color"
                           >
                             <X className="w-3 h-3 stroke-[2.5]" />
@@ -1511,9 +1523,9 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
                 {colors.length > 0 && activeColor && (
                   <div className="flex items-center justify-between text-xs pt-1 px-0.5">
-                    <span className="text-[#64748B] flex items-center gap-1.5 text-[11px]">
+                    <span className="text-[#6E5D47] flex items-center gap-1.5 text-[11px]">
                       <span>Selected for photo assignment:</span>
-                      <strong className="text-[#1E293B] flex items-center gap-1">
+                      <strong className="text-[#12100D] flex items-center gap-1">
                         <span
                           className="w-2.5 h-2.5 rounded-full border border-black/20"
                           style={{ backgroundColor: activeColor.code }}
@@ -1527,7 +1539,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                         const el = document.getElementById('product-photos-section');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="text-[11px] font-semibold text-[#926806] hover:text-[#926806] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                      className="text-[11px] font-semibold text-[#8B5E0B] hover:text-[#8B5E0B] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <span>Manage photos for <span className="font-body font-semibold">{activeColor.name}</span> below ↓</span>
                     </button>
@@ -1537,12 +1549,12 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
               {/* INPUT: Add Color Code Box */}
               <div className="space-y-1.5">
-                <label className={theme.forms.label}>
-                  Add Color Code or Name <span className="text-[#926806]">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A3E2D]">
+                  Add Color Code or Name <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <div className="flex items-center gap-2">
                   {/* Native Color Picker Swatch */}
-                  <div className="relative w-11 h-11 rounded-lg border border-[#E2E8F0] overflow-hidden shrink-0 bg-white hover:border-[#926806] cursor-pointer flex items-center justify-center">
+                  <div className="relative w-11 h-11 rounded-lg border border-[#E6D5B8] overflow-hidden shrink-0 bg-white hover:border-[#8B5E0B] cursor-pointer flex items-center justify-center">
                     <input
                       type="color"
                       value={colorPickerHex}
@@ -1579,7 +1591,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   <button
                     type="button"
                     onClick={() => handleAddColor(colorInput)}
-                    className="h-11 px-4 rounded-lg bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+                    className="h-11 px-4 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold text-xs font-semibold uppercase tracking-wider hover:from-[#C98704] hover:to-[#7A5108] transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Add Color</span>
@@ -1592,41 +1604,39 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
           </div>
 
           {/* SECTION 5: Product Photos */}
-          <div id="product-photos-section" className="space-y-5 scroll-mt-6">
-
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <label className={`${theme.forms.label} !mb-0 flex items-center gap-1.5`}>
-                  <span>Photos {activeColor ? 'for ' : ''}</span>
-                  {activeColor && (
-                    <span className="font-body font-semibold tracking-normal text-[#1E293B]">
-                      {activeColor.name}
-                    </span>
-                  )}
-                  <span className="text-[#926806]">*</span>
-                </label>
-                <div className="inline-flex items-center p-0.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-xs">
+          <div id="product-photos-section" className="p-6 space-y-4 scroll-mt-6">
+            <div className="space-y-4">
+              <div className="pb-3 border-b border-[#E6D5B8]/70 flex items-center justify-between flex-wrap gap-3">
+                <div>
+                  <h2 className="text-base font-bold font-display text-[#12100D] flex items-center gap-1.5">
+                    <span>Product Photos {activeColor ? `— ${activeColor.name}` : ''}</span>
+                    <span className="text-[#8B5E0B]">*</span>
+                  </h2>
+                  <p className="text-xs text-[#6E5D47] font-body mt-0.5">
+                    Upload high-resolution product images or paste image URLs. The first photo is used as the cover.
+                  </p>
+                </div>
+                <div className="inline-flex items-center p-0.5 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2] text-xs">
                   <button
                     type="button"
                     onClick={() => setGalleryMode('upload')}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-sm font-medium transition-all cursor-pointer ${galleryMode === 'upload'
-                      ? 'bg-white text-[#1E293B] border border-[#E2E8F0]'
-                      : 'text-[#64748B] hover:text-[#1E293B]'
+                      ? 'bg-white text-[#12100D] border border-[#E6D5B8]'
+                      : 'text-[#6E5D47] hover:text-[#12100D]'
                       }`}
                   >
-                    <Upload className="w-3 h-3 text-[#926806]" />
+                    <Upload className="w-3 h-3 text-[#8B5E0B]" />
                     <span>Upload from Desktop</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setGalleryMode('url')}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-sm font-medium transition-all cursor-pointer ${galleryMode === 'url'
-                      ? 'bg-white text-[#1E293B] border border-[#E2E8F0]'
-                      : 'text-[#64748B] hover:text-[#1E293B]'
+                      ? 'bg-white text-[#12100D] border border-[#E6D5B8]'
+                      : 'text-[#6E5D47] hover:text-[#12100D]'
                       }`}
                   >
-                    <LinkIcon className="w-3 h-3 text-[#926806]" />
+                    <LinkIcon className="w-3 h-3 text-[#8B5E0B]" />
                     <span>Enter URLs</span>
                   </button>
                 </div>
@@ -1664,23 +1674,23 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                         }
                       }}
                       onClick={() => galleryFileInputRef.current?.click()}
-                      className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center transition-all cursor-pointer ${isDraggingPhotos
-                        ? 'border-[#926806] bg-[#F8FAFC]'
-                        : 'border-[#E2E8F0] hover:border-[#926806] bg-[#F8FAFC]/40 hover:bg-[#F8FAFC]'
+                      className={`border-2 border-dashed rounded-xl p-8 sm:p-10 text-center transition-all cursor-pointer ${isDraggingPhotos
+                        ? 'border-[#8B5E0B] bg-[#FAF7F2]'
+                        : 'border-[#E6D5B8] hover:border-[#8B5E0B] bg-[#FAF7F2]/40 hover:bg-[#FAF7F2]'
                         }`}
                     >
-                      <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center mx-auto mb-3 text-[#926806]">
+                      <div className="w-12 h-12 rounded-full bg-[#FAF7F2] border border-[#E6D5B8] flex items-center justify-center mx-auto mb-3 text-[#8B5E0B]">
                         <UploadCloud className="w-6 h-6" />
                       </div>
-                      <p className="text-sm font-semibold text-[#1E293B] mb-1">
+                      <p className="text-sm font-semibold text-[#12100D] mb-1">
                         Click to choose photo(s) {activeColor ? `for ${activeColor.name}` : ''} from desktop, or drag & drop here
                       </p>
-                      <p className="text-xs text-[#64748B] mb-3">
+                      <p className="text-xs text-[#6E5D47] mb-4">
                         JPG, PNG, WEBP, or AVIF (auto-optimized for fast storefront rendering)
                       </p>
                       <button
                         type="button"
-                        className="px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all cursor-pointer"
+                        className={theme.buttons.solidGold}
                       >
                         Browse Desktop Files
                       </button>
@@ -1688,7 +1698,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   )}
 
                   {isProcessingImage && (
-                    <div className="flex items-center gap-2 text-xs text-[#926806] font-medium pt-1">
+                    <div className="flex items-center gap-2 text-xs text-[#8B5E0B] font-medium pt-1">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       <span>Processing photo(s)...</span>
                     </div>
@@ -1708,17 +1718,17 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                         }
                       }}
                       placeholder={`Paste image URL for ${activeColor ? activeColor.name : 'product'} (e.g. https://...)`}
-                      className="flex-1 h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm text-[#1E293B] outline-none focus:outline-none focus:border-[#B8860B]"
+                      className="flex-1 h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm text-[#12100D] outline-none focus:outline-none focus:border-[#B87D14]"
                     />
                     <button
                       type="button"
                       onClick={handleAddUrl}
-                      className="h-11 px-4 rounded-lg bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all cursor-pointer shrink-0 flex items-center justify-center"
+                      className="h-11 px-4 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold text-xs font-semibold uppercase tracking-wider hover:from-[#C98704] hover:to-[#7A5108] transition-all cursor-pointer shrink-0 flex items-center justify-center"
                     >
                       + Add URL
                     </button>
                   </div>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-[#6E5D47]">
                     Paste an image URL or multiple comma-separated URLs and click "+ Add URL".
                   </p>
                 </div>
@@ -1731,7 +1741,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     {currentPhotos.map((imgUrl, idx) => (
                       <div
                         key={idx}
-                        className="relative group aspect-3/4 rounded-lg overflow-hidden border border-[#E2E8F0] bg-white"
+                        className="relative group aspect-3/4 rounded-lg overflow-hidden border border-[#E6D5B8] bg-white"
                       >
                         <img
                           src={imgUrl}
@@ -1741,7 +1751,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                             e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23eee"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23999" font-size="10">Invalid Img</text></svg>';
                           }}
                         />
-                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-xs bg-[#B8860B]/95 text-white text-[10px] font-bold">
+                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-xs bg-[#B87D14]/95 text-white text-[10px] font-bold">
                           {idx === 0 ? 'Cover Photo' : `#${idx + 1}`}
                         </span>
                         <button
@@ -1760,7 +1770,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                       <button
                         type="button"
                         onClick={() => galleryFileInputRef.current?.click()}
-                        className="aspect-3/4 rounded-lg border-2 border-dashed border-[#E2E8F0] hover:border-[#926806] bg-[#F8FAFC]/60 hover:bg-[#F8FAFC] flex flex-col items-center justify-center gap-1.5 p-2 transition-all cursor-pointer text-[#64748B] hover:text-[#926806]"
+                        className="aspect-3/4 rounded-lg border-2 border-dashed border-[#E6D5B8] hover:border-[#8B5E0B] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] flex flex-col items-center justify-center gap-1.5 p-2 transition-all cursor-pointer text-[#6E5D47] hover:text-[#8B5E0B]"
                       >
                         <Plus className="w-5 h-5 stroke-[2.5]" />
                         <span className="text-xs font-semibold text-center">Add Photos</span>
@@ -1771,7 +1781,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     )}
                   </div>
 
-                  <p className="text-[11px] text-[#64748B] mt-2">
+                  <p className="text-[11px] text-[#6E5D47] mt-2">
                     First photo is used as the cover photo for {activeColor ? activeColor.name : 'this product'}.
                   </p>
                 </div>
@@ -1779,23 +1789,23 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
             </div>
           </div>
 
-          {/* Bottom Actions Row Inside Single Card */}
-          <div className="flex items-center justify-between gap-4 pt-4">
+          {/* Bottom Formal Actions Bar */}
+          <div className="bg-[#FAF7F2] rounded-b-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md border border-[#E2E8F0] text-[#64748B] hover:text-[#1E293B] hover:bg-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+              className={`${theme.buttons.neutral} h-10 px-4 uppercase tracking-wider`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Form</span>
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={onBack}
                 disabled={loading}
-                className="px-5 py-2.5 rounded-md border border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                className={`${theme.buttons.neutral} h-10 px-4 uppercase tracking-wider disabled:opacity-50`}
               >
                 Cancel
               </button>
@@ -1803,18 +1813,17 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 font-medium text-xs tracking-wider uppercase hover:from-[#F5ECDA] hover:to-[#E6D19D] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                className={theme.buttons.solidGoldLg}
               >
                 {loading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Saving to Backend...</span>
+                    <span>Saving...</span>
                   </>
                 ) : (
                   <>
                     <PackagePlus className="w-4 h-4" />
-                    <span>{isEdit ? 'Save Changes' : 'Publish Jewellery to Store'}</span>
-                    <Sparkles className="w-3.5 h-3.5 text-[#B8860B]" />
+                    <span>{isEdit ? 'Save Changes' : 'Publish Product'}</span>
                   </>
                 )}
               </button>
@@ -1826,18 +1835,18 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
       {/* Small Modal for Adding Category / Fabric / Occasion */}
       {attributeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#475569]/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-md bg-white rounded-xl border border-[#E2E8F0] overflow-hidden p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#4A3E2D]/60 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-md bg-white rounded-xl border border-[#E6D5B8] overflow-hidden p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6D5B8]">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#926806] flex items-center justify-center font-bold">
+                <span className="w-8 h-8 rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] text-[#8B5E0B] flex items-center justify-center font-bold">
                   <Plus className="w-4 h-4 stroke-[2.5]" />
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-[#1E293B]">
+                  <h3 className="text-base font-bold text-[#12100D]">
                     Add New {attributeModal.type === 'category' ? 'Category' : attributeModal.type === 'fabric' ? 'Fabric Weave' : 'Occasion'}
                   </h3>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-[#6E5D47]">
                     Saves to database and automatically adds to your dropdown
                   </p>
                 </div>
@@ -1846,7 +1855,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                 type="button"
                 onClick={closeAttributeModal}
                 disabled={attrLoading}
-                className="w-7 h-7 rounded-md text-[#64748B] hover:text-[#1E293B] hover:bg-[#F8FAFC] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-md text-[#6E5D47] hover:text-[#12100D] hover:bg-[#FAF7F2] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1861,8 +1870,8 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
 
             <form onSubmit={handleSaveAttribute} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1">
-                  {attributeModal.type === 'category' ? 'Category Name' : attributeModal.type === 'fabric' ? 'Fabric Name' : 'Occasion Name'} <span className="text-[#926806]">*</span>
+                <label className="block text-xs font-bold text-[#12100D] mb-1">
+                  {attributeModal.type === 'category' ? 'Category Name' : attributeModal.type === 'fabric' ? 'Fabric Name' : 'Occasion Name'} <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1877,22 +1886,22 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                         ? 'e.g. Pure Mulberry Silk, Organza, Tussar'
                         : 'e.g. Sangeet, Reception, Pooja'
                   }
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#E2E8F0] bg-card text-sm text-[#1E293B] outline-none focus:outline-none focus:border-[#B8860B]"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm text-[#12100D] outline-none focus:outline-none focus:border-[#B87D14]"
                 />
               </div>
 
               {/* Added Attributes Chips List with Hover-to-Reveal Close Button */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-[#1E293B]">
+                  <label className="block text-xs font-bold text-[#12100D]">
                     Added {attributeModal.type === 'category' ? 'Categories' : attributeModal.type === 'fabric' ? 'Fabrics' : 'Occasions'}
                   </label>
-                  <span className="text-[11px] text-[#64748B] font-medium">
+                  <span className="text-[11px] text-[#6E5D47] font-medium">
                     Hover to delete
                   </span>
                 </div>
 
-                <div className="min-h-[68px] max-h-48 overflow-y-auto p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 flex flex-wrap gap-1.5 content-start">
+                <div className="min-h-[68px] max-h-48 overflow-y-auto p-2.5 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/60 flex flex-wrap gap-1.5 content-start">
                   {(() => {
                     const currentList =
                       attributeModal.type === 'category'
@@ -1912,7 +1921,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                     return currentList.map((item) => (
                       <div
                         key={item}
-                        className="group relative inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E2E8F0] text-[#1E293B] hover:border-[#926806] transition-all"
+                        className="group relative inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E6D5B8] text-[#12100D] hover:border-[#8B5E0B] transition-all"
                       >
                         <span className="truncate max-w-[170px]">{item}</span>
                         <button
@@ -1942,14 +1951,14 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   type="button"
                   onClick={closeAttributeModal}
                   disabled={attrLoading}
-                  className="px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg border border-[#E6D5B8] bg-white text-[#12100D] hover:bg-[#FAF7F2] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={attrLoading || !attrForm.name.trim()}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold text-xs font-bold uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold text-xs font-bold uppercase tracking-wider hover:from-[#C98704] hover:to-[#7A5108] transition-all cursor-pointer disabled:opacity-50"
                 >
                   {attrLoading ? (
                     <>

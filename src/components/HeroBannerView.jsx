@@ -100,7 +100,7 @@ export function HeroBannerView({ onNotify }) {
       tag: 'TEMPLE KEMP & BRIDAL',
       description: 'Discover authentic 1-Gram gold covering jewellery, temple kemp sets, Kasu Malais, and antique bridal collections handcrafted with timeless elegance.',
       image: '',
-      alt: 'Madha Fancy 1-Gram Gold Covering Collection',
+      alt: 'CF Handlooms Handwoven Saree Collection',
       primaryCtaLabel: 'Shop Jewellery',
       secondaryCtaLabel: 'Explore Bridal Sets',
       order: (banners.length || 0) + 1,
@@ -222,7 +222,7 @@ export function HeroBannerView({ onNotify }) {
   };
 
   const handleResetDefaults = async () => {
-    if (!confirm('Reset hero banners to default Madha Fancy collection slides? Custom slides will be replaced.')) return;
+    if (!confirm('Reset hero banners to default CF Handlooms collection slides? Custom slides will be replaced.')) return;
     setLoading(true);
     try {
       await api.resetBanners();
@@ -271,24 +271,24 @@ export function HeroBannerView({ onNotify }) {
         {/* Top Breadcrumb & Action Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
           <div>
-            <nav className="flex items-center gap-2 text-xs font-semibold text-[#64748B] mb-2 uppercase tracking-wider">
+            <nav className="flex items-center gap-2 text-xs font-semibold text-[#6E5D47] mb-2 uppercase tracking-wider">
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className="hover:text-[#926806] transition-colors flex items-center gap-1 cursor-pointer"
+                className="hover:text-[#8B5E0B] transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Hero Banners</span>
               </button>
-              <ChevronRight className="w-3 h-3 text-[#926806]" />
-              <span className="text-[#1E293B] font-bold">
+              <ChevronRight className="w-3 h-3 text-[#8B5E0B]" />
+              <span className="text-[#12100D] font-bold">
                 {editingBanner ? 'Edit Hero Slide' : 'Add New Hero Slide'}
               </span>
             </nav>
-            <h1 className={`${theme.fonts.display} text-2xl font-semibold text-[#1E293B] tracking-tight`}>
+            <h1 className={theme.typography.pageTitle}>
               {editingBanner ? `Edit "${editingBanner.title}"` : 'Create Hero Advertisement Slide'}
             </h1>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className={theme.typography.pageSubtitle}>
               Configure the storefront hero headline, background image, tag, and call-to-action buttons.
             </p>
           </div>
@@ -297,7 +297,7 @@ export function HeroBannerView({ onNotify }) {
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="px-4 py-2.5 rounded-md border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#475569] transition-colors cursor-pointer"
+              className={theme.buttons.neutral}
             >
               Cancel
             </button>
@@ -305,7 +305,7 @@ export function HeroBannerView({ onNotify }) {
               type="button"
               onClick={handleSubmit}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              className={theme.buttons.solidGoldLg}
             >
               {saving ? (
                 <>
@@ -323,12 +323,12 @@ export function HeroBannerView({ onNotify }) {
         </div>
 
         {/* Main One Page Form Card */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-[#E2E8F0] p-6 space-y-6 shadow-sm">
+        <form onSubmit={handleSubmit} className={theme.cards.formCard}>
           {/* Section 1: Basic Information */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Sparkles className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Sparkles className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 1. Slide Typography & Headlines
               </h2>
             </div>
@@ -336,8 +336,8 @@ export function HeroBannerView({ onNotify }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Headline Title */}
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
-                  Headline Title <span className="text-[#926806]">*</span>
+                <label className={theme.forms.fieldLabel}>
+                  Headline Title <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <input
                   type="text"
@@ -345,13 +345,13 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.title}
                   onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. Elegance Woven in Every Thread"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               {/* Cursive Eyebrow */}
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Cursive Eyebrow Text
                 </label>
                 <input
@@ -359,7 +359,7 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.cursive}
                   onChange={(e) => setFormData((p) => ({ ...p, cursive: e.target.value }))}
                   placeholder="e.g. Handwoven Heritage"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
@@ -367,7 +367,7 @@ export function HeroBannerView({ onNotify }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Badge Tag */}
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Badge / Tag Label
                 </label>
                 <input
@@ -375,13 +375,13 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.tag}
                   onChange={(e) => setFormData((p) => ({ ...p, tag: e.target.value }))}
                   placeholder="e.g. HANDWOVEN HERITAGE or 50% OFF"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               {/* Alt Text */}
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Image Alt Description
                 </label>
                 <input
@@ -389,14 +389,14 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.alt}
                   onChange={(e) => setFormData((p) => ({ ...p, alt: e.target.value }))}
                   placeholder="e.g. Woman draped in pure maroon Kanchipuram silk"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
 
             {/* Description / Subtitle */}
             <div>
-              <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+              <label className={theme.forms.fieldLabel}>
                 Description / Subtitle
               </label>
               <textarea
@@ -404,16 +404,16 @@ export function HeroBannerView({ onNotify }) {
                 value={formData.description}
                 onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
                 placeholder="Discover authentic 1-Gram gold covering jewellery, temple kemp sets, Kasu Malais, and antique bridal collections..."
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                className={theme.forms.fieldTextarea}
               />
             </div>
           </div>
 
           {/* Section 2: Banner Background Photo */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <ImageIcon className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <ImageIcon className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 2. Banner Background Photo (Select from Desktop)
               </h2>
             </div>
@@ -441,22 +441,22 @@ export function HeroBannerView({ onNotify }) {
                 }}
                 className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
                   formData.image
-                    ? 'border-[#926806]/60 bg-[#F8FAFC] hover:border-[#926806]'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-[#F8FAFC] hover:border-[#926806]'
+                    ? 'border-[#8B5E0B]/60 bg-[#FAF7F2] hover:border-[#8B5E0B]'
+                    : 'border-[#E6D5B8] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] hover:border-[#8B5E0B]'
                 }`}
               >
-                <div className="w-12 h-12 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#926806] shadow-sm">
+                <div className="w-12 h-12 rounded-full bg-[#FFFFFF] border border-[#E6D5B8] flex items-center justify-center text-[#8B5E0B] shadow-sm">
                   <Upload className="w-6 h-6 stroke-[2]" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#1E293B]">
+                  <p className="text-sm font-bold text-[#12100D]">
                     {formData.image ? 'Change Photo from Desktop' : 'Choose Photo from Desktop'}
                   </p>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#6E5D47] mt-0.5">
                     Click to browse files or drag & drop image from your desktop (PNG, JPG, WEBP, AVIF)
                   </p>
                   {fileName && (
-                    <span className="inline-block mt-2 text-[11px] font-semibold text-[#926806] bg-[#FFFFFF] px-2.5 py-0.5 rounded-full border border-[#E2E8F0]">
+                    <span className="inline-block mt-2 text-[11px] font-semibold text-[#8B5E0B] bg-[#FFFFFF] px-2.5 py-0.5 rounded-full border border-[#E6D5B8]">
                       Selected file: {fileName}
                     </span>
                   )}
@@ -465,20 +465,20 @@ export function HeroBannerView({ onNotify }) {
 
               {/* Live Image Preview Banner */}
               {formData.image && (
-                <div className="relative h-48 sm:h-56 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] mt-3 shadow-inner">
+                <div className="relative h-48 sm:h-56 rounded-lg overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] mt-3 shadow-inner">
                   <img
                     src={formData.image}
                     alt="Preview"
                     className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#926806]/85 via-[#926806]/50 to-transparent p-6 flex flex-col justify-end">
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#8B5E0B]/85 via-[#8B5E0B]/50 to-transparent p-6 flex flex-col justify-end">
                     {formData.tag && (
-                      <span className="text-[10px] font-bold tracking-widest text-[#B8860B] uppercase mb-1">
+                      <span className="text-[10px] font-bold tracking-widest text-[#B87D14] uppercase mb-1">
                         {formData.tag}
                       </span>
                     )}
                     {formData.cursive && (
-                      <p className="font-serif italic text-[#B8860B] text-base mb-0.5">
+                      <p className="font-serif italic text-[#B87D14] text-base mb-0.5">
                         {formData.cursive}
                       </p>
                     )}
@@ -491,22 +491,22 @@ export function HeroBannerView({ onNotify }) {
             </div>
           </div>
 
-          {/* Section 3: Call-to-Action Buttons (Target URL inputs removed!) */}
+          {/* Section 3: Call-to-Action Buttons */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Tv className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Tv className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 3. Call-to-Action Buttons
               </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Primary CTA Button */}
-              <div className="p-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] space-y-2">
-                <span className="text-xs font-bold text-[#926806] uppercase tracking-wider block">
+              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
+                <span className="text-xs font-bold text-[#8B5E0B] uppercase tracking-wider block">
                   Primary Button (Gold Filled)
                 </span>
-                <label className="block text-[11px] text-[#64748B] font-semibold uppercase">
+                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
                   Button Label
                 </label>
                 <input
@@ -514,16 +514,16 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.primaryCtaLabel}
                   onChange={(e) => setFormData((p) => ({ ...p, primaryCtaLabel: e.target.value }))}
                   placeholder="e.g. Shop Now"
-                  className="w-full px-3 py-2 rounded border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               {/* Secondary CTA Button */}
-              <div className="p-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] space-y-2">
-                <span className="text-xs font-bold text-[#475569] uppercase tracking-wider block">
+              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
+                <span className="text-xs font-bold text-[#4A3E2D] uppercase tracking-wider block">
                   Secondary Button (Outlined)
                 </span>
-                <label className="block text-[11px] text-[#64748B] font-semibold uppercase">
+                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
                   Button Label
                 </label>
                 <input
@@ -531,7 +531,7 @@ export function HeroBannerView({ onNotify }) {
                   value={formData.secondaryCtaLabel}
                   onChange={(e) => setFormData((p) => ({ ...p, secondaryCtaLabel: e.target.value }))}
                   placeholder="e.g. Explore Silks"
-                  className="w-full px-3 py-2 rounded border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
@@ -539,16 +539,16 @@ export function HeroBannerView({ onNotify }) {
 
           {/* Section 4: Display Order & Storefront Status */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Tv className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Tv className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 4. Display Order & Status
               </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Slide Sequence Number (Order #)
                 </label>
                 <input
@@ -556,23 +556,23 @@ export function HeroBannerView({ onNotify }) {
                   min="1"
                   value={formData.order}
                   onChange={(e) => setFormData((p) => ({ ...p, order: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               <div className="pt-2 sm:pt-6">
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer hover:bg-white transition-colors">
+                <label className={`flex items-center gap-3 ${theme.cards.softTile} cursor-pointer hover:bg-white transition-colors`}>
                   <input
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData((p) => ({ ...p, isActive: e.target.checked }))}
-                    className="w-4 h-4 text-[#926806] rounded border-gray-300 focus:ring-[#B8860B]"
+                    className="w-4 h-4 text-[#8B5E0B] rounded border-gray-300 focus:ring-[#B87D14]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-[#12100D] uppercase tracking-wider block">
                       Active on Storefront
                     </span>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#6E5D47]">
                       Slide will be displayed on the storefront homepage
                     </span>
                   </div>
@@ -582,18 +582,18 @@ export function HeroBannerView({ onNotify }) {
           </div>
 
           {/* Form Bottom Action Bar */}
-          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <div className={theme.cards.formFooterBar}>
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="px-5 py-2.5 rounded-md border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className={theme.buttons.neutral}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className={theme.buttons.solidGoldLg}
             >
               {saving ? (
                 <>
@@ -620,14 +620,14 @@ export function HeroBannerView({ onNotify }) {
     <div className="space-y-6">
       {/* Live Visual Preview Card */}
       {previewBanner && (
-        <div className="bg-[#926806] rounded-xl border border-[#C9AE6A]/70 overflow-hidden shadow-xl text-[#4A3508] relative">
+        <div className="bg-[#8B5E0B] rounded-xl border border-[#B87D14]/70 overflow-hidden shadow-xl text-white relative">
           <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-[#926806]/85 text-[#B8860B] border border-[#B8860B]/50 backdrop-blur-md">
+            <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-[#8B5E0B]/85 text-[#B87D14] border border-[#B87D14]/50 backdrop-blur-md">
               Live Preview
             </span>
             <button
               onClick={() => openEditForm(previewBanner)}
-              className="p-1.5 rounded-md bg-white/15 hover:bg-[#DEC68B] text-[#4A3508] transition-colors cursor-pointer"
+              className="p-1.5 rounded-md bg-white/15 hover:bg-[#B87D14] text-white transition-colors cursor-pointer"
               title="Edit this slide"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -640,19 +640,19 @@ export function HeroBannerView({ onNotify }) {
               alt={previewBanner.alt || previewBanner.title}
               className="w-full h-full object-cover object-top"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#926806]/85 via-[#926806]/55 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#926806]/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#8B5E0B]/85 via-[#8B5E0B]/55 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#8B5E0B]/80 via-transparent to-transparent" />
 
             <div className="absolute inset-0 flex items-center p-6 sm:p-10">
               <div className="max-w-xl space-y-2">
                 {previewBanner.tag && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#B8860B]/60 bg-[#926806]/75 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#B8860B] backdrop-blur-md">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B8860B] animate-pulse" />
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#B87D14]/60 bg-[#8B5E0B]/75 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#B87D14] backdrop-blur-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#B87D14] animate-pulse" />
                     <span>{previewBanner.tag}</span>
                   </div>
                 )}
                 {previewBanner.cursive && (
-                  <p className="font-serif italic text-[#B8860B] text-lg sm:text-xl">
+                  <p className="font-serif italic text-[#B87D14] text-lg sm:text-xl">
                     {previewBanner.cursive}
                   </p>
                 )}
@@ -665,7 +665,7 @@ export function HeroBannerView({ onNotify }) {
                   </p>
                 )}
                 <div className="pt-2 flex items-center gap-3">
-                  <span className="px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] text-xs font-semibold uppercase tracking-wider">
+                  <span className="px-4 py-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold uppercase tracking-wider">
                     {previewBanner.primaryCta?.label || 'Shop Now'}
                   </span>
                   {previewBanner.secondaryCta?.label && (
@@ -681,21 +681,21 @@ export function HeroBannerView({ onNotify }) {
       )}
 
       {/* Banner Slides List Card */}
-      <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden shadow-sm">
-        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC]">
-          <div className="flex items-center gap-2">
-            <h2 className={`${theme.fonts.display} font-semibold text-base text-[#1E293B]`}>
+      <div className={theme.cards.unifiedClipped}>
+        <div className={theme.cards.detailHeaderRow}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className={theme.typography.pageTitle}>
               Hero Slides Catalog
             </h2>
-            <span className="text-[11px] text-[#64748B] font-medium">
-              (Order determines appearance on storefront slider)
+            <span className={theme.badges.pill}>
+              {banners.length} Slides
             </span>
           </div>
 
           <button
             type="button"
             onClick={openCreateForm}
-            className="flex items-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+            className={theme.buttons.solidGoldLg}
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Slide</span>
@@ -703,33 +703,33 @@ export function HeroBannerView({ onNotify }) {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-[#64748B] flex flex-col items-center justify-center gap-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-[#926806]" />
+          <div className="p-12 text-center text-[#6E5D47] flex flex-col items-center justify-center gap-3">
+            <RefreshCw className="w-6 h-6 animate-spin text-[#8B5E0B]" />
             <p className="text-xs font-medium">Loading hero banners...</p>
           </div>
         ) : banners.length === 0 ? (
-          <div className="p-12 text-center text-[#64748B] space-y-3">
-            <Tv className="w-10 h-10 text-[#926806]/40 mx-auto" />
-            <p className="text-sm font-semibold text-[#1E293B]">No hero banners created yet</p>
-            <p className="text-xs text-[#64748B] max-w-sm mx-auto">
+          <div className="p-12 text-center text-[#6E5D47] space-y-3">
+            <Tv className="w-10 h-10 text-[#8B5E0B]/40 mx-auto" />
+            <p className="text-sm font-semibold text-[#12100D]">No hero banners created yet</p>
+            <p className="text-xs text-[#6E5D47] max-w-sm mx-auto">
               Add your first advertisement slide or click "Reset Defaults" to load preset luxury slides.
             </p>
             <button
               onClick={handleResetDefaults}
-              className="mt-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] text-xs font-semibold"
+              className="mt-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold"
             >
               Load Default Slides
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-[#E2E8F0]/60">
+          <div className="divide-y divide-[#E6D5B8]/60">
             {banners.map((b, idx) => {
               const isSelected = previewBanner && (previewBanner._id || previewBanner.id) === (b._id || b.id);
               return (
                 <div
                   key={b._id || b.id || idx}
                   className={`p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
-                    isSelected ? 'bg-[#FFFFFF]/50' : 'hover:bg-[#F8FAFC]'
+                    isSelected ? 'bg-[#FFFFFF]/50' : 'hover:bg-[#FAF7F2]'
                   }`}
                 >
                   {/* Left info with thumbnail */}
@@ -740,19 +740,19 @@ export function HeroBannerView({ onNotify }) {
                         type="button"
                         onClick={() => handleMoveOrder(b, 'up')}
                         disabled={idx === 0}
-                        className="p-1 rounded text-[#64748B] hover:text-[#926806] disabled:opacity-20 cursor-pointer"
+                        className="p-1 rounded text-[#6E5D47] hover:text-[#8B5E0B] disabled:opacity-20 cursor-pointer"
                         title="Move slide up"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
-                      <span className="text-xs font-bold text-[#926806] w-5 text-center">
+                      <span className="text-xs font-bold text-[#8B5E0B] w-5 text-center">
                         #{b.order || idx + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleMoveOrder(b, 'down')}
                         disabled={idx === banners.length - 1}
-                        className="p-1 rounded text-[#64748B] hover:text-[#926806] disabled:opacity-20 cursor-pointer"
+                        className="p-1 rounded text-[#6E5D47] hover:text-[#8B5E0B] disabled:opacity-20 cursor-pointer"
                         title="Move slide down"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -762,7 +762,7 @@ export function HeroBannerView({ onNotify }) {
                     {/* Thumbnail */}
                     <div
                       onClick={() => setPreviewBanner(b)}
-                      className="w-24 h-16 sm:w-28 sm:h-20 rounded-md overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] shrink-0 cursor-pointer relative group"
+                      className="w-24 h-16 sm:w-28 sm:h-20 rounded-md overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] shrink-0 cursor-pointer relative group"
                       title="Click to preview slide"
                     >
                       <img
@@ -770,7 +770,7 @@ export function HeroBannerView({ onNotify }) {
                         alt={b.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       />
-                      <div className="absolute inset-0 bg-[#475569]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                      <div className="absolute inset-0 bg-[#4A3E2D]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                         <Eye className="w-4 h-4" />
                       </div>
                     </div>
@@ -779,53 +779,51 @@ export function HeroBannerView({ onNotify }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         {b.tag && (
-                          <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#926806] border border-[#E2E8F0]">
+                          <span className={theme.badges.tagGold}>
                             {b.tag}
                           </span>
                         )}
                         <span
-                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                            b.isActive
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                              : 'bg-neutral-100 text-neutral-600 border border-neutral-300'
-                          }`}
+                          className={
+                            b.isActive ? theme.badges.activePill : theme.badges.mutedPill
+                          }
                         >
                           {b.isActive ? 'Active on Store' : 'Hidden'}
                         </span>
                       </div>
 
-                      <h3 className={`${theme.fonts.display} font-semibold text-sm text-[#1E293B] truncate`}>
+                      <h3 className={`${theme.typography.cardTitle} truncate`}>
                         {b.title}
                       </h3>
 
                       {b.cursive && (
-                        <p className="text-xs italic text-[#926806] truncate">
+                        <p className="text-xs italic text-[#8B5E0B] truncate">
                           "{b.cursive}"
                         </p>
                       )}
 
-                      <p className="text-xs text-[#64748B] line-clamp-1 mt-0.5">
+                      <p className="text-xs text-[#6E5D47] line-clamp-1 mt-0.5">
                         {b.description || 'No description provided'}
                       </p>
 
-                      <div className="flex items-center gap-3 text-[11px] text-[#64748B] mt-1.5 font-medium">
-                        <span>Button 1: <strong className="text-[#475569]">{b.primaryCta?.label || 'Shop Now'}</strong></span>
+                      <div className="flex items-center gap-3 text-[11px] text-[#6E5D47] mt-1.5 font-medium">
+                        <span>Button 1: <strong className="text-[#4A3E2D]">{b.primaryCta?.label || 'Shop Now'}</strong></span>
                         {b.secondaryCta?.label && (
-                          <span>| Button 2: <strong className="text-[#475569]">{b.secondaryCta.label}</strong></span>
+                          <span>| Button 2: <strong className="text-[#4A3E2D]">{b.secondaryCta.label}</strong></span>
                         )}
                       </div>
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#E2E8F0]/50">
+                  <div className="flex items-center gap-2 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#E6D5B8]/50">
                     <button
                       type="button"
                       onClick={() => setPreviewBanner(b)}
                       className={`p-2 rounded-md border text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] border-[#926806]'
-                          : 'border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] hover:text-[#926806]'
+                          ? 'bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border-[#8B5E0B]'
+                          : 'border-[#E6D5B8] text-[#4A3E2D] hover:bg-[#FAF7F2] hover:text-[#8B5E0B]'
                       }`}
                       title="Preview this slide in card above"
                     >
@@ -850,7 +848,7 @@ export function HeroBannerView({ onNotify }) {
                     <button
                       type="button"
                       onClick={() => openEditForm(b)}
-                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-[#926806] text-[#475569] hover:text-[#926806] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                      className={theme.buttons.iconSquare}
                       title="Edit slide"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -859,7 +857,7 @@ export function HeroBannerView({ onNotify }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(b)}
-                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-rose-400 text-[#475569] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      className={theme.buttons.iconDanger}
                       title="Delete slide"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
+import { theme } from '../theme';
 
 export function CustomDropdown({
   value = '',
@@ -9,14 +11,38 @@ export function CustomDropdown({
   required = false,
   disabled = false,
   className = '',
+  triggerClassName = '',
   allowCustom = true,
+  searchable = true,
+  showChevron = true,
+  portal = false,
   name,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value || '');
   const [isTyping, setIsTyping] = useState(false);
+  const [portalCoords, setPortalCoords] = useState(null);
   const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const inputRef = useRef(null);
+
+  const computePortalCoords = () => {
+    const el = triggerRef.current || containerRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const menuEstimatedHeight = 230;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < menuEstimatedHeight && rect.top > menuEstimatedHeight;
+    const minW = Math.max(rect.width, 150);
+    const clampedLeft = Math.min(rect.left, Math.max(8, window.innerWidth - minW - 12));
+    return {
+      left: clampedLeft,
+      top: openUpward ? undefined : rect.bottom + 6,
+      bottom: openUpward ? window.innerHeight - rect.top + 6 : undefined,
+      minWidth: minW,
+    };
+  };
 
   // Sync internal input value with external value
   useEffect(() => {
@@ -24,13 +50,33 @@ export function CustomDropdown({
     setIsTyping(false);
   }, [value]);
 
+  // Keep portal coordinates anchored on scroll/resize
+  useEffect(() => {
+    if (!portal || !isOpen) return;
+
+    const updateCoords = () => {
+      const next = computePortalCoords();
+      if (next) setPortalCoords(next);
+    };
+
+    updateCoords();
+    window.addEventListener('resize', updateCoords);
+    window.addEventListener('scroll', updateCoords, true);
+    return () => {
+      window.removeEventListener('resize', updateCoords);
+      window.removeEventListener('scroll', updateCoords, true);
+    };
+  }, [portal, isOpen]);
+
   // Click outside to close
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const clickedTrigger = containerRef.current && containerRef.current.contains(e.target);
+      const clickedMenu = menuRef.current && menuRef.current.contains(e.target);
+      if (!clickedTrigger && !clickedMenu) {
         setIsOpen(false);
         setIsTyping(false);
-        if (allowCustom && inputValue.trim() && inputValue.trim() !== (value || '')) {
+        if (allowCustom && searchable && inputValue.trim() && inputValue.trim() !== (value || '')) {
           if (onChange) onChange(inputValue.trim());
         } else {
           setInputValue(value || '');
@@ -39,16 +85,25 @@ export function CustomDropdown({
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen, inputValue, value, onChange, allowCustom]);
+  }, [isOpen, inputValue, value, onChange, allowCustom, searchable]);
 
   // Normalize options array
   const normalizedOptions = options.map((opt) =>
     typeof opt === 'string' ? { label: opt, value: opt } : opt
   );
 
+  // Find display label when non-searchable (e.g. "All" -> "All Categories")
+  const selectedOption = normalizedOptions.find(
+    (opt) => opt.value.toLowerCase() === (value || '').toLowerCase()
+  );
+  const displayValue = !searchable && selectedOption ? selectedOption.label : inputValue;
+
   // If user is actively typing a different query, filter options; otherwise show ALL data
   const filteredOptions =
-    isTyping && inputValue.trim() && inputValue.trim().toLowerCase() !== (value || '').toLowerCase()
+    searchable &&
+    isTyping &&
+    inputValue.trim() &&
+    inputValue.trim().toLowerCase() !== (value || '').toLowerCase()
       ? normalizedOptions.filter((opt) =>
           opt.label.toLowerCase().includes(inputValue.toLowerCase().trim())
         )
@@ -62,115 +117,145 @@ export function CustomDropdown({
   };
 
   return (
-    <div ref={containerRef} className={`relative w-full ${className}`}>
+    <div ref={containerRef} className={`relative ${className || 'w-full'}`}>
       {/* Trigger Box */}
       <div
+        ref={triggerRef}
         onClick={() => {
           if (disabled) return;
           const next = !isOpen;
+          if (next && portal) {
+            setPortalCoords(computePortalCoords());
+          }
           setIsOpen(next);
           setIsTyping(false);
-          if (next && inputRef.current) {
+          if (next && searchable && inputRef.current) {
             inputRef.current.focus();
           }
         }}
-        className={`w-full h-11 px-3.5 rounded-lg border bg-[#FFFFFF] text-[#1E293B] text-sm font-medium transition-all cursor-pointer flex items-center justify-between gap-2 select-none ${
-          isOpen
-            ? 'border-[#926806] bg-[#F1F5F9]'
-            : 'border-[#E2E8F0] hover:border-[#926806] hover:bg-[#F1F5F9]'
-        } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        className={`${theme.dropdown.triggerBase} ${
+          isOpen ? theme.dropdown.triggerOpen : theme.dropdown.triggerIdle
+        } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${triggerClassName}`}
       >
-        <input
-          ref={inputRef}
-          type="text"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-autocomplete="none"
-          data-form-type="other"
-          data-lpignore="true"
-          required={required && !value}
-          value={inputValue}
-          placeholder={placeholder}
-          disabled={disabled}
-          onChange={(e) => {
-            const newVal = e.target.value;
-            setInputValue(newVal);
-            setIsTyping(true);
-            if (!isOpen) setIsOpen(true);
-            if (allowCustom && onChange) {
-              onChange(newVal);
-            }
-          }}
-          onFocus={() => {
-            setIsOpen(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              if (filteredOptions.length > 0) {
-                handleSelect(filteredOptions[0].value);
-              } else if (allowCustom && inputValue.trim()) {
-                handleSelect(inputValue.trim());
+        {searchable ? (
+          <input
+            ref={inputRef}
+            type="text"
+            name={name}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            aria-autocomplete="none"
+            data-form-type="other"
+            data-lpignore="true"
+            required={required && !value}
+            value={inputValue}
+            placeholder={placeholder}
+            disabled={disabled}
+            onChange={(e) => {
+              const newVal = e.target.value;
+              setInputValue(newVal);
+              setIsTyping(true);
+              if (!isOpen) setIsOpen(true);
+              if (allowCustom && onChange) {
+                onChange(newVal);
               }
-            } else if (e.key === 'Escape') {
-              setIsOpen(false);
-              setIsTyping(false);
-              setInputValue(value || '');
-            }
-          }}
-          style={{ backgroundColor: 'transparent' }}
-          className="w-full bg-transparent custom-dropdown-input outline-none border-none p-0 text-sm text-[#1E293B] font-medium placeholder-[#64748B] cursor-pointer"
-        />
-
-        <div className="flex items-center shrink-0">
-          <ChevronDown
-            className={`w-4 h-4 text-[#926806] stroke-[2.2] transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
-            }`}
+            }}
+            onFocus={() => {
+              setIsOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (filteredOptions.length > 0) {
+                  handleSelect(filteredOptions[0].value);
+                } else if (allowCustom && inputValue.trim()) {
+                  handleSelect(inputValue.trim());
+                }
+              } else if (e.key === 'Escape') {
+                setIsOpen(false);
+                setIsTyping(false);
+                setInputValue(value || '');
+              }
+            }}
+            style={{ backgroundColor: 'transparent' }}
+            className="w-full bg-transparent custom-dropdown-input outline-none border-none p-0 text-sm text-[#12100D] font-medium placeholder-[#6E5D47]/70 cursor-pointer"
           />
-        </div>
+        ) : (
+          <span className={`truncate font-medium ${showChevron ? '' : 'mx-auto'}`}>
+            {displayValue || <span className="text-[#6E5D47]/70">{placeholder}</span>}
+          </span>
+        )}
+
+        {showChevron && (
+          <div className="flex items-center shrink-0">
+            <ChevronDown
+              className={`w-4 h-4 text-[#8B5E0B] stroke-[2] transition-transform duration-200 ${
+                isOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Floating Options Menu matching the sidebar */}
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-lg border border-[#926806] bg-[#FFFFFF] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
-          <div className="max-h-56 overflow-y-auto py-1 divide-y divide-[#E2E8F0]/40">
-            {filteredOptions.length === 0 ? (
-              <div className="px-3.5 py-3 text-xs text-[#64748B] italic">
-                {allowCustom && inputValue.trim() ? (
-                  <span>
-                    No exact match. Press Enter to use "<strong>{inputValue.trim()}</strong>"
-                  </span>
-                ) : (
-                  'No options found'
-                )}
-              </div>
-            ) : (
-              filteredOptions.map((opt) => {
-                const isSelected = (value || '').toLowerCase() === opt.value.toLowerCase();
-                return (
-                  <div
-                    key={opt.value}
-                    onClick={() => handleSelect(opt.value)}
-                    className={`px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-colors duration-150 ${
-                      isSelected
-                        ? 'bg-white text-[#926806] border-l-4 border-l-[#926806]'
-                        : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#926806] border-l-4 border-l-transparent'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[#926806] stroke-[3] shrink-0" />
-                    )}
-                  </div>
-                );
-              })
-            )}
+      {/* Floating Options Menu */}
+      {isOpen && (!portal || portalCoords) && (() => {
+        const menuEl = (
+          <div
+            ref={menuRef}
+            style={
+              portal && portalCoords
+                ? {
+                    position: 'fixed',
+                    top: portalCoords.top,
+                    bottom: portalCoords.bottom,
+                    left: portalCoords.left,
+                    minWidth: portalCoords.minWidth,
+                    zIndex: 9999,
+                  }
+                : undefined
+            }
+            className={`${
+              portal ? theme.dropdown.menuPortal : theme.dropdown.menuInline
+            }`}
+          >
+            <div className={theme.dropdown.menuList}>
+              {filteredOptions.length === 0 ? (
+                <div className="px-3 py-2.5 text-xs text-[#6E5D47]">
+                  {allowCustom && inputValue.trim() ? (
+                    <span>
+                      Press Enter to use "<strong>{inputValue.trim()}</strong>"
+                    </span>
+                  ) : (
+                    'No options available'
+                  )}
+                </div>
+              ) : (
+                filteredOptions.map((opt) => {
+                  const isSelected = (value || '').toLowerCase() === opt.value.toLowerCase();
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleSelect(opt.value)}
+                      className={`${theme.dropdown.optionBase} ${
+                        isSelected ? theme.dropdown.optionActive : theme.dropdown.optionIdle
+                      }`}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+
+        return portal && typeof document !== 'undefined'
+          ? createPortal(menuEl, document.body)
+          : menuEl;
+      })()}
     </div>
   );
 }

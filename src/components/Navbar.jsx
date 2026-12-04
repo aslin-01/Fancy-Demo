@@ -1,8 +1,7 @@
 import React from 'react';
-import { ExternalLink, RefreshCw, Database } from 'lucide-react';
+import { RefreshCw, Database } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { theme } from '../theme';
-import { STORE_URL } from '../services/api';
 
 export const Navbar = ({ title, subtitle, onRefresh, isRefreshing }) => {
   const { backendOnline, logout } = useAuth();
@@ -40,20 +39,9 @@ export const Navbar = ({ title, subtitle, onRefresh, isRefreshing }) => {
             className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors border border-border cursor-pointer"
             title="Refresh Data"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#926806]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#8B5E0B]' : ''}`} />
           </button>
         )}
-
-        {/* Visit store button */}
-        <a
-          href={STORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-[#926806] px-4 py-1.5 text-xs font-medium tracking-[0.08em] uppercase text-[#926806] bg-transparent transition-all duration-200 hover:bg-[#DEC68B] hover:text-[#4A3508] active:scale-[0.98] cursor-pointer"
-        >
-          <span>Live Store</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
 
         {/* Logout */}
         <button

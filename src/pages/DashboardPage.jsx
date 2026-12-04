@@ -46,7 +46,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
     { name: 'Delivered', value: stats?.ordersByStatus?.Delivered || 48, color: '#059669' },
     { name: 'Shipped', value: stats?.ordersByStatus?.Shipped || 18, color: '#4f46e5' },
     { name: 'Processing', value: stats?.ordersByStatus?.Processing || 12, color: '#0284c7' },
-    { name: 'Pending', value: stats?.ordersByStatus?.Pending || 6, color: '#926806' },
+    { name: 'Pending', value: stats?.ordersByStatus?.Pending || 6, color: '#8B5E0B' },
   ];
 
   const recentOrdersList = (orders && orders.length > 0) ? orders.slice(0, 5) : [];
@@ -54,16 +54,16 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#F1F5F9] text-[#1E293B] border border-[#926806]/45 p-6 rounded-lg relative overflow-hidden shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#F5EEDB] text-[#12100D] border border-[#8B5E0B]/45 p-6 rounded-lg relative overflow-hidden shadow-sm">
         {/* Subtle background glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#B8860B]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#B87D14]/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10">
-          <p className="font-display italic text-2xl text-[#926806]">1-Gram Gold Covering & Bridal Treasures</p>
-          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-[#1E293B] mt-0.5">
-            Madha Fancy Executive Portal
+          <p className="font-display italic text-2xl text-[#8B5E0B]">1-Gram Gold Covering & Bridal Treasures</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-[#12100D] mt-0.5">
+            CF Handlooms Executive Portal
           </h1>
-          <p className="text-sm text-[#475569] mt-1 max-w-xl">
+          <p className="text-sm text-[#4A3E2D] mt-1 max-w-xl">
             Real-time gold covering sales tracking, jewellery catalog management, and prompt order fulfillment.
           </p>
         </div>
@@ -135,13 +135,13 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
               <AreaChart data={revenueTrend}>
                 <defs>
                   <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#926806" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#B8860B" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#8B5E0B" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#B87D14" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="month" stroke="#64748B" fontSize={12} tickLine={false} />
+                <XAxis dataKey="month" stroke="#6E5D47" fontSize={12} tickLine={false} />
                 <YAxis
-                  stroke="#64748B"
+                  stroke="#6E5D47"
                   fontSize={12}
                   tickLine={false}
                   tickFormatter={(v) => `₹${v / 1000}k`}
@@ -149,9 +149,9 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #E6D5B8',
                     borderRadius: '6px',
-                    color: '#1E293B',
+                    color: '#12100D',
                     fontSize: '12px',
                     boxShadow: 'none',
                   }}
@@ -160,7 +160,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#926806"
+                  stroke="#8B5E0B"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorRev)"
@@ -196,9 +196,9 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #E6D5B8',
                     borderRadius: '6px',
-                    color: '#1E293B',
+                    color: '#12100D',
                     fontSize: '12px',
                   }}
                 />
@@ -228,11 +228,11 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className={theme.typography.h3Card}>Recent Customer Orders</h3>
-              <p className={theme.typography.bodyMuted}>Latest transactions from Madha Fancy web store</p>
+              <p className={theme.typography.bodyMuted}>Latest transactions from CF Handlooms web store</p>
             </div>
             <button
               onClick={() => onNavigate('orders')}
-              className="text-xs font-semibold text-[#926806] hover:text-[#926806] transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#8B5E0B] hover:text-[#8B5E0B] transition-colors cursor-pointer"
             >
               View all →
             </button>
@@ -253,7 +253,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
               <tbody className="divide-y divide-border">
                 {recentOrdersList.map((order) => (
                   <tr key={order._id || order.orderNumber} className={theme.table.trHover}>
-                    <td className={`${theme.table.td} font-body font-semibold tracking-wider text-[#926806]`}>
+                    <td className={`${theme.table.td} font-body font-semibold tracking-wider text-[#8B5E0B]`}>
                       {order.orderNumber}
                     </td>
                     <td className={theme.table.td}>
@@ -275,7 +275,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                         className={theme.buttons.secondarySm}
                         title="View details"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#926806]" />
+                        <Eye className="w-3.5 h-3.5 text-[#8B5E0B]" />
                       </button>
                     </td>
                   </tr>
@@ -294,7 +294,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
             {(products || []).slice(0, 4).map((item) => (
               <div
                 key={item._id || item.sku}
-                className="flex items-center gap-3 p-2.5 rounded-md bg-secondary/30 border border-border hover:border-[#926806] transition-colors"
+                className="flex items-center gap-3 p-2.5 rounded-md bg-secondary/30 border border-border hover:border-[#8B5E0B] transition-colors"
               >
                 <img
                   src={item.image}
@@ -303,7 +303,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-foreground truncate">{item.name}</p>
-                  <p className="text-[11px] text-[#926806] font-semibold">
+                  <p className="text-[11px] text-[#8B5E0B] font-semibold">
                     ₹{item.price?.toLocaleString('en-IN')}
                   </p>
                   <span className={theme.badges.discount}>
@@ -311,7 +311,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-[#926806]">★ {item.rating || 4.8}</span>
+                  <span className="text-xs font-bold text-[#8B5E0B]">★ {item.rating || 4.8}</span>
                   <p className="text-[10px] text-muted-foreground">{item.reviews || 95} reviews</p>
                 </div>
               </div>

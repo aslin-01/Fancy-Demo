@@ -28,6 +28,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
+import { Pagination, usePagination } from './Pagination';
 import { theme } from '../theme';
 
 // ─── All Sidebar Navigation Modules (Configurable via Checkboxes) ────────────
@@ -318,32 +319,37 @@ export function UserAccessView() {
 
   const totalCount = users.length;
   const activeCount = users.filter((u) => u.status === 'Active').length;
+  const {
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    paginatedItems: paginatedUsers,
+    startItem,
+    endItem,
+  } = usePagination(filteredUsers, 10);
 
   return (
     <div className="space-y-6">
 
       {/* ── Top Header Banner ── */}
-      <div className={`${theme.cards.padded} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
+      <div className={`${theme.cards.section} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
         <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#926806] shrink-0">
-              <KeyRound className="w-4 h-4" />
-            </div>
-            <h2 className={`${theme.typography.h1Page} !text-2xl`}>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className={theme.typography.pageTitle}>
               User Access &amp; Role Permissions
-            </h2>
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-sm bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]">
+            </h1>
+            <span className={theme.badges.tagGold}>
               {activeCount} Active Users
             </span>
           </div>
-          <p className={`${theme.typography.bodyMuted} mt-1.5 max-w-2xl`}>
+          <p className={theme.typography.pageSubtitle}>
             Create users, generate custom roles, and configure exactly which sidebar pages and modules each user is allowed to access.
           </p>
         </div>
 
         <button
           onClick={() => openAddModal()}
-          className={`${theme.buttons.primary} flex items-center gap-2 !px-5 !py-2.5 shrink-0`}
+          className={theme.buttons.solidGoldLg}
         >
           <UserPlus className="w-4 h-4" />
           <span>Create Authorized User</span>
@@ -351,38 +357,35 @@ export function UserAccessView() {
       </div>
 
       {/* ── User Directory Table ── */}
-      <div className={`${theme.cards.base} overflow-hidden p-5 space-y-4`}>
-        
+      <div className={theme.cards.unified}>
         {/* Table Filters */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <div className={theme.cards.headerRow}>
+          <div className={`${theme.forms.searchWrap} sm:!w-72`}>
+            <Search className={theme.forms.searchIcon} />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by name, email, or phone…"
-              className={`${theme.forms.input} pl-9 !py-2 text-xs`}
+              className={theme.forms.searchInput}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {/* Status Filter */}
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className={`${theme.forms.select} !py-2 !text-xs`}
+              className={`${theme.forms.fieldSelect} !w-auto !h-10 !py-0 !text-xs`}
             >
               <option value="All">All Access Status</option>
               <option value="Active">Active Only</option>
               <option value="Suspended">Suspended Only</option>
             </select>
 
-            {/* Role Filter (Dynamically populated from generated roles) */}
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className={`${theme.forms.select} !py-2 !text-xs`}
+              className={`${theme.forms.fieldSelect} !w-auto !h-10 !py-0 !text-xs`}
             >
               <option value="All">All Roles</option>
               {roles.map((r) => (
@@ -395,173 +398,176 @@ export function UserAccessView() {
         </div>
 
         {/* Table */}
-        <div className={theme.table.container}>
-          <table className={theme.table.table}>
-            <thead>
-              <tr>
-                <th className={theme.table.th}>User Details</th>
-                <th className={theme.table.th}>Phone</th>
-                <th className={theme.table.th}>Assigned Role</th>
-                <th className={theme.table.th}>Allowed Sidebar Pages</th>
-                <th className={theme.table.th}>Status</th>
-                <th className={theme.table.th}>Created Date</th>
-                <th className={`${theme.table.th} text-right`}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-20 text-center text-muted-foreground text-sm">
-                    <Users className="w-10 h-10 mx-auto mb-3 opacity-30 text-[#926806]" />
-                    <p className="font-semibold text-foreground text-base mb-1">No Users Configured Yet</p>
-                    <p className="text-xs text-muted-foreground max-w-md mx-auto mb-4">
-                      Click the button below to add your first user, generate a role, and select which sidebar pages they can access.
-                    </p>
-                    <button
-                      onClick={() => openAddModal()}
-                      className={`${theme.buttons.primary} !py-2 !px-4 text-xs`}
-                    >
-                      <UserPlus className="w-3.5 h-3.5 mr-1.5" />
-                      Add First User
-                    </button>
-                  </td>
+        <div className={theme.table.wrapper}>
+          <div className={theme.table.scroll}>
+            <table className={theme.table.cleanTable}>
+              <thead>
+                <tr className={theme.table.headRow}>
+                  <th className={theme.table.headCellFirst}>User Details</th>
+                  <th className={theme.table.headCell}>Phone</th>
+                  <th className={theme.table.headCell}>Assigned Role</th>
+                  <th className={theme.table.headCell}>Allowed Sidebar Pages</th>
+                  <th className={theme.table.headCell}>Status</th>
+                  <th className={theme.table.headCell}>Created Date</th>
+                  <th className={theme.table.headCellLast}>Actions</th>
                 </tr>
-              ) : (
-                filteredUsers.map((u) => {
-                  const isActive = u.status === 'Active';
-                  const userPages = u.allowedPages || [];
-                  const isAllPages = userPages.length === SIDEBAR_MODULES.length;
+              </thead>
+              <tbody className={theme.table.body}>
+                {filteredUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-20 text-center text-[#6E5D47] text-sm">
+                      <Users className="w-10 h-10 mx-auto mb-3 opacity-30 text-[#8B5E0B]" />
+                      <p className={theme.typography.emptyTitle}>No Users Configured Yet</p>
+                      <p className="text-xs text-[#6E5D47] max-w-md mx-auto mb-4">
+                        Click the button below to add your first user, generate a role, and select which sidebar pages they can access.
+                      </p>
+                      <button
+                        onClick={() => openAddModal()}
+                        className={theme.buttons.solidGold}
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Add First User</span>
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedUsers.map((u) => {
+                    const isActive = u.status === 'Active';
+                    const userPages = u.allowedPages || [];
+                    const isAllPages = userPages.length === SIDEBAR_MODULES.length;
 
-                  return (
-                    <tr key={u.id || u.email} className={theme.table.trHover}>
-                      {/* User Info */}
-                      <td className={theme.table.td}>
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold font-bold flex items-center justify-center text-xs shrink-0 border border-[#C9AE6A]/70">
-                            {u.name?.substring(0, 2).toUpperCase() || 'U'}
+                    return (
+                      <tr key={u.id || u.email} className={theme.table.rowHover}>
+                        {/* User Info */}
+                        <td className={theme.table.cellFirst}>
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-full bg-[#B87D14] text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                              {u.name?.substring(0, 2).toUpperCase() || 'U'}
+                            </div>
+                            <div>
+                              <p className="font-display font-semibold text-sm text-[#12100D]">{u.name}</p>
+                              <p className="text-xs text-[#8B5E0B] font-medium flex items-center gap-1 mt-0.5">
+                                <Mail className="w-3 h-3 text-[#8B5E0B]" />
+                                <span>{u.email}</span>
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-display font-medium text-sm text-foreground">{u.name}</p>
-                            <p className="text-xs text-[#926806] font-semibold flex items-center gap-1 mt-0.5">
-                              <Mail className="w-3 h-3 text-[#926806]" />
-                              <span>{u.email}</span>
-                            </p>
+                        </td>
+
+                        {/* Phone */}
+                        <td className={`${theme.table.cell} text-[#6E5D47] font-mono text-xs whitespace-nowrap`}>
+                          {u.phone || '—'}
+                        </td>
+
+                        {/* Role Badge */}
+                        <td className={theme.table.cell}>
+                          <span className={theme.badges.pill}>
+                            {u.role || 'Staff'}
+                          </span>
+                        </td>
+
+                        {/* Allowed Sidebar Pages Checkbox tags */}
+                        <td className={theme.table.cell}>
+                          <div className="flex flex-wrap items-center gap-1 max-w-xs">
+                            {isAllPages ? (
+                              <span className={theme.badges.pillEmerald}>
+                                <Check className="w-3 h-3 stroke-[3]" />
+                                All Sidebar Pages (6)
+                              </span>
+                            ) : userPages.length === 0 ? (
+                              <span className={theme.badges.mutedPill}>
+                                No Pages Assigned
+                              </span>
+                            ) : (
+                              userPages.map((pageId) => {
+                                const module = SIDEBAR_MODULES.find((m) => m.id === pageId);
+                                return (
+                                  <span
+                                    key={pageId}
+                                    className={theme.badges.tagGold}
+                                  >
+                                    {module?.label || pageId}
+                                  </span>
+                                );
+                              })
+                            )}
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Phone */}
-                      <td className={`${theme.table.td} text-muted-foreground font-mono text-xs whitespace-nowrap`}>
-                        {u.phone || '—'}
-                      </td>
-
-                      {/* Role Badge */}
-                      <td className={theme.table.td}>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-[11px] font-semibold bg-[#F8FAFC] border border-border text-foreground whitespace-nowrap">
-                          {u.role || 'Staff'}
-                        </span>
-                      </td>
-
-                      {/* Allowed Sidebar Pages Checkbox tags */}
-                      <td className={theme.table.td}>
-                        <div className="flex flex-wrap items-center gap-1 max-w-xs">
-                          {isAllPages ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
-                              <Check className="w-3 h-3 stroke-[3]" />
-                              All Sidebar Pages (6)
-                            </span>
-                          ) : userPages.length === 0 ? (
-                            <span className="px-2 py-0.5 rounded-sm bg-gray-100 text-gray-600 text-[10px]">
-                              No Pages Assigned
+                        {/* Status */}
+                        <td className={theme.table.cell}>
+                          {isActive ? (
+                            <span className={theme.badges.activePill}>
+                              Active
                             </span>
                           ) : (
-                            userPages.map((pageId) => {
-                              const module = SIDEBAR_MODULES.find((m) => m.id === pageId);
-                              return (
-                                <span
-                                  key={pageId}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-[#F8FAFC] text-[#926806] border border-[#E2E8F0] text-[10px] font-medium whitespace-nowrap"
-                                >
-                                  {module?.label || pageId}
-                                </span>
-                              );
-                            })
+                            <span className={theme.badges.pillRose}>
+                              Suspended
+                            </span>
                           )}
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Status */}
-                      <td className={theme.table.td}>
-                        {isActive ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            Active
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                            Suspended
-                          </span>
-                        )}
-                      </td>
+                        {/* Date Created */}
+                        <td className={`${theme.table.cell} text-xs text-[#6E5D47] whitespace-nowrap`}>
+                          {u.joinedDate || '—'}
+                        </td>
 
-                      {/* Date Created */}
-                      <td className={`${theme.table.td} text-xs text-muted-foreground whitespace-nowrap`}>
-                        {u.joinedDate || '—'}
-                      </td>
+                        {/* Actions */}
+                        <td className={theme.table.cellLast}>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleToggleAccess(u)}
+                              className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                                isActive
+                                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                              }`}
+                              title={isActive ? 'Suspend User Access' : 'Activate User Access'}
+                            >
+                              {isActive ? 'Suspend' : 'Activate'}
+                            </button>
 
-                      {/* Actions */}
-                      <td className={`${theme.table.td} text-right`}>
-                        <div className="flex items-center justify-end gap-2">
-                          {/* Allow / Block Toggle */}
-                          <button
-                            onClick={() => handleToggleAccess(u)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
-                              isActive
-                                ? 'border border-rose-300 text-rose-700 hover:bg-rose-50'
-                                : 'border border-emerald-300 text-emerald-700 hover:bg-emerald-50'
-                            }`}
-                            title={isActive ? 'Suspend User Access' : 'Activate User Access'}
-                          >
-                            {isActive ? 'Suspend' : 'Activate'}
-                          </button>
+                            <button
+                              onClick={() => openAddModal(u)}
+                              className={theme.buttons.iconSquare}
+                              title="Edit User & Permissions"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
 
-                          {/* Edit User */}
-                          <button
-                            onClick={() => openAddModal(u)}
-                            className="p-1.5 rounded-md border border-border hover:border-[#926806] text-[#926806] transition-colors cursor-pointer"
-                            title="Edit User & Permissions"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Delete User */}
-                          <button
-                            onClick={() => handleDeleteUser(u)}
-                            className="p-1.5 rounded-md border border-border hover:border-rose-400 hover:bg-rose-50 text-muted-foreground hover:text-rose-600 transition-colors cursor-pointer"
-                            title="Delete User"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Table Footer */}
-        {filteredUsers.length > 0 && (
-          <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <p>Showing {filteredUsers.length} of {totalCount} users</p>
-            <p>
-              <span className="text-emerald-700 font-semibold">{activeCount} active users</span>
-            </p>
+                            <button
+                              onClick={() => handleDeleteUser(u)}
+                              className={theme.buttons.iconDanger}
+                              title="Delete User"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
+
+          {/* Table Footer */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredUsers.length}
+            startItem={startItem}
+            endItem={endItem}
+            onPageChange={setCurrentPage}
+            itemLabel="users"
+            rightMeta={
+              <span className="text-xs text-emerald-700 font-semibold">
+                • {activeCount} active users
+              </span>
+            }
+          />
+        </div>
       </div>
 
       {/* ── Create / Edit Authorized User Modal ── */}
@@ -573,7 +579,7 @@ export function UserAccessView() {
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-md bg-[#F8FAFC] border border-border flex items-center justify-center text-[#926806]">
+                <div className="w-9 h-9 rounded-md bg-[#FAF7F2] border border-border flex items-center justify-center text-[#8B5E0B]">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
@@ -648,16 +654,16 @@ export function UserAccessView() {
               </div>
 
               {/* ── Role Generator & Dropdown ── */}
-              <div className="p-3.5 rounded-lg border border-border bg-[#F8FAFC] space-y-3">
+              <div className="p-3.5 rounded-lg border border-border bg-[#FAF7F2] space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-foreground font-display flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#926806]" />
+                    <ShieldCheck className="w-4 h-4 text-[#8B5E0B]" />
                     <span>Select or Generate User Role</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsGeneratingRole(!isGeneratingRole)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#926806] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B5E0B] hover:underline cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[3]" />
                     <span>{isGeneratingRole ? 'Cancel' : '+ Generate New Role'}</span>
@@ -666,8 +672,8 @@ export function UserAccessView() {
 
                 {/* Inline Role Generator Input */}
                 {isGeneratingRole && (
-                  <div className="p-2.5 rounded-md border border-[#926806]/40 bg-white space-y-2 animate-in fade-in">
-                    <p className="text-[11px] font-semibold text-[#926806]">
+                  <div className="p-2.5 rounded-md border border-[#8B5E0B]/40 bg-white space-y-2 animate-in fade-in">
+                    <p className="text-[11px] font-semibold text-[#8B5E0B]">
                       Create a new role title (it will be added to the dropdown immediately):
                     </p>
                     <div className="flex gap-2">
@@ -676,14 +682,14 @@ export function UserAccessView() {
                         value={newRoleInput}
                         onChange={(e) => setNewRoleInput(e.target.value)}
                         placeholder="e.g. Inventory Manager, Sales Lead..."
-                        className="flex-1 px-3 py-1.5 rounded-md border border-border text-xs outline-none focus:border-[#B8860B]"
+                        className="flex-1 px-3 py-1.5 rounded-md border border-border text-xs outline-none focus:border-[#B87D14]"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={handleGenerateRole}
                         disabled={!newRoleInput.trim()}
-                        className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] text-xs font-semibold hover:bg-[#926806] transition-colors cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold hover:bg-[#8B5E0B] transition-colors cursor-pointer disabled:opacity-50"
                       >
                         Generate Role
                       </button>
@@ -696,7 +702,7 @@ export function UserAccessView() {
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData((p) => ({ ...p, role: e.target.value }))}
-                    className="w-full rounded-lg border border-[#E2E8F0] bg-white py-2 px-3 text-xs text-[#1E293B] font-body outline-none focus:border-[#B8860B] cursor-pointer"
+                    className="w-full rounded-lg border border-[#E6D5B8] bg-white py-2 px-3 text-xs text-[#12100D] font-body outline-none focus:border-[#B87D14] cursor-pointer"
                   >
                     {roles.map((r) => (
                       <option key={r} value={r}>
@@ -725,7 +731,7 @@ export function UserAccessView() {
                     <button
                       type="button"
                       onClick={handleSelectAllPages}
-                      className="text-[11px] text-[#926806] font-semibold hover:underline cursor-pointer"
+                      className="text-[11px] text-[#8B5E0B] font-semibold hover:underline cursor-pointer"
                     >
                       Select All
                     </button>
@@ -752,21 +758,21 @@ export function UserAccessView() {
                         onClick={() => handleTogglePageCheckbox(module.id)}
                         className={`p-3 rounded-lg border transition-all cursor-pointer flex items-start gap-3 select-none ${
                           isChecked
-                            ? 'bg-[#F8FAFC] border-[#926806] ring-1 ring-[#B8860B]/30'
-                            : 'bg-card border-border hover:border-[#926806]/50'
+                            ? 'bg-[#FAF7F2] border-[#8B5E0B] ring-1 ring-[#B87D14]/30'
+                            : 'bg-card border-border hover:border-[#8B5E0B]/50'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => {}} // handled by parent onClick
-                          className="accent-[#926806] w-4 h-4 rounded cursor-pointer mt-0.5 shrink-0"
+                          className="accent-[#8B5E0B] w-4 h-4 rounded cursor-pointer mt-0.5 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <Icon
                               className={`w-3.5 h-3.5 shrink-0 ${
-                                isChecked ? 'text-[#926806]' : 'text-muted-foreground'
+                                isChecked ? 'text-[#8B5E0B]' : 'text-muted-foreground'
                               }`}
                             />
                             <p
@@ -788,7 +794,7 @@ export function UserAccessView() {
               </div>
 
               {/* Website Entrance Toggle */}
-              <div className="p-3 rounded-lg border border-border bg-[#F8FAFC] flex items-center justify-between cursor-pointer">
+              <div className="p-3 rounded-lg border border-border bg-[#FAF7F2] flex items-center justify-between cursor-pointer">
                 <div>
                   <p className="text-xs font-bold text-foreground">Grant Storefront Website Access</p>
                   <p className="text-[10px] text-muted-foreground">
@@ -799,20 +805,20 @@ export function UserAccessView() {
                   type="checkbox"
                   checked={formData.canAccessWebsite}
                   onChange={(e) => setFormData((p) => ({ ...p, canAccessWebsite: e.target.checked }))}
-                  className="accent-[#926806] w-4 h-4 cursor-pointer"
+                  className="accent-[#8B5E0B] w-4 h-4 cursor-pointer"
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-3 border-t border-border flex items-center justify-between shrink-0">
+              <div className="pt-3 border-t border-[#E6D5B8] flex items-center justify-between shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className={theme.buttons.secondarySm}
+                  className={theme.buttons.neutral}
                 >
                   Cancel
                 </button>
-                <button type="submit" className={theme.buttons.primary}>
+                <button type="submit" className={theme.buttons.solidGold}>
                   {editingUser ? 'Save Changes' : 'Create User & Assign Access'}
                 </button>
               </div>

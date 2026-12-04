@@ -6,9 +6,9 @@ import { theme } from '../theme';
 export const SettingsPage = ({ onNotify }) => {
   const { backendOnline } = useAuth();
   const [storeSettings, setStoreSettings] = useState({
-    storeName: 'Madha Fancy & Gold Covering',
+    storeName: 'CF Handlooms',
     tagline: '1-Gram Micro Gold Covering & Bridal Imitation Jewellery',
-    supportEmail: 'contact@madhafancy.com',
+    supportEmail: 'contact@cfhandlooms.com',
     supportPhone: '+91 8098291067',
     freeShippingThreshold: 2999,
     standardShippingFee: 149,
@@ -33,7 +33,7 @@ export const SettingsPage = ({ onNotify }) => {
       {/* Backend Status Card */}
       <div className={`${theme.cards.base} p-6 flex items-center justify-between`}>
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-md bg-secondary border border-border flex items-center justify-center text-[#926806]">
+          <div className="w-12 h-12 rounded-md bg-secondary border border-border flex items-center justify-center text-[#8B5E0B]">
             <Database className="w-6 h-6" />
           </div>
           <div>
@@ -55,7 +55,7 @@ export const SettingsPage = ({ onNotify }) => {
       {/* Store Profile Form */}
       <form onSubmit={handleSave} className={`${theme.cards.padded} space-y-4 text-xs`}>
         <h3 className="text-sm font-semibold text-foreground border-b border-border pb-3 flex items-center gap-2">
-          <Store className="w-4 h-4 text-[#926806]" />
+          <Store className="w-4 h-4 text-[#8B5E0B]" />
           <span>General Store Details</span>
         </h3>
 

@@ -399,24 +399,24 @@ export function OffersView({ onNotify }) {
         {/* Top Breadcrumb & Action Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
           <div>
-            <nav className="flex items-center gap-2 text-xs font-semibold text-[#64748B] mb-2 uppercase tracking-wider">
+            <nav className="flex items-center gap-2 text-xs font-semibold text-[#6E5D47] mb-2 uppercase tracking-wider">
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className="hover:text-[#926806] transition-colors flex items-center gap-1 cursor-pointer"
+                className="hover:text-[#8B5E0B] transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Offers & Deals</span>
               </button>
-              <ChevronRight className="w-3 h-3 text-[#926806]" />
-              <span className="text-[#1E293B] font-bold">
+              <ChevronRight className="w-3 h-3 text-[#8B5E0B]" />
+              <span className="text-[#12100D] font-bold">
                 {editingOffer ? 'Edit Offer' : 'Add New Offer'}
               </span>
             </nav>
-            <h1 className={`${theme.fonts.display} text-2xl font-semibold text-[#1E293B] tracking-tight`}>
+            <h1 className={`${theme.fonts.display} text-2xl font-semibold text-[#12100D] tracking-tight`}>
               {editingOffer ? `Edit "${editingOffer.title}"` : 'Create Storefront Offer & Promotion'}
             </h1>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#6E5D47] mt-0.5">
               Choose between Coupon Code setup or Direct Product Offer (Without Coupon).
             </p>
           </div>
@@ -425,7 +425,7 @@ export function OffersView({ onNotify }) {
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="px-4 py-2.5 rounded-md border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#475569] transition-colors cursor-pointer"
+              className={theme.buttons.neutral}
             >
               Cancel
             </button>
@@ -433,7 +433,7 @@ export function OffersView({ onNotify }) {
               type="button"
               onClick={handleSubmit}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              className={theme.buttons.solidGoldLg}
             >
               {saving ? (
                 <>
@@ -451,12 +451,12 @@ export function OffersView({ onNotify }) {
         </div>
 
         {/* Main One-Page Form Card */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-[#E2E8F0] p-6 space-y-6 shadow-sm">
+        <form onSubmit={handleSubmit} className={theme.cards.formCard}>
           {/* SECTION A: OFFER TYPE SELECTOR (WITH COUPON vs WITHOUT COUPON) */}
-          <div className="space-y-3 pb-2 border-b border-[#E2E8F0]">
+          <div className="space-y-3 pb-2 border-b border-[#E6D5B8]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+              <Sparkles className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 Choose Offer Mode
               </h2>
             </div>
@@ -474,25 +474,25 @@ export function OffersView({ onNotify }) {
                 }
                 className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 flex items-start gap-3.5 ${
                   isWithCoupon
-                    ? 'border-[#926806] bg-[#FFFFFF]/50 shadow-sm'
-                    : 'border-[#E2E8F0] bg-white hover:border-[#926806]/50 hover:bg-[#F8FAFC]'
+                    ? 'border-[#8B5E0B] bg-[#FFFFFF]/50 shadow-sm'
+                    : 'border-[#E6D5B8] bg-white hover:border-[#8B5E0B]/50 hover:bg-[#FAF7F2]'
                 }`}
               >
                 <div
                   className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
                     isWithCoupon
-                      ? 'bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] shadow-sm'
-                      : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]'
+                      ? 'bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white shadow-sm'
+                      : 'bg-[#FAF7F2] text-[#6E5D47] border border-[#E6D5B8]'
                   }`}
                 >
                   <Tag className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#1E293B]">With Coupon (Coupon Code Setup)</span>
-                    {isWithCoupon && <CheckCircle2 className="w-4 h-4 text-[#926806]" />}
+                    <span className="text-sm font-bold text-[#12100D]">With Coupon (Coupon Code Setup)</span>
+                    {isWithCoupon && <CheckCircle2 className="w-4 h-4 text-[#8B5E0B]" />}
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#6E5D47] mt-1 leading-relaxed">
                     Customer enters a coupon code (e.g. <strong>FESTIVE25</strong>) at checkout to claim the discount.
                   </p>
                 </div>
@@ -510,25 +510,25 @@ export function OffersView({ onNotify }) {
                 }
                 className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 flex items-start gap-3.5 ${
                   !isWithCoupon
-                    ? 'border-[#926806] bg-[#FFFFFF]/50 shadow-sm'
-                    : 'border-[#E2E8F0] bg-white hover:border-[#926806]/50 hover:bg-[#F8FAFC]'
+                    ? 'border-[#8B5E0B] bg-[#FFFFFF]/50 shadow-sm'
+                    : 'border-[#E6D5B8] bg-white hover:border-[#8B5E0B]/50 hover:bg-[#FAF7F2]'
                 }`}
               >
                 <div
                   className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
                     !isWithCoupon
-                      ? 'bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] shadow-sm'
-                      : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]'
+                      ? 'bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white shadow-sm'
+                      : 'bg-[#FAF7F2] text-[#6E5D47] border border-[#E6D5B8]'
                   }`}
                 >
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#1E293B]">Without Coupon (Direct Product Offer)</span>
-                    {!isWithCoupon && <CheckCircle2 className="w-4 h-4 text-[#926806]" />}
+                    <span className="text-sm font-bold text-[#12100D]">Without Coupon (Direct Product Offer)</span>
+                    {!isWithCoupon && <CheckCircle2 className="w-4 h-4 text-[#8B5E0B]" />}
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#6E5D47] mt-1 leading-relaxed">
                     Direct promotional offer applied to products. Admin can select products or apply to an entire category.
                   </p>
                 </div>
@@ -538,17 +538,17 @@ export function OffersView({ onNotify }) {
 
           {/* Section 1: Offer Details & Category Setup */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Sparkles className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Sparkles className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 1. Offer Header & Category Details
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
-                  Offer Title <span className="text-[#926806]">*</span>
+                <label className={theme.forms.fieldLabel}>
+                  Offer Title <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <input
                   type="text"
@@ -558,12 +558,12 @@ export function OffersView({ onNotify }) {
                   placeholder={
                     isWithCoupon ? 'e.g. Festive Grand Celebration' : 'e.g. Pure Silk Heirloom Direct Sale'
                   }
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Promotional Badge Label
                 </label>
                 <input
@@ -571,7 +571,7 @@ export function OffersView({ onNotify }) {
                   value={formData.badge}
                   onChange={(e) => setFormData((p) => ({ ...p, badge: e.target.value }))}
                   placeholder="e.g. FESTIVE SALE, BRIDAL EXCLUSIVE, DIRECT DEAL"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
@@ -580,13 +580,13 @@ export function OffersView({ onNotify }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-[#1E293B] uppercase tracking-wider">
+                  <label className={`${theme.forms.fieldLabel} !mb-0`}>
                     Target Category / Weave
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowCategoryModal(true)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#926806] hover:text-[#926806] bg-[#FFFFFF] px-2.5 py-1 rounded border border-[#E2E8F0] hover:border-[#926806] transition-colors cursor-pointer"
+                    className={theme.buttons.outlineGold}
                   >
                     <Plus className="w-3 h-3 stroke-[2.5]" />
                     <span>Add Category</span>
@@ -596,7 +596,7 @@ export function OffersView({ onNotify }) {
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] bg-white focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldSelect}
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -607,7 +607,7 @@ export function OffersView({ onNotify }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Validity Text
                 </label>
                 <input
@@ -615,13 +615,13 @@ export function OffersView({ onNotify }) {
                   value={formData.validTill}
                   onChange={(e) => setFormData((p) => ({ ...p, validTill: e.target.value }))}
                   placeholder="e.g. Valid until 31 Dec 2026"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+              <label className={theme.forms.fieldLabel}>
                 Offer Subtitle / Description
               </label>
               <textarea
@@ -629,16 +629,16 @@ export function OffersView({ onNotify }) {
                 value={formData.subtitle}
                 onChange={(e) => setFormData((p) => ({ ...p, subtitle: e.target.value }))}
                 placeholder="e.g. Flat 25% off on our exquisite bridal sets and antique kemp jewellery collection."
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                className={theme.forms.fieldTextarea}
               />
             </div>
           </div>
 
           {/* Section 2: Discount & Pricing Configuration */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Percent className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Percent className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 2. Discount Rules {isWithCoupon && '& Coupon Setup'}
               </h2>
             </div>
@@ -647,8 +647,8 @@ export function OffersView({ onNotify }) {
               {/* If With Coupon: Show Coupon Code Input */}
               {isWithCoupon ? (
                 <div>
-                  <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
-                    Coupon Code <span className="text-[#926806]">*</span>
+                  <label className={theme.forms.fieldLabel}>
+                    Coupon Code <span className="text-[#8B5E0B]">*</span>
                   </label>
                   <input
                     type="text"
@@ -656,15 +656,15 @@ export function OffersView({ onNotify }) {
                     value={formData.code}
                     onChange={(e) => setFormData((p) => ({ ...p, code: e.target.value.toUpperCase() }))}
                     placeholder="e.g. FESTIVE25"
-                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm font-mono font-bold text-[#926806] tracking-widest focus:outline-none focus:border-[#B8860B]"
+                    className={`${theme.forms.fieldInput} font-mono font-bold text-[#8B5E0B] tracking-widest`}
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                  <label className={theme.forms.fieldLabel}>
                     Offer Type
                   </label>
-                  <div className="px-3.5 py-2.5 rounded-md bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-semibold text-[#926806] flex items-center gap-2">
+                  <div className="px-3.5 py-2.5 rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] text-xs font-semibold text-[#8B5E0B] flex items-center gap-2">
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Direct Product Offer</span>
                   </div>
@@ -672,13 +672,13 @@ export function OffersView({ onNotify }) {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Discount Type
                 </label>
                 <select
                   value={formData.discountType}
                   onChange={(e) => setFormData((p) => ({ ...p, discountType: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] bg-white focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldSelect}
                 >
                   <option value="percentage">Percentage Discount (%)</option>
                   <option value="flat">Flat Amount (₹)</option>
@@ -686,8 +686,8 @@ export function OffersView({ onNotify }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
-                  Discount Value <span className="text-[#926806]">*</span>
+                <label className={theme.forms.fieldLabel}>
+                  Discount Value <span className="text-[#8B5E0B]">*</span>
                 </label>
                 <input
                   type="number"
@@ -696,12 +696,12 @@ export function OffersView({ onNotify }) {
                   value={formData.discountValue}
                   onChange={(e) => setFormData((p) => ({ ...p, discountValue: e.target.value }))}
                   placeholder={formData.discountType === 'percentage' ? '25' : '2000'}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Min. Order Value (₹)
                 </label>
                 <input
@@ -710,7 +710,7 @@ export function OffersView({ onNotify }) {
                   value={formData.minOrderValue}
                   onChange={(e) => setFormData((p) => ({ ...p, minOrderValue: e.target.value }))}
                   placeholder="e.g. 4999"
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
             </div>
@@ -719,15 +719,15 @@ export function OffersView({ onNotify }) {
           {/* SECTION 3: PRODUCT SELECTOR (ONLY SHOWN FOR "WITHOUT COUPON" DIRECT OFFERS) */}
           {!isWithCoupon && (
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] flex-wrap gap-2">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E6D5B8] flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-[#926806]" />
-                  <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+                  <ShoppingBag className="w-4 h-4 text-[#8B5E0B]" />
+                  <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#12100D]`}>
                     3. Select Products for this Direct Offer
                   </h2>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#FFFFFF] text-[#926806] font-bold border border-[#E2E8F0]">
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#FFFFFF] text-[#8B5E0B] font-bold border border-[#E6D5B8]">
                     {formData.applyToAllInCategory
                       ? `All products in "${formData.category}" selected`
                       : `${formData.selectedProducts.length} product(s) selected`}
@@ -736,7 +736,7 @@ export function OffersView({ onNotify }) {
               </div>
 
               {/* Option A: Apply to all in Category */}
-              <div className="p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-4">
+              <div className="p-3.5 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2] flex items-center justify-between gap-4">
                 <label className="flex items-center gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -744,13 +744,13 @@ export function OffersView({ onNotify }) {
                     onChange={(e) =>
                       setFormData((p) => ({ ...p, applyToAllInCategory: e.target.checked }))
                     }
-                    className="w-4 h-4 text-[#926806] rounded border-gray-300 focus:ring-[#B8860B]"
+                    className="w-4 h-4 text-[#8B5E0B] rounded border-gray-300 focus:ring-[#B87D14]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-[#1E293B] block">
+                    <span className="text-xs font-bold text-[#12100D] block">
                       Apply automatically to ALL products in "{formData.category}"
                     </span>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#6E5D47]">
                       Any current and future products under this category will automatically get this offer.
                     </span>
                   </div>
@@ -759,17 +759,17 @@ export function OffersView({ onNotify }) {
 
               {/* Option B: Specific Product Selection */}
               {!formData.applyToAllInCategory && (
-                <div className="space-y-3 p-4 rounded-lg border border-[#E2E8F0] bg-white">
+                <div className="space-y-3 p-4 rounded-lg border border-[#E6D5B8] bg-white">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {/* Search */}
                     <div className="relative flex-1">
-                      <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-3.5 h-3.5 text-[#6E5D47] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={productSearch}
                         onChange={(e) => setProductSearch(e.target.value)}
                         placeholder="Search products by title or SKU to add to offer..."
-                        className="w-full pl-9 pr-3 py-2 rounded-md border border-[#E2E8F0] text-xs text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                        className="w-full pl-9 pr-3 py-2 rounded-md border border-[#E6D5B8] text-xs text-[#12100D] focus:outline-none focus:border-[#B87D14]"
                       />
                     </div>
 
@@ -778,7 +778,7 @@ export function OffersView({ onNotify }) {
                       <button
                         type="button"
                         onClick={() => handleSelectAllFiltered(filteredProducts)}
-                        className="text-xs font-semibold px-3 py-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[#475569] hover:text-[#926806] transition-colors cursor-pointer shrink-0"
+                        className="text-xs font-semibold px-3 py-2 rounded-md border border-[#E6D5B8] bg-[#FAF7F2] hover:bg-white text-[#4A3E2D] hover:text-[#8B5E0B] transition-colors cursor-pointer shrink-0"
                       >
                         {filteredProducts.every((p) =>
                           formData.selectedProducts.includes(p.id || p._id || p.sku)
@@ -791,16 +791,16 @@ export function OffersView({ onNotify }) {
 
                   {/* Products Grid / List */}
                   {productsLoading ? (
-                    <div className="py-8 text-center text-xs text-[#64748B] flex items-center justify-center gap-2">
-                      <RefreshCw className="w-4 h-4 animate-spin text-[#926806]" />
+                    <div className="py-8 text-center text-xs text-[#6E5D47] flex items-center justify-center gap-2">
+                      <RefreshCw className="w-4 h-4 animate-spin text-[#8B5E0B]" />
                       <span>Loading products...</span>
                     </div>
                   ) : filteredProducts.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-[#64748B]">
+                    <div className="py-8 text-center text-xs text-[#6E5D47]">
                       No products found matching your search.
                     </div>
                   ) : (
-                    <div className="max-h-64 overflow-y-auto divide-y divide-[#E2E8F0]/50 border border-[#E2E8F0] rounded-md">
+                    <div className="max-h-64 overflow-y-auto divide-y divide-[#E6D5B8]/50 border border-[#E6D5B8] rounded-md">
                       {filteredProducts.map((p) => {
                         const pId = p.id || p._id || p.sku;
                         const isSelected = formData.selectedProducts.includes(pId);
@@ -815,21 +815,21 @@ export function OffersView({ onNotify }) {
                             key={pId}
                             onClick={() => handleToggleProduct(pId)}
                             className={`p-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                              isSelected ? 'bg-[#FFFFFF]/60' : 'hover:bg-[#F8FAFC]'
+                              isSelected ? 'bg-[#FFFFFF]/60' : 'hover:bg-[#FAF7F2]'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <div
                                 className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
                                   isSelected
-                                    ? 'bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] border-[#C9AE6A] text-[#4A3508]'
+                                    ? 'bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] border-[#B87D14] text-white'
                                     : 'border-gray-300 bg-white'
                                 }`}
                               >
                                 {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
 
-                              <div className="w-10 h-10 rounded overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] shrink-0">
+                              <div className="w-10 h-10 rounded overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] shrink-0">
                                 {displayImg ? (
                                   <img
                                     src={displayImg}
@@ -842,10 +842,10 @@ export function OffersView({ onNotify }) {
                               </div>
 
                               <div className="min-w-0">
-                                <p className="text-xs font-semibold text-[#1E293B] truncate">
+                                <p className="text-xs font-semibold text-[#12100D] truncate">
                                   {p.name}
                                 </p>
-                                <div className="flex items-center gap-2 text-[10px] text-[#64748B]">
+                                <div className="flex items-center gap-2 text-[10px] text-[#6E5D47]">
                                   <span>SKU: {p.sku || pId}</span>
                                   <span>•</span>
                                   <span>Category: {p.category || 'General'}</span>
@@ -854,11 +854,11 @@ export function OffersView({ onNotify }) {
                             </div>
 
                             <div className="text-right shrink-0">
-                              <span className="text-xs font-bold text-[#1E293B]">
+                              <span className="text-xs font-bold text-[#12100D]">
                                 ₹{Number(p.price || 0).toLocaleString()}
                               </span>
                               {p.mrp && Number(p.mrp) > Number(p.price) && (
-                                <span className="text-[10px] text-[#64748B] line-through block">
+                                <span className="text-[10px] text-[#6E5D47] line-through block">
                                   ₹{Number(p.mrp).toLocaleString()}
                                 </span>
                               )}
@@ -875,9 +875,9 @@ export function OffersView({ onNotify }) {
 
           {/* Section 4: Banner Photo (Desktop Upload) */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Upload className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className="flex items-center gap-2 pb-2 border-b border-[#E6D5B8]">
+              <Upload className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#12100D]`}>
                 {isWithCoupon ? '3' : '4'}. Offer Banner Photo (Upload from Desktop)
               </h2>
             </div>
@@ -906,22 +906,22 @@ export function OffersView({ onNotify }) {
                 }}
                 className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 ${
                   formData.image
-                    ? 'border-[#926806]/60 bg-[#F8FAFC] hover:border-[#926806]'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-[#F8FAFC] hover:border-[#926806]'
+                    ? 'border-[#8B5E0B]/60 bg-[#FAF7F2] hover:border-[#8B5E0B]'
+                    : 'border-[#E6D5B8] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] hover:border-[#8B5E0B]'
                 }`}
               >
-                <div className="w-12 h-12 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#926806] shadow-sm">
+                <div className="w-12 h-12 rounded-full bg-[#FFFFFF] border border-[#E6D5B8] flex items-center justify-center text-[#8B5E0B] shadow-sm">
                   <Upload className="w-6 h-6 stroke-[2]" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#1E293B]">
+                  <p className="text-sm font-bold text-[#12100D]">
                     {formData.image ? 'Change Photo from Desktop' : 'Choose Photo from Desktop'}
                   </p>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-[#6E5D47] mt-0.5">
                     Click to browse files or drag & drop image from your desktop (PNG, JPG, WEBP, AVIF)
                   </p>
                   {fileName && (
-                    <span className="inline-block mt-2 text-[11px] font-semibold text-[#926806] bg-[#FFFFFF] px-2.5 py-0.5 rounded-full border border-[#E2E8F0]">
+                    <span className="inline-block mt-2 text-[11px] font-semibold text-[#8B5E0B] bg-[#FFFFFF] px-2.5 py-0.5 rounded-full border border-[#E6D5B8]">
                       Selected file: {fileName}
                     </span>
                   )}
@@ -930,20 +930,20 @@ export function OffersView({ onNotify }) {
 
               {/* Live Preview Card */}
               {formData.image && (
-                <div className="relative h-44 sm:h-52 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] mt-3 shadow-inner">
+                <div className="relative h-44 sm:h-52 rounded-lg overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] mt-3 shadow-inner">
                   <img
                     src={formData.image}
                     alt="Preview"
                     className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#926806]/90 via-[#926806]/40 to-transparent p-5 flex flex-col justify-end">
-                    <span className="text-[10px] font-bold tracking-widest text-[#B8860B] uppercase mb-1">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#8B5E0B]/90 via-[#8B5E0B]/40 to-transparent p-5 flex flex-col justify-end">
+                    <span className="text-[10px] font-bold tracking-widest text-[#B87D14] uppercase mb-1">
                       {formData.badge || (isWithCoupon ? 'COUPON DEAL' : 'DIRECT SALE')}
                     </span>
                     <span className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                       {formData.title || 'Offer Title Preview'}
                     </span>
-                    <span className="text-lg font-extrabold text-[#B8860B] mt-0.5">
+                    <span className="text-lg font-extrabold text-[#B87D14] mt-0.5">
                       {previewDiscountText}
                     </span>
                   </div>
@@ -954,15 +954,15 @@ export function OffersView({ onNotify }) {
 
           {/* Section 5: Terms & Display Status */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#E2E8F0]">
-              <Clock className="w-4 h-4 text-[#926806]" />
-              <h2 className={`${theme.fonts.display} text-sm font-bold uppercase tracking-wider text-[#1E293B]`}>
+            <div className={theme.cards.formSectionBar}>
+              <Clock className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
                 {isWithCoupon ? '4' : '5'}. Terms & Visibility
               </h2>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+              <label className={theme.forms.fieldLabel}>
                 Terms & Conditions Summary
               </label>
               <textarea
@@ -970,13 +970,13 @@ export function OffersView({ onNotify }) {
                 value={formData.terms}
                 onChange={(e) => setFormData((p) => ({ ...p, terms: e.target.value }))}
                 placeholder="Applicable on select authentic gold covering jewellery. Cannot be combined with other offers."
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                className={theme.forms.fieldTextarea}
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
+                <label className={theme.forms.fieldLabel}>
                   Display Sequence (Order #)
                 </label>
                 <input
@@ -984,23 +984,23 @@ export function OffersView({ onNotify }) {
                   min="1"
                   value={formData.order}
                   onChange={(e) => setFormData((p) => ({ ...p, order: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B]"
+                  className={theme.forms.fieldInput}
                 />
               </div>
 
               <div className="pt-2 sm:pt-6">
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer hover:bg-white transition-colors">
+                <label className={`flex items-center gap-3 ${theme.cards.softTile} cursor-pointer hover:bg-white transition-colors`}>
                   <input
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData((p) => ({ ...p, isActive: e.target.checked }))}
-                    className="w-4 h-4 text-[#926806] rounded border-gray-300 focus:ring-[#B8860B]"
+                    className="w-4 h-4 text-[#8B5E0B] rounded border-gray-300 focus:ring-[#B87D14]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-[#1E293B] uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-[#12100D] uppercase tracking-wider block">
                       Active on Storefront
                     </span>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#6E5D47]">
                       Offer will be publicly visible on the Offers page
                     </span>
                   </div>
@@ -1010,18 +1010,18 @@ export function OffersView({ onNotify }) {
           </div>
 
           {/* Form Bottom Action Bar */}
-          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-3">
+          <div className={theme.cards.formFooterBar}>
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className="px-5 py-2.5 rounded-md border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              className={theme.buttons.neutral}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className={theme.buttons.solidGoldLg}
             >
               {saving ? (
                 <>
@@ -1040,19 +1040,19 @@ export function OffersView({ onNotify }) {
 
         {/* ── MODAL: ADD NEW CATEGORY ── */}
         {showCategoryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#475569]/50 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-white rounded-lg border border-[#E2E8F0] w-full max-w-md p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#4A3E2D]/50 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-lg border border-[#E6D5B8] w-full max-w-md p-6 shadow-xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E6D5B8]">
                 <div className="flex items-center gap-2">
-                  <FolderPlus className="w-4 h-4 text-[#926806]" />
-                  <h3 className={`${theme.fonts.display} text-base font-bold text-[#1E293B]`}>
+                  <FolderPlus className="w-4 h-4 text-[#8B5E0B]" />
+                  <h3 className={`${theme.fonts.display} text-base font-bold text-[#12100D]`}>
                     Add New Category
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowCategoryModal(false)}
-                  className="text-[#64748B] hover:text-[#1E293B]"
+                  className="text-[#6E5D47] hover:text-[#12100D]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1060,8 +1060,8 @@ export function OffersView({ onNotify }) {
 
               <form onSubmit={handleAddNewCategory} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#1E293B] mb-1.5 uppercase tracking-wider">
-                    Category Name <span className="text-[#926806]">*</span>
+                  <label className="block text-xs font-bold text-[#12100D] mb-1.5 uppercase tracking-wider">
+                    Category Name <span className="text-[#8B5E0B]">*</span>
                   </label>
                   <input
                     type="text"
@@ -1070,9 +1070,9 @@ export function OffersView({ onNotify }) {
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
                     placeholder="e.g. Banarasi Georgette, Organza Silk, Pattu"
-                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E2E8F0] text-sm text-[#1E293B] focus:outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E6D5B8] text-sm text-[#12100D] focus:outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#B87D14]"
                   />
-                  <p className="text-[11px] text-[#64748B] mt-1">
+                  <p className="text-[11px] text-[#6E5D47] mt-1">
                     This new category will immediately be available across the store and selected for this offer.
                   </p>
                 </div>
@@ -1081,14 +1081,14 @@ export function OffersView({ onNotify }) {
                   <button
                     type="button"
                     onClick={() => setShowCategoryModal(false)}
-                    className="px-4 py-2 rounded-md border border-[#E2E8F0] text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                    className="px-4 py-2 rounded-md border border-[#E6D5B8] text-xs font-semibold text-[#4A3E2D] hover:bg-[#FAF7F2]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={categorySaving}
-                    className="px-5 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:bg-[#926806] text-[#4A3508] text-xs font-semibold uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                    className="px-5 py-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:bg-[#8B5E0B] text-white text-xs font-semibold uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                   >
                     {categorySaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                     <span>Save Category</span>
@@ -1108,31 +1108,26 @@ export function OffersView({ onNotify }) {
   return (
     <div className="space-y-6">
       {/* Offers Catalog Card */}
-      <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden shadow-sm">
-        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8FAFC] flex-wrap gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="p-1.5 rounded-md bg-[#FFFFFF] text-[#926806] border border-[#E2E8F0]">
-              <Tag className="w-4 h-4" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className={`${theme.fonts.display} font-semibold text-base text-[#1E293B]`}>
-                  Offers & Promotional Deals
-                </h2>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#926806] font-semibold border border-[#E2E8F0]">
-                  {activeCount} Active / {offers.length} Total
-                </span>
-              </div>
-              <span className="text-[11px] text-[#64748B] font-medium">
-                Manage promotional discount codes and direct product offers displayed on the storefront Offers page
+      <div className={theme.cards.unifiedClipped}>
+        <div className={theme.cards.detailHeaderRow}>
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className={theme.typography.pageTitle}>
+                Offers & Promotional Deals
+              </h1>
+              <span className={theme.badges.tagGold}>
+                {activeCount} Active / {offers.length} Total
               </span>
             </div>
+            <p className={theme.typography.pageSubtitle}>
+              Manage promotional discount codes and direct product offers displayed on the storefront Offers page
+            </p>
           </div>
 
           <button
             type="button"
             onClick={openCreateForm}
-            className="flex items-center gap-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] hover:from-[#F5ECDA] hover:to-[#E6D19D] text-[#4A3508] font-semibold text-xs font-semibold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+            className={theme.buttons.solidGoldLg}
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Offer</span>
@@ -1140,26 +1135,26 @@ export function OffersView({ onNotify }) {
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-[#64748B] flex flex-col items-center justify-center gap-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-[#926806]" />
+          <div className="p-12 text-center text-[#6E5D47] flex flex-col items-center justify-center gap-3">
+            <RefreshCw className="w-6 h-6 animate-spin text-[#8B5E0B]" />
             <p className="text-xs font-medium">Loading offers catalog...</p>
           </div>
         ) : offers.length === 0 ? (
-          <div className="p-12 text-center text-[#64748B] space-y-3">
-            <Tag className="w-10 h-10 text-[#926806]/40 mx-auto" />
-            <p className="text-sm font-semibold text-[#1E293B]">No offers created yet</p>
-            <p className="text-xs text-[#64748B] max-w-sm mx-auto">
+          <div className="p-12 text-center text-[#6E5D47] space-y-3">
+            <Tag className="w-10 h-10 text-[#8B5E0B]/40 mx-auto" />
+            <p className="text-sm font-semibold text-[#12100D]">No offers created yet</p>
+            <p className="text-xs text-[#6E5D47] max-w-sm mx-auto">
               Create your first promotional discount offer to attract shoppers on the storefront Offers page.
             </p>
             <button
               onClick={openCreateForm}
-              className="mt-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] text-xs font-semibold"
+              className="mt-2 px-4 py-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold"
             >
               Add First Offer
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-[#E2E8F0]/60">
+          <div className="divide-y divide-[#E6D5B8]/60">
             {offers.map((offer, idx) => {
               const isWithCoupon = offer.offerType !== 'without_coupon' && offer.hasCoupon !== false;
               const discountText =
@@ -1170,11 +1165,11 @@ export function OffersView({ onNotify }) {
               return (
                 <div
                   key={offer._id || offer.code || idx}
-                  className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors"
+                  className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAF7F2] transition-colors"
                 >
                   <div className="flex items-start gap-4 flex-1 min-w-0">
                     {/* Thumbnail */}
-                    <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-md overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] shrink-0 relative">
+                    <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-md overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] shrink-0 relative">
                       <img
                         src={offer.image}
                         alt={offer.title}
@@ -1186,12 +1181,12 @@ export function OffersView({ onNotify }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         {isWithCoupon ? (
-                          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#FFFFFF] text-[#926806] border border-[#E2E8F0] inline-flex items-center gap-1">
+                          <span className={theme.badges.tagCode}>
                             <Tag className="w-3 h-3" />
                             {offer.code}
                           </span>
                         ) : (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 inline-flex items-center gap-1">
+                          <span className={theme.badges.pillEmerald}>
                             <ShoppingBag className="w-3 h-3" />
                             DIRECT SALE (
                             {offer.applyToAllInCategory
@@ -1201,49 +1196,47 @@ export function OffersView({ onNotify }) {
                           </span>
                         )}
 
-                        <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]">
+                        <span className={theme.badges.tagGold}>
                           {discountText}
                         </span>
 
                         {offer.badge && (
-                          <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-white text-[#64748B] border border-[#E2E8F0]">
+                          <span className={theme.badges.pill}>
                             {offer.badge}
                           </span>
                         )}
 
                         <span
-                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                            offer.isActive
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                              : 'bg-neutral-100 text-neutral-600 border border-neutral-300'
-                          }`}
+                          className={
+                            offer.isActive ? theme.badges.activePill : theme.badges.mutedPill
+                          }
                         >
                           {offer.isActive ? 'Active on Store' : 'Hidden'}
                         </span>
                       </div>
 
-                      <h3 className={`${theme.fonts.display} font-semibold text-sm text-[#1E293B] truncate`}>
+                      <h3 className={`${theme.typography.cardTitle} truncate`}>
                         {offer.title}
                       </h3>
 
                       {offer.subtitle && (
-                        <p className="text-xs text-[#64748B] line-clamp-1 mt-0.5">
+                        <p className="text-xs text-[#6E5D47] line-clamp-1 mt-0.5">
                           {offer.subtitle}
                         </p>
                       )}
 
-                      <div className="flex items-center gap-3 text-[11px] text-[#64748B] mt-1.5 font-medium flex-wrap">
+                      <div className="flex items-center gap-3 text-[11px] text-[#6E5D47] mt-1.5 font-medium flex-wrap">
                         <span>
-                          Category: <strong className="text-[#475569]">{offer.category || 'All'}</strong>
+                          Category: <strong className="text-[#4A3E2D]">{offer.category || 'All'}</strong>
                         </span>
                         {offer.minOrderValue > 0 && (
                           <span>
-                            | Min Order: <strong className="text-[#475569]">₹{offer.minOrderValue.toLocaleString()}</strong>
+                            | Min Order: <strong className="text-[#4A3E2D]">₹{offer.minOrderValue.toLocaleString()}</strong>
                           </span>
                         )}
                         {offer.validTill && (
                           <span>
-                            | Validity: <strong className="text-[#475569]">{offer.validTill}</strong>
+                            | Validity: <strong className="text-[#4A3E2D]">{offer.validTill}</strong>
                           </span>
                         )}
                       </div>
@@ -1251,7 +1244,7 @@ export function OffersView({ onNotify }) {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#E2E8F0]/50">
+                  <div className="flex items-center gap-2 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#E6D5B8]/50">
                     <button
                       type="button"
                       onClick={() => handleToggleActive(offer)}
@@ -1269,7 +1262,7 @@ export function OffersView({ onNotify }) {
                     <button
                       type="button"
                       onClick={() => openEditForm(offer)}
-                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-[#926806] text-[#475569] hover:text-[#926806] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                      className={theme.buttons.iconSquare}
                       title="Edit offer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -1278,7 +1271,7 @@ export function OffersView({ onNotify }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(offer)}
-                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-rose-400 text-[#475569] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      className={theme.buttons.iconDanger}
                       title="Delete offer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

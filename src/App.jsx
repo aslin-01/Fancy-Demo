@@ -9,8 +9,8 @@ import { UserAccessView } from './components/UserAccessView';
 import { HeroBannerView } from './components/HeroBannerView';
 import { OffersView } from './components/OffersView';
 import { AddProductPage } from './pages/AddProductPage';
-import { api, STORE_URL } from './services/api';
-import { Check, ExternalLink, X, AlertCircle } from 'lucide-react';
+import { api } from './services/api';
+import { Check, X, AlertCircle } from 'lucide-react';
 import { theme } from './theme';
 
 export function App() {
@@ -28,8 +28,8 @@ export function App() {
   // Toast Notification state
   const [toast, setToast] = useState(null);
 
-  const showToast = (message, type = 'success', link = STORE_URL) => {
-    setToast({ message, type, link });
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
     setTimeout(() => {
       setToast(null);
     }, 6000);
@@ -109,53 +109,39 @@ export function App() {
   // Handle Product Added / Updated
   const handleProductSuccess = (savedProduct) => {
     showToast(
-      `Product "${savedProduct.name}" is now live! View it on the storefront`,
-      'success',
-      STORE_URL
+      `Product "${savedProduct.name}" is now live!`,
+      'success'
     );
     loadData(true);
   };
 
   // Handle Delete Product
   const handleDeleteProduct = async (product) => {
-    if (confirm(`Are you sure you want to delete "${product.name}"? This will remove it from the storefront catalog.`)) {
-      try {
-        await api.deleteProduct(product._id || product.id);
-        setProducts((prev) => prev.filter((p) => (p._id || p.id) !== (product._id || product.id)));
-        showToast(`Product "${product.name}" removed from store`, 'info');
-        loadData(true);
-      } catch (err) {
-        alert(`Failed to delete product: ${err.message}`);
-      }
+    try {
+      await api.deleteProduct(product._id || product.id);
+      setProducts((prev) => prev.filter((p) => (p._id || p.id) !== (product._id || product.id)));
+      showToast(`Product "${product.name}" removed from store`, 'info');
+      loadData(true);
+    } catch (err) {
+      showToast(`Failed to delete product: ${err.message}`, 'error');
     }
   };
 
   return (
-    <div className={`min-h-screen bg-[#F8FAFC] flex text-[#1E293B] ${theme.fonts.body} selection:bg-[#B8860B] selection:text-white`}>
+    <div className={`min-h-screen bg-[#FAF7F2] flex text-[#12100D] ${theme.fonts.body} selection:bg-[#B87D14] selection:text-white`}>
       
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#FFFFFF] text-[#1E293B] border border-[#926806]/50 shadow-lg animate-in slide-in-from-bottom-5 max-w-md">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold flex items-center justify-center shrink-0 font-bold">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#FFFFFF] text-[#12100D] border border-[#8B5E0B]/50 shadow-lg animate-in slide-in-from-bottom-5 max-w-md">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold flex items-center justify-center shrink-0 font-bold">
             <Check className="w-4 h-4 stroke-[3]" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold leading-snug text-[#1E293B]">{toast.message}</p>
-            {toast.link && (
-              <a
-                href={toast.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[11px] text-[#926806] hover:underline flex items-center gap-1 font-semibold mt-0.5"
-              >
-                <span>Open Storefront</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
+            <p className="text-xs font-semibold leading-snug text-[#12100D]">{toast.message}</p>
           </div>
           <button
             onClick={() => setToast(null)}
-            className="p-1 rounded-lg text-[#64748B] hover:text-[#1E293B] transition-colors"
+            className="p-1 rounded-lg text-[#6E5D47] hover:text-[#12100D] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -188,6 +174,9 @@ export function App() {
             <DashboardView
               stats={stats}
               products={products}
+              orders={orders}
+              backendOnline={backendOnline}
+              onNavigate={handleTabChange}
               onNavigateProducts={() => setActiveTab('products')}
               onNavigateUserAccess={() => setActiveTab('user-access')}
             />

@@ -269,11 +269,11 @@ export const api = {
   },
 
   // PUT /api/exchanges/:id/status
-  async updateExchangeStatus(id, status, adminNotes = '') {
+  async updateExchangeStatus(id, status, adminNotes = '', extraFields = {}) {
     const res = await fetch(`${API_BASE}/exchanges/${id}/status`, {
       method: 'PUT',
       headers: getHeaders(),
-      body: JSON.stringify({ status, adminNotes }),
+      body: JSON.stringify({ status, adminNotes, ...extraFields }),
     });
     return handleResponse(res, 'Failed to update exchange status');
   },

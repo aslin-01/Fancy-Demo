@@ -77,11 +77,11 @@ export const CustomersPage = ({ customers }) => {
         {filtered.map((cust) => (
           <div
             key={cust._id}
-            className={`${theme.cards.base} p-5 hover:border-[#926806] transition-colors flex flex-col justify-between`}
+            className={`${theme.cards.base} p-5 hover:border-[#8B5E0B] transition-colors flex flex-col justify-between`}
           >
             <div>
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold flex items-center justify-center font-bold text-sm border border-[#C9AE6A]/70">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold flex items-center justify-center font-bold text-sm border border-[#B87D14]/70">
                   {cust.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
@@ -92,11 +92,11 @@ export const CustomersPage = ({ customers }) => {
 
               <div className="space-y-1.5 text-xs text-muted-foreground mb-4">
                 <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#926806]" />
+                  <Mail className="w-3.5 h-3.5 text-[#8B5E0B]" />
                   <span className="truncate">{cust.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-[#926806]" />
+                  <Phone className="w-3.5 h-3.5 text-[#8B5E0B]" />
                   <span>{cust.phone || 'Not provided'}</span>
                 </div>
               </div>
@@ -109,7 +109,7 @@ export const CustomersPage = ({ customers }) => {
               </div>
               <div className="bg-secondary/40 p-2 rounded-sm border border-border">
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">Spent</span>
-                <span className="font-bold text-[#926806] text-sm">
+                <span className="font-bold text-[#8B5E0B] text-sm">
                   ₹{(cust.totalSpent || 18499).toLocaleString('en-IN')}
                 </span>
               </div>
