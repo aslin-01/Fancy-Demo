@@ -1,13 +1,6 @@
 export const API_BASE = 'http://localhost:5000/api';
 export const STORE_URL = 'http://localhost:3000';
 
-import {
-  HARDCODED_JEWELLERY_PRODUCTS,
-  HARDCODED_JEWELLERY_CATEGORIES,
-  HARDCODED_MATERIALS,
-  HARDCODED_OCCASIONS,
-} from '../data/hardcodedProducts';
-
 const getHeaders = () => {
   const token = localStorage.getItem('mf_admin_token') || localStorage.getItem('vk_admin_token') || localStorage.getItem('cf_admin_token');
   return {
@@ -43,18 +36,16 @@ export const api = {
       const query = new URLSearchParams(params).toString();
       const url = query ? `${API_BASE}/products?${query}` : `${API_BASE}/products`;
       const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
-      if (res.ok) {
-        const data = await res.json();
-        const list = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
-        const nonSareeList = list.filter((p) => !String(p.category || '').toLowerCase().includes('saree'));
-        if (nonSareeList.length > 0) {
-          return { success: true, data: nonSareeList };
-        }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `Failed to fetch products (${res.status})`);
       }
+      const list = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
+      return { success: true, data: list };
     } catch (err) {
-      console.warn('API getProducts failed, using hardcoded fallback:', err);
+      console.warn('API getProducts failed:', err);
+      return { success: false, data: [] };
     }
-    return { success: true, data: HARDCODED_JEWELLERY_PRODUCTS };
   },
 
   async getProductById(id) {
@@ -91,17 +82,17 @@ export const api = {
   // Attributes: Categories, Fabrics, Occasions
   async getCategories() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/categories`);
+      const res = await fetch(`${API_BASE}/attributes/categories`, { signal: AbortSignal.timeout(6000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
           return data.data.map((c) => (typeof c === 'string' ? c : c.name));
         }
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      console.warn('API getCategories failed:', err);
     }
-    return HARDCODED_JEWELLERY_CATEGORIES;
+    return [];
   },
 
   async createCategory(categoryData) {
@@ -124,17 +115,17 @@ export const api = {
 
   async getFabrics() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/fabrics`);
+      const res = await fetch(`${API_BASE}/attributes/fabrics`, { signal: AbortSignal.timeout(6000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
           return data.data.map((f) => (typeof f === 'string' ? f : f.name));
         }
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      console.warn('API getFabrics failed:', err);
     }
-    return HARDCODED_MATERIALS;
+    return [];
   },
 
   async createFabric(fabricData) {
@@ -157,17 +148,17 @@ export const api = {
 
   async getOccasions() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/occasions`);
+      const res = await fetch(`${API_BASE}/attributes/occasions`, { signal: AbortSignal.timeout(6000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
           return data.data.map((o) => (typeof o === 'string' ? o : o.name));
         }
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      console.warn('API getOccasions failed:', err);
     }
-    return HARDCODED_OCCASIONS;
+    return [];
   },
 
   async createOccasion(occasionData) {

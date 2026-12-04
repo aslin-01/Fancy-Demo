@@ -37,20 +37,20 @@ export const AnalyticsPage = ({ stats }) => {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData}>
-                <XAxis dataKey="category" stroke="#7B4A5E" fontSize={11} tickLine={false} />
-                <YAxis stroke="#7B4A5E" fontSize={11} tickLine={false} tickFormatter={(v) => `₹${v / 1000}k`} />
+                <XAxis dataKey="category" stroke="#64748B" fontSize={11} tickLine={false} />
+                <YAxis stroke="#64748B" fontSize={11} tickLine={false} tickFormatter={(v) => `₹${v / 1000}k`} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #F8C4D8',
+                    border: '1px solid #E2E8F0',
                     borderRadius: '6px',
-                    color: '#1A0510',
+                    color: '#1E293B',
                     fontSize: '12px',
                     boxShadow: 'none',
                   }}
                   formatter={(val) => [`₹${Number(val).toLocaleString('en-IN')}`, 'Revenue']}
                 />
-                <Bar dataKey="revenue" fill="#C2185B" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenue" fill="#926806" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -64,19 +64,19 @@ export const AnalyticsPage = ({ stats }) => {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData}>
-                <XAxis dataKey="category" stroke="#7B4A5E" fontSize={11} tickLine={false} />
-                <YAxis stroke="#7B4A5E" fontSize={11} tickLine={false} />
+                <XAxis dataKey="category" stroke="#64748B" fontSize={11} tickLine={false} />
+                <YAxis stroke="#64748B" fontSize={11} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    border: '1px solid #F8C4D8',
+                    border: '1px solid #E2E8F0',
                     borderRadius: '6px',
-                    color: '#1A0510',
+                    color: '#1E293B',
                     fontSize: '12px',
                     boxShadow: 'none',
                   }}
                 />
-                <Bar dataKey="sales" fill="#1A0510" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="sales" fill="#1E293B" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

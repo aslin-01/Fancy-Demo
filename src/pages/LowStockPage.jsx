@@ -26,9 +26,6 @@ export function getAlertThreshold(product) {
   return 10; // Default alert threshold if not set
 }
 
-// ─── Demo Products Fallback (displayed when backend is offline or empty) ─────
-const DEMO_PRODUCTS = [];
-
 // ─── Alert Level Helper ───────────────────────────────────────────────────────
 function getAlertLevel(product) {
   const count = product.stockCount ?? 0;
@@ -83,14 +80,11 @@ function StockBar({ count, threshold = 10, max = 25 }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify }) {
-  const isDemo = DEMO_PRODUCTS.length > 0 && products.length === 0;
-  const [demoState, setDemoState] = useState(DEMO_PRODUCTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All Alerts');
   const [updatingId, setUpdatingId] = useState(null);
 
-  // Active pool of products (either real or demo fallback)
-  const productPool = isDemo ? demoState : products;
+  const productPool = products;
 
   // Derive alerted products
   const alertedProducts = useMemo(() => {
@@ -141,18 +135,8 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
 
     setUpdatingId(id);
     try {
-      if (isDemo) {
-        setDemoState((prev) =>
-          prev.map((item) =>
-            (item._id === id || item.sku === product.sku)
-              ? { ...item, stockCount: newStock, inStock: true }
-              : item
-          )
-        );
-      } else {
-        await api.updateProduct(id, { stockCount: newStock, inStock: true });
-        if (onRefresh) onRefresh();
-      }
+      await api.updateProduct(id, { stockCount: newStock, inStock: true });
+      if (onRefresh) onRefresh();
 
       if (onNotify) {
         onNotify(`Restocked ${product.name} (+${addUnits} units). New stock: ${newStock}`, 'success');
@@ -166,16 +150,6 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
 
   return (
     <div className="space-y-6">
-
-      {/* ── Demo Mode Indicator ── */}
-      {isDemo && (
-        <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5">
-          <span className="text-xs font-semibold text-amber-800 uppercase tracking-wider">Demo Mode</span>
-          <span className="text-xs text-amber-700">
-            Backend offline or empty catalog — displaying sample inventory low-stock alerts. You can test quick restock buttons below.
-          </span>
-        </div>
-      )}
 
       {/* ── No Alerts State ── */}
       {alertedProducts.length === 0 && (
@@ -304,7 +278,7 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
 
                           {/* Category */}
                           <td className={theme.table.td}>
-                            <span className="text-xs bg-[#FFF5F8] border border-[#F8C4D8] px-2 py-0.5 rounded-sm text-[#C2185B] font-semibold whitespace-nowrap">
+                            <span className="text-xs bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-sm text-[#926806] font-semibold whitespace-nowrap">
                               {p.category || 'Silk'}
                             </span>
                           </td>
@@ -316,7 +290,7 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
 
                           {/* Price */}
                           <td className={theme.table.td}>
-                            <p className="text-sm font-semibold text-[#C2185B] whitespace-nowrap">
+                            <p className="text-sm font-semibold text-[#926806] whitespace-nowrap">
                               ₹{Number(p.price || 0).toLocaleString('en-IN')}
                             </p>
                             {p.mrp > p.price && (
@@ -352,7 +326,7 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
                               <button
                                 onClick={() => handleQuickRestock(p, 10)}
                                 disabled={isUpdating}
-                                className="inline-flex items-center gap-1 rounded-md bg-[#FFF5F8] border border-[#C2185B] px-2.5 py-1 text-xs font-semibold text-[#C2185B] hover:bg-[#C2185B] hover:text-white transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded-md bg-[#F8FAFC] border border-[#926806] px-2.5 py-1 text-xs font-semibold text-[#926806] hover:bg-[#DEC68B] hover:text-[#4A3508] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
                                 title="Quick restock +10 units"
                               >
                                 {isUpdating ? (
@@ -367,7 +341,7 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
                               {onEditProduct && (
                                 <button
                                   onClick={() => onEditProduct(p)}
-                                  className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:border-[#C2185B] hover:text-[#C2185B] transition-colors cursor-pointer whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:border-[#926806] hover:text-[#926806] transition-colors cursor-pointer whitespace-nowrap"
                                   title="Edit product catalog details"
                                 >
                                   <Edit2 className="w-3 h-3" />
@@ -380,7 +354,7 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh, onNotify
                                 href={STORE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1 rounded-md border border-border hover:border-[#C2185B] text-muted-foreground hover:text-[#C2185B] transition-colors"
+                                className="p-1 rounded-md border border-border hover:border-[#926806] text-muted-foreground hover:text-[#926806] transition-colors"
                                 title="View product on storefront"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />

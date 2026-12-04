@@ -35,10 +35,10 @@ export const LoginPage = ({ onNotify }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF5F8] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Decorative luxury lighting */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#E91E8C]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-[#C2185B]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#B8860B]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-[#926806]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-md w-full bg-card border border-border rounded-lg p-8 relative z-10">
         {/* Brand Header */}

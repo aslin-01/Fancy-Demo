@@ -38,6 +38,19 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
     }
   };
 
+  const handleTrackingSave = async (orderId, trackingNumber) => {
+    try {
+      await api.updateOrderStatus(orderId, { trackingNumber });
+      onOrderUpdated();
+      onNotify('Courier tracking number updated');
+      if (selectedOrder && selectedOrder._id === orderId) {
+        setSelectedOrder((prev) => ({ ...prev, trackingNumber }));
+      }
+    } catch (err) {
+      onNotify(err.message || 'Error updating tracking number', 'error');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -107,7 +120,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
               ) : (
                 filteredOrders.map((ord) => (
                   <tr key={ord._id || ord.orderNumber} className={theme.table.trHover}>
-                    <td className={`${theme.table.td} font-body font-semibold tracking-wider text-[#C2185B]`}>
+                    <td className={`${theme.table.td} font-body font-semibold tracking-wider text-[#926806]`}>
                       {ord.orderNumber}
                     </td>
                     <td className={`${theme.table.td} text-muted-foreground`}>
@@ -169,6 +182,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
           order={selectedOrder}
           onClose={() => setSelectedOrder(null)}
           onStatusChange={handleStatusChange}
+          onTrackingSave={handleTrackingSave}
         />
       )}
     </div>
@@ -176,7 +190,8 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
 };
 
 // Sub-component: Order Detail Modal
-const OrderDetailModal = ({ order, onClose }) => {
+const OrderDetailModal = ({ order, onClose, onTrackingSave }) => {
+  const [trackingInput, setTrackingInput] = useState(order.trackingNumber || '');
   return (
     <div className={theme.modal.backdrop} onClick={onClose}>
       <div
@@ -185,7 +200,7 @@ const OrderDetailModal = ({ order, onClose }) => {
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div>
-            <span className="text-[10px] uppercase font-body text-[#C2185B] font-bold tracking-widest">
+            <span className="text-[10px] uppercase font-body text-[#926806] font-bold tracking-widest">
               Official Tax Invoice
             </span>
             <h3 className="text-xl font-display font-semibold text-foreground mt-0.5">
@@ -263,8 +278,38 @@ const OrderDetailModal = ({ order, onClose }) => {
           </div>
           <div className="flex justify-between text-foreground font-bold text-sm pt-2 border-t border-border">
             <span>Total Paid</span>
-            <span className="text-[#C2185B]">₹{order.totalAmount?.toLocaleString('en-IN')}</span>
+            <span className="text-[#926806]">₹{order.totalAmount?.toLocaleString('en-IN')}</span>
           </div>
+        </div>
+
+        {/* Courier Tracking & Order Notes */}
+        <div className="bg-secondary/30 p-4 rounded-md border border-border text-xs space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-2">
+            <div className="flex-1">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
+                Courier Tracking ID
+              </label>
+              <input
+                type="text"
+                value={trackingInput}
+                onChange={(e) => setTrackingInput(e.target.value)}
+                placeholder="e.g. DTDC84920193"
+                className={`${theme.forms.input} font-mono`}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => onTrackingSave(order._id, trackingInput.trim())}
+              className={theme.buttons.secondarySm}
+            >
+              Save Tracking
+            </button>
+          </div>
+          {order.notes && (
+            <p className="text-muted-foreground">
+              <strong className="text-foreground">Order Notes:</strong> {order.notes}
+            </p>
+          )}
         </div>
 
         {/* Status Actions */}
@@ -276,9 +321,9 @@ const OrderDetailModal = ({ order, onClose }) => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground hover:border-[#C2185B] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground hover:border-[#926806] transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5 text-[#C2185B]" />
+              <Printer className="w-3.5 h-3.5 text-[#926806]" />
               <span>Print Invoice</span>
             </button>
             <button

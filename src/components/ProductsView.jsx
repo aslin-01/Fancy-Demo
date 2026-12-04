@@ -110,7 +110,7 @@ export function ProductsView({
     <div className="space-y-6">
       
       {/* Search, Filters & Quick Actions - Single Unified Card */}
-      <div className="bg-white rounded-lg border border-[#F8C4D8] p-5 space-y-4">
+      <div className="bg-white rounded-lg border border-[#E2E8F0] p-5 space-y-4">
         {/* Top Action Row: Search Bar, View Mode Toggle & Add Product Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search Box */}
@@ -121,12 +121,12 @@ export function ProductsView({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by jewellery name, SKU, or material..."
-              className="w-full pl-10 pr-14 py-2.5 rounded-lg border border-[#F8C4D8] bg-card text-xs font-body text-[#1A0510] placeholder-[#A89D8B] outline-none focus:outline-none focus:border-[#C2185B]"
+              className="w-full pl-10 pr-14 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs font-body text-[#1E293B] placeholder-[#A89D8B] outline-none focus:outline-none focus:border-[#B8860B]"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-2.5 text-xs text-[#7B4A5E] hover:text-[#1A0510] cursor-pointer"
+                className="absolute right-3 top-2.5 text-xs text-[#64748B] hover:text-[#1E293B] cursor-pointer"
               >
                 Clear
               </button>
@@ -136,13 +136,13 @@ export function ProductsView({
           {/* Quick Actions: View Toggle + Add Product CTA */}
           <div className="flex items-center gap-3 shrink-0">
             {/* View toggle */}
-            <div className="flex items-center rounded-md border border-[#F8C4D8] bg-[#FFF5F8] p-1">
+            <div className="flex items-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-1">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-sm text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#1A0510] border border-[#F8C4D8]'
-                    : 'text-[#7B4A5E] hover:text-[#1A0510]'
+                    ? 'bg-white text-[#1E293B] border border-[#E2E8F0]'
+                    : 'text-[#64748B] hover:text-[#1E293B]'
                 }`}
                 title="Grid View"
               >
@@ -152,8 +152,8 @@ export function ProductsView({
                 onClick={() => setViewMode('table')}
                 className={`p-1.5 rounded-sm text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#1A0510] border border-[#F8C4D8]'
-                    : 'text-[#7B4A5E] hover:text-[#1A0510]'
+                    ? 'bg-white text-[#1E293B] border border-[#E2E8F0]'
+                    : 'text-[#64748B] hover:text-[#1E293B]'
                 }`}
                 title="Table View"
               >
@@ -164,23 +164,23 @@ export function ProductsView({
             {/* Add Product CTA */}
             <button
               onClick={onOpenAddProduct}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/40 font-medium text-xs tracking-wider uppercase hover:from-[#D81B60] hover:to-[#9C0F5F] active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 font-medium text-xs tracking-wider uppercase hover:from-[#F5ECDA] hover:to-[#E6D19D] active:scale-95 transition-all cursor-pointer"
             >
               <PackagePlus className="w-4 h-4" />
               <span>Add Product</span>
-              <Sparkles className="w-3.5 h-3.5 text-[#FF80AB]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#B8860B]" />
             </button>
           </div>
         </div>
 
         {/* Filter Dropdowns Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[#F8C4D8]/60">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[#E2E8F0]/60">
           {/* Category Dropdown */}
           <div>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#F8C4D8] bg-card text-xs font-body text-[#1A0510] outline-none focus:border-[#C2185B] cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs font-body text-[#1E293B] outline-none focus:border-[#B8860B] cursor-pointer"
             >
               <option value="All">All Categories</option>
               {availableCategories.filter((c) => c !== 'All').map((cat) => (
@@ -196,7 +196,7 @@ export function ProductsView({
             <select
               value={selectedColor}
               onChange={(e) => setSelectedColor(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#F8C4D8] bg-card text-xs font-body text-[#1A0510] outline-none focus:border-[#C2185B] cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs font-body text-[#1E293B] outline-none focus:border-[#B8860B] cursor-pointer"
             >
               <option value="All">All Colors</option>
               {availableColors.filter((c) => c !== 'All').map((col) => (
@@ -212,7 +212,7 @@ export function ProductsView({
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#F8C4D8] bg-card text-xs font-body text-[#1A0510] outline-none focus:border-[#C2185B] cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs font-body text-[#1E293B] outline-none focus:border-[#B8860B] cursor-pointer"
             >
               <option value="All">All Stock Status</option>
               <option value="in">In Stock Only</option>
@@ -226,7 +226,7 @@ export function ProductsView({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#F8C4D8] bg-card text-xs font-body text-[#1A0510] outline-none focus:border-[#C2185B] cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E8F0] bg-card text-xs font-body text-[#1E293B] outline-none focus:border-[#B8860B] cursor-pointer"
             >
               <option value="newest">Sort: Newest First</option>
               <option value="price-low">Price: Low to High</option>
@@ -238,30 +238,30 @@ export function ProductsView({
 
         {/* Active Filters Summary */}
         {(searchTerm || selectedCategory !== 'All' || selectedColor !== 'All' || stockFilter !== 'All') && (
-          <div className="flex items-center justify-between pt-2 border-t border-[#F8C4D8]/60 text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]/60 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[#7B4A5E] text-[11px] font-medium">Active:</span>
+              <span className="text-[#64748B] text-[11px] font-medium">Active:</span>
               {selectedCategory !== 'All' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F8C4D8] text-[#1A0510] text-[11px]">
-                  Category: <strong className="text-[#C2185B]">{selectedCategory}</strong>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#1E293B] text-[11px]">
+                  Category: <strong className="text-[#926806]">{selectedCategory}</strong>
                   <button onClick={() => setSelectedCategory('All')} className="hover:text-red-600 cursor-pointer ml-0.5">×</button>
                 </span>
               )}
               {selectedColor !== 'All' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F8C4D8] text-[#1A0510] text-[11px]">
-                  Color: <strong className="text-[#C2185B]">{selectedColor}</strong>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#1E293B] text-[11px]">
+                  Color: <strong className="text-[#926806]">{selectedColor}</strong>
                   <button onClick={() => setSelectedColor('All')} className="hover:text-red-600 cursor-pointer ml-0.5">×</button>
                 </span>
               )}
               {stockFilter !== 'All' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F8C4D8] text-[#1A0510] text-[11px]">
-                  Stock: <strong className="text-[#C2185B]">{stockFilter}</strong>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#1E293B] text-[11px]">
+                  Stock: <strong className="text-[#926806]">{stockFilter}</strong>
                   <button onClick={() => setStockFilter('All')} className="hover:text-red-600 cursor-pointer ml-0.5">×</button>
                 </span>
               )}
               {searchTerm && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF5F8] border border-[#F8C4D8] text-[#1A0510] text-[11px]">
-                  Search: <strong className="text-[#C2185B]">"{searchTerm}"</strong>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[#1E293B] text-[11px]">
+                  Search: <strong className="text-[#926806]">"{searchTerm}"</strong>
                   <button onClick={() => setSearchTerm('')} className="hover:text-red-600 cursor-pointer ml-0.5">×</button>
                 </span>
               )}
@@ -273,7 +273,7 @@ export function ProductsView({
                 setSelectedColor('All');
                 setStockFilter('All');
               }}
-              className="text-[#C2185B] hover:underline text-[11px] font-semibold cursor-pointer shrink-0"
+              className="text-[#926806] hover:underline text-[11px] font-semibold cursor-pointer shrink-0"
             >
               Clear all
             </button>
@@ -283,9 +283,9 @@ export function ProductsView({
 
       {/* Loading State */}
       {loading && (
-        <div className="bg-white rounded-lg border border-[#F8C4D8] p-12 text-center space-y-3">
-          <RefreshCw className="w-8 h-8 text-[#C2185B] animate-spin mx-auto" />
-          <p className="text-sm font-semibold text-[#1A0510] font-display">
+        <div className="bg-white rounded-lg border border-[#E2E8F0] p-12 text-center space-y-3">
+          <RefreshCw className="w-8 h-8 text-[#926806] animate-spin mx-auto" />
+          <p className="text-sm font-semibold text-[#1E293B] font-display">
             Loading products from backend...
           </p>
         </div>
@@ -293,21 +293,21 @@ export function ProductsView({
 
       {/* Empty State */}
       {!loading && filteredProducts.length === 0 && (
-        <div className="bg-white rounded-lg border border-[#F8C4D8] p-12 text-center space-y-4">
-          <div className="w-14 h-14 rounded-lg bg-[#FFF5F8] border border-[#F8C4D8] flex items-center justify-center text-[#C2185B] mx-auto">
+        <div className="bg-white rounded-lg border border-[#E2E8F0] p-12 text-center space-y-4">
+          <div className="w-14 h-14 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#926806] mx-auto">
             <Tag className="w-7 h-7" />
           </div>
           <div>
-            <h3 className="font-display text-2xl font-semibold text-[#1A0510]">
+            <h3 className="font-display text-2xl font-semibold text-[#1E293B]">
               No Jewellery Found
             </h3>
-            <p className="text-xs text-[#7B4A5E] max-w-sm mx-auto mt-1 font-body">
+            <p className="text-xs text-[#64748B] max-w-sm mx-auto mt-1 font-body">
               Try resetting your category or filter search, or add a brand-new jewellery piece to your collection.
             </p>
           </div>
           <button
             onClick={onOpenAddProduct}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 text-xs font-medium uppercase tracking-wider hover:from-[#D81B60] hover:to-[#9C0F5F] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 text-xs font-medium uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D] transition-all cursor-pointer"
           >
             <PackagePlus className="w-4 h-4" />
             <span>Add Jewellery Now</span>
@@ -327,7 +327,7 @@ export function ProductsView({
             return (
               <div
                 key={p._id || p.id}
-                className="group relative flex flex-col overflow-hidden rounded-lg border border-[#F8C4D8] bg-white transition-all duration-200 hover:border-[#C2185B]"
+                className="group relative flex flex-col overflow-hidden rounded-lg border border-[#E2E8F0] bg-white transition-all duration-200 hover:border-[#926806]"
               >
                 {/* Image Section aspect-[4/5] */}
                 <div className="relative aspect-[4/5] bg-gray-100 overflow-hidden">
@@ -342,26 +342,26 @@ export function ProductsView({
 
                   {/* Badges matching website theme */}
                   {discount > 0 && (
-                    <span className="absolute top-3 left-3 rounded-sm bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30 px-2 py-1 text-[11px] font-semibold tracking-wide">
+                    <span className="absolute top-3 left-3 rounded-sm bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] border border-[#C9AE6A]/70 px-2 py-1 text-[11px] font-semibold tracking-wide">
                       {discount}% OFF
                     </span>
                   )}
 
                   {p.isNewArrival && (
-                    <span className="absolute top-3 right-3 rounded-sm bg-[#E91E8C] text-[#1A0510] px-2 py-1 text-[11px] font-bold tracking-wide">
+                    <span className="absolute top-3 right-3 rounded-sm bg-[#B8860B] text-[#1E293B] px-2 py-1 text-[11px] font-bold tracking-wide">
                       NEW
                     </span>
                   )}
 
                   {p.isBestSeller && !p.isNewArrival && (
-                    <span className="absolute top-3 right-3 rounded-sm bg-[#C2185B] text-white px-2 py-1 text-[11px] font-bold tracking-wide">
+                    <span className="absolute top-3 right-3 rounded-sm bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] px-2 py-1 text-[11px] font-bold tracking-wide">
                       BEST SELLER
                     </span>
                   )}
 
                   {/* Out of Stock overlay if false */}
                   {!p.inStock && (
-                    <span className="absolute inset-x-0 bottom-0 bg-[#1A0510]/85 py-2 text-center text-xs tracking-widest text-[#FFF5F8] uppercase font-semibold">
+                    <span className="absolute inset-x-0 bottom-0 bg-[#926806]/85 py-2 text-center text-xs tracking-widest text-[#F8FAFC] uppercase font-semibold">
                       Out of Stock
                     </span>
                   )}
@@ -371,20 +371,20 @@ export function ProductsView({
                 <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
                   <div>
                     {/* Fabric meta & Color pill */}
-                    <div className="flex items-center justify-between text-[11px] text-[#7B4A5E] mb-1">
-                      <span className="text-[11px] tracking-[0.2em] uppercase text-[#7B4A5E]">
+                    <div className="flex items-center justify-between text-[11px] text-[#64748B] mb-1">
+                      <span className="text-[11px] tracking-[0.2em] uppercase text-[#64748B]">
                         {p.fabric || p.category || ''}
                       </span>
                       {p.color && (
-                        <span className="flex items-center gap-1 font-medium text-xs text-[#1A0510]">
-                          <span className="w-2 h-2 rounded-full bg-[#C2185B]" />
+                        <span className="flex items-center gap-1 font-medium text-xs text-[#1E293B]">
+                          <span className="w-2 h-2 rounded-full bg-[#926806]" />
                           {p.color}
                         </span>
                       )}
                     </div>
 
                     {/* Jewellery Name */}
-                    <h4 className="font-display text-lg leading-snug font-medium text-[#1A0510] transition-colors hover:text-[#C2185B] line-clamp-2">
+                    <h4 className="font-display text-lg leading-snug font-medium text-[#1E293B] transition-colors hover:text-[#926806] line-clamp-2">
                       {p.name}
                     </h4>
 
@@ -392,27 +392,27 @@ export function ProductsView({
                     <div className="flex items-center justify-between text-xs mt-1.5">
                       {p.rating ? (
                         <div className="flex items-center gap-1 text-xs">
-                          <Star className="h-3.5 w-3.5 fill-[#E91E8C] text-[#E91E8C]" />
-                          <span className="font-medium text-[#1A0510]">{p.rating}</span>
-                          {p.reviews ? <span className="text-[#7B4A5E]">({p.reviews})</span> : null}
+                          <Star className="h-3.5 w-3.5 fill-[#B8860B] text-[#B8860B]" />
+                          <span className="font-medium text-[#1E293B]">{p.rating}</span>
+                          {p.reviews ? <span className="text-[#64748B]">({p.reviews})</span> : null}
                         </div>
                       ) : (
                         <span />
                       )}
-                      <span className="font-body font-semibold tracking-wider text-[10px] uppercase bg-[#FFF5F8] px-1.5 py-0.5 rounded-sm border border-[#F8C4D8] text-[#7B4A5E]">
+                      <span className="font-body font-semibold tracking-wider text-[10px] uppercase bg-[#F8FAFC] px-1.5 py-0.5 rounded-sm border border-[#E2E8F0] text-[#64748B]">
                         {p.sku}
                       </span>
                     </div>
                   </div>
 
                   {/* Price Row */}
-                  <div className="pt-2 border-t border-[#F8C4D8]/50 flex items-baseline justify-between">
+                  <div className="pt-2 border-t border-[#E2E8F0]/50 flex items-baseline justify-between">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-lg font-semibold text-[#C2185B]">
+                      <span className="text-lg font-semibold text-[#926806]">
                         ₹{Number(p.price || 0).toLocaleString('en-IN')}
                       </span>
                       {p.mrp > p.price && (
-                        <span className="text-sm text-[#7B4A5E] line-through">
+                        <span className="text-sm text-[#64748B] line-through">
                           ₹{Number(p.mrp).toLocaleString('en-IN')}
                         </span>
                       )}
@@ -421,17 +421,17 @@ export function ProductsView({
                     <button
                       onClick={() => handleToggleStock(p)}
                       disabled={togglingId === p._id}
-                      className="text-[11px] text-[#C2185B] hover:text-[#880E4F] underline font-semibold cursor-pointer"
+                      className="text-[11px] text-[#926806] hover:text-[#926806] underline font-semibold cursor-pointer"
                     >
                       {togglingId === p._id ? 'Updating...' : p.inStock ? 'Mark Out' : 'Mark In'}
                     </button>
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-2 border-t border-[#F8C4D8]/50 flex items-center gap-2">
+                  <div className="pt-2 border-t border-[#E2E8F0]/50 flex items-center gap-2">
                     <button
                       onClick={() => onEditProduct(p)}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border border-[#C2185B] text-[#C2185B] hover:bg-[#C2185B] hover:text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border border-[#926806] text-[#926806] hover:bg-[#DEC68B] hover:text-[#4A3508] text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -439,7 +439,7 @@ export function ProductsView({
 
                     <button
                       onClick={() => onDeleteProduct(p)}
-                      className="p-2 rounded-md border border-[#F8C4D8] hover:border-rose-400 hover:bg-rose-50 text-[#7B4A5E] hover:text-rose-600 transition-all cursor-pointer"
+                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-rose-400 hover:bg-rose-50 text-[#64748B] hover:text-rose-600 transition-all cursor-pointer"
                       title="Delete Product"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -449,7 +449,7 @@ export function ProductsView({
                       href={STORE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-md border border-[#F8C4D8] hover:border-[#C2185B] hover:bg-[#FFF5F8] text-[#7B4A5E] hover:text-[#C2185B] transition-all"
+                      className="p-2 rounded-md border border-[#E2E8F0] hover:border-[#926806] hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#926806] transition-all"
                       title="View on Storefront"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -464,11 +464,11 @@ export function ProductsView({
 
       {/* Products Table View */}
       {!loading && viewMode === 'table' && filteredProducts.length > 0 && (
-        <div className="bg-white rounded-lg border border-[#F8C4D8] overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#FFF5F8] border-b border-[#F8C4D8] text-[#7B4A5E] uppercase tracking-wider font-bold">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] uppercase tracking-wider font-bold">
                   <th className="py-3.5 px-4">Product</th>
                   <th className="py-3.5 px-4">SKU</th>
                   <th className="py-3.5 px-4">Category</th>
@@ -479,35 +479,35 @@ export function ProductsView({
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F8C4D8]/60 text-[#1A0510]">
+              <tbody className="divide-y divide-[#E2E8F0]/60 text-[#1E293B]">
                 {filteredProducts.map((p) => (
-                  <tr key={p._id || p.id} className="hover:bg-[#FFF5F8]/60 transition-colors">
+                  <tr key={p._id || p.id} className="hover:bg-[#F8FAFC]/60 transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={p.image}
                           alt={p.name}
-                          className="w-10 h-10 rounded-sm object-cover border border-[#F8C4D8] shrink-0"
+                          className="w-10 h-10 rounded-sm object-cover border border-[#E2E8F0] shrink-0"
                           onError={(e) => {
                             e.target.style.opacity = '0.3';
                           }}
                         />
                         <div className="min-w-0 max-w-xs">
                           <p className="font-display font-medium text-base truncate">{p.name}</p>
-                          <p className="text-[11px] text-[#7B4A5E] truncate">{p.fabric}</p>
+                          <p className="text-[11px] text-[#64748B] truncate">{p.fabric}</p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-4 font-body font-semibold tracking-wider text-xs">{p.sku}</td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-[#FFF5F8] border border-[#F8C4D8] text-[#C2185B]">
+                      <span className="px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-[#F8FAFC] border border-[#E2E8F0] text-[#926806]">
                         {p.category}
                       </span>
                     </td>
                     <td className="py-3 px-4">
                       {p.color ? (
                         <span className="font-medium flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#C2185B]" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#926806]" />
                           {p.color}
                         </span>
                       ) : (
@@ -515,11 +515,11 @@ export function ProductsView({
                       )}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-sm text-[#C2185B]">
+                      <div className="font-semibold text-sm text-[#926806]">
                         ₹{Number(p.price || 0).toLocaleString('en-IN')}
                       </div>
                       {p.mrp > p.price && (
-                        <div className="text-[10px] text-[#7B4A5E] line-through">
+                        <div className="text-[10px] text-[#64748B] line-through">
                           ₹{Number(p.mrp).toLocaleString('en-IN')}
                         </div>
                       )}
@@ -546,14 +546,14 @@ export function ProductsView({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => onEditProduct(p)}
-                          className="p-1.5 rounded-sm border border-[#F8C4D8] hover:border-[#C2185B] text-[#C2185B] transition-all cursor-pointer"
+                          className="p-1.5 rounded-sm border border-[#E2E8F0] hover:border-[#926806] text-[#926806] transition-all cursor-pointer"
                           title="Edit Product"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => onDeleteProduct(p)}
-                          className="p-1.5 rounded-sm border border-[#F8C4D8] hover:border-rose-400 hover:bg-rose-50 text-[#7B4A5E] hover:text-rose-600 transition-all cursor-pointer"
+                          className="p-1.5 rounded-sm border border-[#E2E8F0] hover:border-rose-400 hover:bg-rose-50 text-[#64748B] hover:text-rose-600 transition-all cursor-pointer"
                           title="Delete Product"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -562,7 +562,7 @@ export function ProductsView({
                           href={STORE_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-sm border border-[#F8C4D8] hover:border-[#C2185B] text-[#7B4A5E] hover:text-[#C2185B] transition-all"
+                          className="p-1.5 rounded-sm border border-[#E2E8F0] hover:border-[#926806] text-[#64748B] hover:text-[#926806] transition-all"
                           title="View on Store"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />

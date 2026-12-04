@@ -36,13 +36,12 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       icon: PackageCheck,
       badge: orderCount !== null && orderCount !== undefined ? orderCount : null,
     },
-    // Hidden per user request:
-    // {
-    //   id: 'returns',
-    //   label: 'Exchange',
-    //   icon: RotateCcw,
-    //   badge: returnsCount !== null && returnsCount !== undefined ? returnsCount : null,
-    // },
+    {
+      id: 'returns',
+      label: 'Exchange',
+      icon: RotateCcw,
+      badge: returnsCount !== null && returnsCount !== undefined ? returnsCount : null,
+    },
     {
       id: 'hero-banner',
       label: 'Hero Banner',
@@ -68,19 +67,19 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
     : navItems;
 
   return (
-    <aside className="w-72 shrink-0 bg-[#FFF0F5] text-[#1A0510] flex flex-col justify-between border-r border-[#F8C4D8] select-none h-screen sticky top-0 z-30">
+    <aside className="w-72 shrink-0 bg-[#FFFFFF] text-[#1E293B] flex flex-col justify-between border-r border-[#E2E8F0] select-none h-screen sticky top-0 z-30">
       {/* Brand Header */}
       <div>
-        <div className="p-3 border-b border-[#F8C4D8] bg-[#FCE4EC]">
+        <div className="p-3 border-b border-[#E2E8F0] bg-[#F1F5F9]">
           <div className="flex items-center gap-3">
             <img
               src="/brand-logo.jpg"
               alt="Madha Fancy Official Logo"
-              className="h-10 w-10 object-contain bg-[#1A0510] border border-[#C2185B]/40 shrink-0"
+              className="h-10 w-10 object-contain bg-[#FFFFFF] border border-[#926806]/40 shrink-0"
             />
             <div className="min-w-0 flex-1 overflow-visible">
               <div className="flex items-center gap-2 overflow-visible">
-                <span className={`${theme.fonts.display} font-semibold text-2xl leading-normal text-[#880E4F] tracking-wide whitespace-nowrap overflow-visible`}>
+                <span className={`${theme.fonts.display} font-semibold text-2xl leading-normal text-[#926806] tracking-wide whitespace-nowrap overflow-visible`}>
                   Madha Fancy
                 </span>
               </div>
@@ -90,7 +89,7 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
 
         {/* Navigation Items */}
         <nav className="px-3 py-2 space-y-1.5">
-          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#7B4A5E]">
+          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#64748B]">
             Main Menu
           </div>
           {visibleNavItems.map((item) => {
@@ -102,14 +101,14 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-xs tracking-wide uppercase font-semibold transition-colors duration-150 cursor-pointer border border-l-4 ${
                   isActive
-                    ? 'bg-white text-[#C2185B] border-[#F8C4D8] border-l-[#C2185B]'
-                    : 'text-[#4A1C30] border-transparent border-l-transparent hover:bg-[#FCE4EC] hover:text-[#C2185B]'
+                    ? 'bg-[#FEF9E7]/70 text-[#926806] border-[#E2E8F0] border-l-[#B8860B]'
+                    : 'text-[#475569] border-transparent border-l-transparent hover:bg-[#F1F5F9] hover:text-[#926806]'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive ? 'text-[#C2185B]' : 'text-[#7B4A5E]'
+                      isActive ? 'text-[#926806]' : 'text-[#64748B]'
                     }`}
                   />
                   <span>{item.label}</span>
@@ -118,8 +117,8 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-bold transition-colors ${
                       isActive
-                        ? 'bg-[#FFF5F8] text-[#C2185B] border border-[#F8C4D8]'
-                        : 'bg-[#FCE4EC] text-[#C2185B] border border-[#F8C4D8]'
+                        ? 'bg-[#FEF9E7] text-[#926806] border border-[#E2E8F0]'
+                        : 'bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]'
                     }`}
                   >
                     {item.badge}
@@ -132,16 +131,16 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       </div>
 
       {/* Bottom Footer Section: User Profile */}
-      <div className="p-4 border-t border-[#F8C4D8] bg-[#FCE4EC]">
+      <div className="p-4 border-t border-[#E2E8F0] bg-[#F1F5F9]">
 
         {/* User Access Identity Badge */}
         <div className="flex items-center gap-3 pt-1 px-1">
-          <div className="w-8 h-8 rounded-full bg-white border border-[#C2185B] flex items-center justify-center text-xs font-bold text-[#C2185B]">
+          <div className="w-8 h-8 rounded-full bg-white border border-[#926806] flex items-center justify-center text-xs font-bold text-[#926806]">
             SA
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-[#1A0510] truncate">Super Admin</p>
-            <p className="text-[10px] uppercase tracking-wider text-[#7B4A5E] truncate">Madha Fancy</p>
+            <p className="text-xs font-semibold text-[#1E293B] truncate">Super Admin</p>
+            <p className="text-[10px] uppercase tracking-wider text-[#64748B] truncate">Madha Fancy</p>
           </div>
         </div>
       </div>

@@ -3,13 +3,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Madha Fancy — Official Brand Design System (Matched to Storefront)
- * - Brand Pink (Primary):  #C2185B  — deep magenta pink
- * - Pink Bright (Accent):  #E91E8C  — vivid highlight pink
- * - Pink Deep (Shadow):    #880E4F  — dark rose shade
- * - Foreground on Pink:    #FFFFFF  — white
- * - Soft Rose Background:  #FFF5F8  — warm ivory with pink tint
- * - Rose Neutral:          #FCE4EC  — champagne-rose neutral
+ * Madha Fancy — Radiant 24K Royal Gold Design System (No Black Surfaces)
+ * - Royal Gold (Primary):      #926806  — radiant 24K yellow-gold
+ * - Sunlit Highlight (Accent): #B8860B  — bright gold highlight
+ * - Amber Gold (Deep):         #926806  — rich warm amber-gold
+ * - Foreground on Gold:        #FFFFFF  — white
+ * - Clean Cream Background:    #F8FAFC  — luminous cream-white
+ * - Sunlit Cream Neutral:      #F1F5F9  — soft golden cream neutral
  */
 
 @theme inline {
@@ -59,48 +59,48 @@
 :root {
   --radius: 0.375rem;
 
-  /* Soft Rose-Ivory Background & Dark Rose Foreground */
-  --background: #FFF5F8;
-  --foreground: #1A0510;
+  /* Warm Ivory Background & Deep Bronze Foreground */
+  --background: #F8FAFC;
+  --foreground: #1E293B;
   --card: #FFFFFF;
-  --card-foreground: #1A0510;
+  --card-foreground: #1E293B;
   --popover: #FFFFFF;
-  --popover-foreground: #1A0510;
+  --popover-foreground: #1E293B;
 
-  /* Primary Action: Madha Fancy Brand Pink */
-  --primary: #C2185B;
+  /* Primary Action: Burnished Gold */
+  --primary: #926806;
   --primary-foreground: #FFFFFF;
 
-  /* Secondary: Soft Rose Neutral */
-  --secondary: #FCE4EC;
-  --secondary-foreground: #1A0510;
-  --muted: #FDE8EF;
-  --muted-foreground: #7B4A5E;
+  /* Secondary: Soft Champagne Gold */
+  --secondary: #F1F5F9;
+  --secondary-foreground: #1E293B;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
 
-  /* Accent: Light Rose Tint */
-  --accent: #FFF0F5;
-  --accent-foreground: #880E4F;
+  /* Accent: Soft Gold Highlight Tint */
+  --accent: #FEF9E7;
+  --accent-foreground: #926806;
   --destructive: #B3261E;
   --destructive-foreground: #FFFFFF;
 
   /* Borders & Focus Ring */
-  --border: #F8C4D8;
-  --input: #F8C4D8;
-  --ring: #E91E8C;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #B8860B;
 
-  /* Brand Logo Tokens — Madha Fancy Pink Palette */
-  --gold: #C2185B;
-  --gold-light: #E91E8C;
-  --gold-deep: #880E4F;
+  /* Brand Logo Tokens — Gold Palette */
+  --gold: #926806;
+  --gold-light: #B8860B;
+  --gold-deep: #926806;
   --gold-foreground: #FFFFFF;
-  --onyx: #1A0510;
-  --onyx-deep: #0D0008;
-  --ivory: #FFF5F8;
-  --beige: #FCE4EC;
+  --onyx: #1E293B;
+  --onyx-deep: #926806;
+  --ivory: #F8FAFC;
+  --beige: #F1F5F9;
 
   /* Aliases mapped to brand palette */
-  --maroon: #C2185B;
-  --maroon-deep: #880E4F;
+  --maroon: #926806;
+  --maroon-deep: #926806;
 }
 
 @layer base {
@@ -135,10 +135,10 @@
     box-shadow: none !important;
   }
 
-  /* When input or textarea contains text, switch background to soft rose ivory (#FFF5F8) */
+  /* When input or textarea contains text, switch background to crisp snow-white (#F8FAFC) */
   input:not(:placeholder-shown):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not(.bg-transparent):not(.custom-dropdown-input),
   textarea:not(:placeholder-shown) {
-    background-color: #FFF5F8 !important;
+    background-color: #F8FAFC !important;
   }
 
   /* Custom dropdown inputs should always stay 100% transparent */
@@ -160,8 +160,8 @@
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
   textarea:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0px 1000px #FFF5F8 inset !important;
-    -webkit-text-fill-color: #1A0510 !important;
+    -webkit-box-shadow: 0 0 0px 1000px #F8FAFC inset !important;
+    -webkit-text-fill-color: #1E293B !important;
     transition: background-color 5000s ease-in-out 0s;
   }
 }
@@ -173,16 +173,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #FCE4EC;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #F8C4D8;
+  background: #E2E8F0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C2185B;
+  background: #926806;
 }
 
 /* Brand accent flourish - Cormorant Garamond italic */
@@ -194,7 +194,7 @@
 /* Brand divider flourish */
 @utility divider-gold {
   height: 1px;
-  background: linear-gradient(to right, transparent, #E91E8C, transparent);
+  background: linear-gradient(to right, transparent, #B8860B, transparent);
 }
 
 /* Slow, graceful fade-up used across sections */
@@ -214,12 +214,12 @@
   }
 }
 
-/* Custom Dropdown Styling Matching Storefront Rose Palette (#FFF0F5, #F8C4D8, #C2185B) */
+/* Custom Dropdown Styling Matching Option 4 (#FFFFFF, #E2E8F0, #926806) */
 select {
-  background-color: #FFF0F5 !important;
-  border-color: #F8C4D8 !important;
-  color: #1A0510 !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23C2185B' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #1E293B !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23854D0E' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 0.75rem center !important;
   background-size: 1rem 1rem !important;
@@ -232,19 +232,19 @@ select {
 }
 
 select:hover {
-  border-color: #C2185B !important;
-  background-color: #FCE4EC !important;
+  border-color: #926806 !important;
+  background-color: #F1F5F9 !important;
 }
 
 select:focus {
-  border-color: #C2185B !important;
+  border-color: #926806 !important;
   outline: none !important;
   box-shadow: none !important;
 }
 
 select option {
-  background-color: #FFF5F8 !important;
-  color: #1A0510 !important;
+  background-color: #F8FAFC !important;
+  color: #1E293B !important;
   padding: 8px 12px;
 }
 

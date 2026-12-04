@@ -157,7 +157,7 @@ export const ProductsPage = ({ products, onProductUpdated, onNotify }) => {
               <div className="pt-3 border-t border-border flex items-center justify-between">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-base font-bold text-[#C2185B]">
+                    <span className="text-base font-bold text-[#926806]">
                       ₹{p.price?.toLocaleString('en-IN')}
                     </span>
                     {p.mrp > p.price && (
@@ -175,7 +175,7 @@ export const ProductsPage = ({ products, onProductUpdated, onNotify }) => {
                     className={theme.buttons.secondarySm}
                     title="Edit Jewellery"
                   >
-                    <Edit className="w-3.5 h-3.5 text-[#C2185B]" />
+                    <Edit className="w-3.5 h-3.5 text-[#926806]" />
                   </button>
                   <button
                     onClick={() => setDeleteId(p._id)}

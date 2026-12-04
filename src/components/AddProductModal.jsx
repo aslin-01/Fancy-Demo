@@ -18,12 +18,6 @@ import {
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
 import { SuggestionInput } from './SuggestionInput';
-import {
-  SAMPLE_JEWELLERY_IMAGES as SAMPLE_IMAGES,
-  HARDCODED_JEWELLERY_CATEGORIES as CATEGORIES,
-  HARDCODED_MATERIALS as FABRICS,
-  HARDCODED_OCCASIONS as OCCASIONS,
-} from '../data/hardcodedProducts';
 
 const WASH_CARE_SUGGESTIONS = [
   'Store individually in airtight plastic zip-lock pouch',
@@ -70,6 +64,25 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successInfo, setSuccessInfo] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [fabrics, setFabrics] = useState([]);
+  const [occasions, setOccasions] = useState([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let mounted = true;
+    Promise.all([api.getCategories(), api.getFabrics(), api.getOccasions()]).then(
+      ([cats, fabs, occs]) => {
+        if (!mounted) return;
+        setCategories(Array.isArray(cats) ? cats : []);
+        setFabrics(Array.isArray(fabs) ? fabs : []);
+        setOccasions(Array.isArray(occs) ? occs : []);
+      }
+    );
+    return () => {
+      mounted = false;
+    };
+  }, [isOpen]);
 
   const getMaterialShortForm = (material = 'Silk') => {
     const m = String(material || '').trim().toLowerCase();
@@ -130,7 +143,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
         mrp: '',
         stockCount: 25,
         inStock: true,
-        image: SAMPLE_IMAGES[0].url,
+        image: '',
         gallery: '',
         description: 'Complete grand temple bridal jewellery set crafted with rich Goddess Lakshmi motifs and luminous kemp stones.',
         length: 'Adjustable back rope dori',
@@ -221,30 +234,30 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-lg border border-[#F8C4D8] max-w-4xl w-full max-h-[92vh] flex flex-col my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#475569]/70 backdrop-blur-sm overflow-y-auto">
+      <div className="bg-white rounded-lg border border-[#E2E8F0] max-w-4xl w-full max-h-[92vh] flex flex-col my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         {/* Storefront Header */}
-        <div className="px-6 py-4 border-b border-[#F8C4D8] bg-[#FFF5F8] flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-md bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0] flex items-center justify-center">
               <PackagePlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold font-display text-[#1A0510] flex items-center gap-2">
+              <h2 className="text-xl font-semibold font-display text-[#1E293B] flex items-center gap-2">
                 {isEdit ? 'Edit Product Details' : 'Add New Jewellery to Store'}
-                <span className="text-[10px] font-body uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30">
+                <span className="text-[10px] font-body uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]">
                   Live Sync
                 </span>
               </h2>
-              <p className="text-xs text-[#7B4A5E] font-body">
+              <p className="text-xs text-[#64748B] font-body">
                 Configured with category, colors, and prices. Automatically updates the storefront catalog.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-md text-[#7B4A5E] hover:text-[#1A0510] hover:bg-white border border-transparent hover:border-[#F8C4D8] transition-all cursor-pointer"
+            className="p-2 rounded-md text-[#64748B] hover:text-[#1E293B] hover:bg-white border border-transparent hover:border-[#E2E8F0] transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -271,14 +284,14 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                 href={STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 text-xs font-medium uppercase tracking-wider hover:from-[#D81B60] hover:to-[#9C0F5F]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 text-xs font-medium uppercase tracking-wider hover:from-[#F5ECDA] hover:to-[#E6D19D]"
               >
                 <span>Check Live Store</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <button
                 onClick={onClose}
-                className="px-3 py-2 rounded-md border border-[#F8C4D8] bg-white text-[#1A0510] hover:bg-[#FFF5F8] text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                className="px-3 py-2 rounded-md border border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Done
               </button>
@@ -303,8 +316,8 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
 
               {/* Product Title / Name */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 font-body">
-                  Product Name / Title <span className="text-[#C2185B]">*</span>
+                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 font-body">
+                  Product Name / Title <span className="text-[#926806]">*</span>
                 </label>
                 <input
                   type="text"
@@ -312,7 +325,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Antique Matte Kemp Temple Bridal Combo Set"
-                  className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm text-[#1A0510] placeholder-[#A89D8B] outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C] font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm text-[#1E293B] placeholder-[#A89D8B] outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B] font-medium"
                   required
                 />
               </div>
@@ -322,13 +335,13 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                 {/* SKU */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] font-body">
-                      SKU Code <span className="text-[#C2185B]">*</span>
+                    <label className="text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] font-body">
+                      SKU Code <span className="text-[#926806]">*</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setFormData(p => ({ ...p, sku: generateSKU(p.category) }))}
-                      className="text-[11px] text-[#C2185B] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-[#926806] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" /> Auto-gen
                     </button>
@@ -339,29 +352,23 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                     value={formData.sku}
                     onChange={handleChange}
                     placeholder="e.g. CF-SIL-001"
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm text-[#1A0510] font-body font-semibold tracking-wider uppercase outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm text-[#1E293B] font-body font-semibold tracking-wider uppercase outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
                     required
                   />
                 </div>
 
                 {/* Category */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 font-body">
-                    Category <span className="text-[#C2185B]">*</span>
+                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 font-body">
+                    Category <span className="text-[#926806]">*</span>
                   </label>
                   <select
                     name="category"
                     value={formData.category}
-                    onChange={(e) => {
-                      handleChange(e);
-                      const matching = SAMPLE_IMAGES.find(img => img.category === e.target.value);
-                      if (matching && !formData.image) {
-                        setFormData(p => ({ ...p, image: matching.url, color: matching.color }));
-                      }
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm text-[#1A0510] font-medium outline-none focus:border-[#C2185B] cursor-pointer"
+                    onChange={handleChange}
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm text-[#1E293B] font-medium outline-none focus:border-[#B8860B] cursor-pointer"
                   >
-                    {CATEGORIES.map((cat) => (
+                    {categories.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>
@@ -373,11 +380,11 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
               {/* Color Selection (Critical Requirement) */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] flex items-center gap-1.5 font-body">
-                    <Palette className="w-3.5 h-3.5 text-[#C2185B]" />
-                    Color Palette <span className="text-[#C2185B]">*</span>
+                  <label className="text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] flex items-center gap-1.5 font-body">
+                    <Palette className="w-3.5 h-3.5 text-[#926806]" />
+                    Color Palette <span className="text-[#926806]">*</span>
                   </label>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-sm bg-[#FFF5F8] border border-[#F8C4D8] text-[#C2185B]">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-sm bg-[#F8FAFC] border border-[#E2E8F0] text-[#926806]">
                     Selected: {formData.color || 'None'}
                   </span>
                 </div>
@@ -392,8 +399,8 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                         key={c.name}
                         onClick={() => setFormData(p => ({ ...p, color: c.name }))}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer border ${isSelected
-                            ? 'border-2 border-[#C2185B] font-semibold'
-                            : 'border-[#F8C4D8] hover:border-[#C2185B]'
+                            ? 'border-2 border-[#926806] font-semibold'
+                            : 'border-[#E2E8F0] hover:border-[#926806]'
                           }`}
                         style={{ backgroundColor: c.bg, color: c.text }}
                       >
@@ -416,20 +423,20 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   value={formData.color}
                   onChange={handleChange}
                   placeholder="Or enter custom color (e.g. Royal Peacock Blue, Pastel Mint)"
-                  className="w-full px-3.5 py-2 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510] outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]"
+                  className="w-full px-3.5 py-2 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B] outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
                 />
               </div>
 
               {/* Pricing Row: Price & MRP with live Discount Badge */}
-              <div className="p-4 rounded-lg bg-[#FFF5F8] border border-[#F8C4D8] space-y-3">
+              <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] flex items-center gap-1.5 font-body">
-                    <IndianRupee className="w-3.5 h-3.5 text-[#C2185B]" />
+                  <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] flex items-center gap-1.5 font-body">
+                    <IndianRupee className="w-3.5 h-3.5 text-[#926806]" />
                     Pricing & Discount
                   </span>
                   {discountPercent > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30">
-                      <Sparkles className="w-3 h-3 text-[#FF80AB]" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]">
+                      <Sparkles className="w-3 h-3 text-[#B8860B]" />
                       {discountPercent}% OFF on Store
                     </span>
                   )}
@@ -438,18 +445,18 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Selling Price */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1A0510] mb-1">
-                      Selling Price (₹) <span className="text-[#C2185B]">*</span>
+                    <label className="block text-xs font-semibold text-[#1E293B] mb-1">
+                      Selling Price (₹) <span className="text-[#926806]">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-2.5 text-sm font-semibold text-[#C2185B]">₹</span>
+                      <span className="absolute left-3 top-2.5 text-sm font-semibold text-[#926806]">₹</span>
                       <input
                         type="number"
                         name="price"
                         value={formData.price}
                         onChange={handleChange}
                         placeholder="e.g. 14999"
-                        className="w-full pl-8 pr-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm font-bold text-[#C2185B] outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]"
+                        className="w-full pl-8 pr-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm font-bold text-[#926806] outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
                         required
                         min="1"
                       />
@@ -458,18 +465,18 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
 
                   {/* MRP */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1A0510] mb-1">
-                      MRP / Original Price (₹) <span className="text-[#C2185B]">*</span>
+                    <label className="block text-xs font-semibold text-[#1E293B] mb-1">
+                      MRP / Original Price (₹) <span className="text-[#926806]">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-2.5 text-sm font-semibold text-[#7B4A5E]">₹</span>
+                      <span className="absolute left-3 top-2.5 text-sm font-semibold text-[#64748B]">₹</span>
                       <input
                         type="number"
                         name="mrp"
                         value={formData.mrp}
                         onChange={handleChange}
                         placeholder="e.g. 19999"
-                        className="w-full pl-8 pr-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm font-semibold text-[#7B4A5E] line-through outline-none focus:border-[#C2185B]"
+                        className="w-full pl-8 pr-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm font-semibold text-[#64748B] line-through outline-none focus:border-[#B8860B]"
                         required
                         min="1"
                       />
@@ -481,7 +488,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
               {/* Fabric & Occasion */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 font-body">
+                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 font-body">
                     Fabric Weave
                   </label>
                   <input
@@ -490,26 +497,26 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                     value={formData.fabric}
                     onChange={handleChange}
                     placeholder="e.g. Pure Mulberry Silk"
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm text-[#1A0510] outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm text-[#1E293B] outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
                   />
                   <datalist id="fabric-options">
-                    {FABRICS.map((f) => (
+                    {fabrics.map((f) => (
                       <option key={f} value={f} />
                     ))}
                   </datalist>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 font-body">
+                  <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 font-body">
                     Occasion
                   </label>
                   <select
                     name="occasion"
                     value={formData.occasion}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-sm text-[#1A0510] font-medium outline-none focus:border-[#C2185B] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-sm text-[#1E293B] font-medium outline-none focus:border-[#B8860B] cursor-pointer"
                   >
-                    {OCCASIONS.map((occ) => (
+                    {occasions.map((occ) => (
                       <option key={occ} value={occ}>
                         {occ}
                       </option>
@@ -519,10 +526,10 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
               </div>
 
               {/* Stock & Availability */}
-              <div className="p-4 rounded-lg bg-white border border-[#F8C4D8] space-y-3">
+              <div className="p-4 rounded-lg bg-white border border-[#E2E8F0] space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1 font-body">
+                    <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1 font-body">
                       Inventory Stock Count
                     </label>
                     <input
@@ -532,7 +539,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                       onChange={handleChange}
                       placeholder="e.g. 25"
                       min="0"
-                      className="w-full px-3.5 py-2 rounded-sm border border-[#F8C4D8] bg-card text-sm font-semibold text-[#1A0510] outline-none focus:border-[#C2185B]"
+                      className="w-full px-3.5 py-2 rounded-sm border border-[#E2E8F0] bg-card text-sm font-semibold text-[#1E293B] outline-none focus:border-[#B8860B]"
                     />
                   </div>
 
@@ -545,8 +552,8 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                         onChange={handleChange}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#C2185B]"></div>
-                      <span className="ml-3 text-xs font-bold text-[#1A0510]">
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#B8860B]"></div>
+                      <span className="ml-3 text-xs font-bold text-[#1E293B]">
                         {formData.inStock ? 'In Stock (Buyable)' : 'Out of Stock'}
                       </span>
                     </label>
@@ -554,14 +561,14 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                 </div>
 
                 {/* Badges Toggle */}
-                <div className="flex items-center gap-6 pt-2 border-t border-[#F8C4D8]/60 text-xs font-semibold text-[#1A0510]">
+                <div className="flex items-center gap-6 pt-2 border-t border-[#E2E8F0]/60 text-xs font-semibold text-[#1E293B]">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       name="isBestSeller"
                       checked={formData.isBestSeller}
                       onChange={handleChange}
-                      className="w-4 h-4 rounded text-[#C2185B] border-[#F8C4D8] focus:ring-[#E91E8C]"
+                      className="w-4 h-4 rounded text-[#926806] border-[#E2E8F0] focus:ring-[#B8860B]"
                     />
                     <span>Best Seller Badge</span>
                   </label>
@@ -572,7 +579,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                       name="isNewArrival"
                       checked={formData.isNewArrival}
                       onChange={handleChange}
-                      className="w-4 h-4 rounded text-[#C2185B] border-[#F8C4D8] focus:ring-[#E91E8C]"
+                      className="w-4 h-4 rounded text-[#926806] border-[#E2E8F0] focus:ring-[#B8860B]"
                     />
                     <span>New Arrival Badge</span>
                   </label>
@@ -581,7 +588,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 font-body">
+                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 font-body">
                   Detailed Description
                 </label>
                 <textarea
@@ -590,14 +597,14 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   onChange={handleChange}
                   rows={3}
                   placeholder="Describe the weave, pallu, border zari, and styling tips..."
-                  className="w-full px-3.5 py-2 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510] outline-none focus:border-[#C2185B]"
+                  className="w-full px-3.5 py-2 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B] outline-none focus:border-[#B8860B]"
                 />
               </div>
 
               {/* Specifications: Low Stock Alert, Blouse Piece, Wash Care */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="block font-semibold text-[#1A0510] mb-1">Low Stock Alert</label>
+                  <label className="block font-semibold text-[#1E293B] mb-1">Low Stock Alert</label>
                   <input
                     type="number"
                     name="lowStockAlert"
@@ -605,29 +612,29 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                     onChange={handleChange}
                     placeholder="e.g. 10"
                     min="0"
-                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510]"
+                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#1A0510] mb-1">Blouse Piece</label>
+                  <label className="block font-semibold text-[#1E293B] mb-1">Blouse Piece</label>
                   <SuggestionInput
                     name="blousePiece"
                     value={formData.blousePiece}
                     onChange={handleChange}
                     placeholder="e.g. Attached (80 cm)"
                     suggestions={BLOUSE_PIECE_SUGGESTIONS}
-                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510] outline-none focus:border-[#C2185B]"
+                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B] outline-none focus:border-[#B8860B]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#1A0510] mb-1">Wash Care</label>
+                  <label className="block font-semibold text-[#1E293B] mb-1">Wash Care</label>
                   <SuggestionInput
                     name="washCare"
                     value={formData.washCare}
                     onChange={handleChange}
                     placeholder="e.g. Dry Clean Only"
                     suggestions={WASH_CARE_SUGGESTIONS}
-                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510] outline-none focus:border-[#C2185B]"
+                    className="w-full px-2.5 py-1.5 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B] outline-none focus:border-[#B8860B]"
                   />
                 </div>
               </div>
@@ -639,9 +646,9 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
 
               {/* Image URL Input */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] mb-1.5 flex items-center gap-1.5 font-body">
-                  <ImageIcon className="w-3.5 h-3.5 text-[#C2185B]" />
-                  Product Image URL <span className="text-[#C2185B]">*</span>
+                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] mb-1.5 flex items-center gap-1.5 font-body">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#926806]" />
+                  Product Image URL <span className="text-[#926806]">*</span>
                 </label>
                 <input
                   type="url"
@@ -649,61 +656,25 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   value={formData.image}
                   onChange={handleChange}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full px-3.5 py-2.5 rounded-sm border border-[#F8C4D8] bg-card text-xs text-[#1A0510] outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]"
+                  className="w-full px-3.5 py-2.5 rounded-sm border border-[#E2E8F0] bg-card text-xs text-[#1E293B] outline-none focus:border-[#B8860B] focus:ring-1 focus:ring-[#B8860B]"
                   required
                 />
               </div>
 
-              {/* Sample Image Presets */}
-              <div>
-                <span className="block text-[11px] font-semibold text-[#7B4A5E] mb-2 uppercase tracking-[0.15em]">
-                  Quick Select Sample Jewellery Image:
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {SAMPLE_IMAGES.map((img) => (
-                    <button
-                      key={img.title}
-                      type="button"
-                      onClick={() =>
-                        setFormData((p) => ({
-                          ...p,
-                          image: img.url,
-                          color: img.color,
-                          category: img.category,
-                        }))
-                      }
-                      className={`group relative rounded-sm overflow-hidden border aspect-[4/3] transition-all cursor-pointer ${formData.image === img.url
-                          ? 'border-[#C2185B] ring-2 ring-[#C2185B]'
-                          : 'border-[#F8C4D8] hover:opacity-90'
-                        }`}
-                    >
-                      <img
-                        src={img.url}
-                        alt={img.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 bg-[#1A0510]/80 text-[#FFF5F8] text-[9px] p-1 truncate text-center font-medium">
-                        {img.title}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Live Card Preview */}
-              <div className="p-4 rounded-lg bg-[#FFF5F8] border border-[#F8C4D8]">
+              <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#1A0510] flex items-center gap-1.5 font-body">
-                    <Eye className="w-3.5 h-3.5 text-[#C2185B]" />
+                  <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#1E293B] flex items-center gap-1.5 font-body">
+                    <Eye className="w-3.5 h-3.5 text-[#926806]" />
                     Live Store Card Preview
                   </span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm bg-[#F1F5F9] text-[#926806] border border-[#E2E8F0]">
                     Exact Match
                   </span>
                 </div>
 
                 {/* Simulated Customer Product Card */}
-                <div className="bg-white rounded-lg border border-[#F8C4D8] overflow-hidden max-w-[280px] mx-auto transition-all">
+                <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden max-w-[280px] mx-auto transition-all">
                   <div className="relative aspect-[4/5] bg-gray-100 overflow-hidden">
                     {formData.image ? (
                       <img
@@ -724,51 +695,51 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
 
                     {/* Store Badges matching website theme */}
                     {discountPercent > 0 && (
-                      <span className="absolute top-3 left-3 rounded-sm bg-[#1A0510] text-[#E91E8C] border border-[#E91E8C]/30 px-2 py-1 text-[11px] font-semibold tracking-wide">
+                      <span className="absolute top-3 left-3 rounded-sm bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] border border-[#C9AE6A]/70 px-2 py-1 text-[11px] font-semibold tracking-wide">
                         {discountPercent}% OFF
                       </span>
                     )}
 
                     {formData.isNewArrival && (
-                      <span className="absolute top-3 right-3 rounded-sm bg-[#E91E8C] text-[#1A0510] px-2 py-1 text-[11px] font-bold tracking-wide">
+                      <span className="absolute top-3 right-3 rounded-sm bg-[#B8860B] text-[#1E293B] px-2 py-1 text-[11px] font-bold tracking-wide">
                         NEW
                       </span>
                     )}
 
                     {formData.isBestSeller && !formData.isNewArrival && (
-                      <span className="absolute top-3 right-3 rounded-sm bg-[#C2185B] text-white px-2 py-1 text-[11px] font-bold tracking-wide">
+                      <span className="absolute top-3 right-3 rounded-sm bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] px-2 py-1 text-[11px] font-bold tracking-wide">
                         BEST SELLER
                       </span>
                     )}
 
                     {!formData.inStock && (
-                      <span className="absolute inset-x-0 bottom-0 bg-[#1A0510]/85 py-2 text-center text-xs tracking-widest text-[#FFF5F8] uppercase font-semibold">
+                      <span className="absolute inset-x-0 bottom-0 bg-[#926806]/85 py-2 text-center text-xs tracking-widest text-[#F8FAFC] uppercase font-semibold">
                         Out of Stock
                       </span>
                     )}
                   </div>
 
                   <div className="p-4 space-y-2">
-                    <p className="text-[11px] tracking-[0.2em] uppercase text-[#7B4A5E]">
+                    <p className="text-[11px] tracking-[0.2em] uppercase text-[#64748B]">
                       {formData.fabric || 'Pure Silk'}
                     </p>
 
-                    <h4 className="font-display text-lg font-medium text-[#1A0510] line-clamp-1 leading-snug">
+                    <h4 className="font-display text-lg font-medium text-[#1E293B] line-clamp-1 leading-snug">
                       {formData.name || 'Jewellery Title'}
                     </h4>
 
                     <div className="flex items-center gap-1 text-sm">
-                      <Star className="h-3.5 w-3.5 fill-[#E91E8C] text-[#E91E8C]" />
-                      <span className="font-medium text-xs text-[#1A0510]">4.8</span>
-                      <span className="text-xs text-[#7B4A5E]">(42)</span>
+                      <Star className="h-3.5 w-3.5 fill-[#B8860B] text-[#B8860B]" />
+                      <span className="font-medium text-xs text-[#1E293B]">4.8</span>
+                      <span className="text-xs text-[#64748B]">(42)</span>
                     </div>
 
-                    <div className="flex items-baseline gap-2 pt-1 border-t border-[#F8C4D8]/50">
-                      <span className="text-lg font-semibold text-[#C2185B]">
+                    <div className="flex items-baseline gap-2 pt-1 border-t border-[#E2E8F0]/50">
+                      <span className="text-lg font-semibold text-[#926806]">
                         ₹{Number(formData.price || 0).toLocaleString('en-IN')}
                       </span>
                       {Number(formData.mrp) > Number(formData.price) && (
-                        <span className="text-sm text-[#7B4A5E] line-through">
+                        <span className="text-sm text-[#64748B] line-through">
                           ₹{Number(formData.mrp).toLocaleString('en-IN')}
                         </span>
                       )}
@@ -776,8 +747,8 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   </div>
                 </div>
 
-                <p className="text-[11px] text-center text-[#7B4A5E] mt-3 font-body">
-                  Renders with this exact styling on the <strong className="text-[#1A0510]">storefront</strong> once submitted!
+                <p className="text-[11px] text-center text-[#64748B] mt-3 font-body">
+                  Renders with this exact styling on the <strong className="text-[#1E293B]">storefront</strong> once submitted!
                 </p>
               </div>
 
@@ -786,12 +757,12 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-[#F8C4D8] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-md border border-[#F8C4D8] text-[#1A0510] hover:bg-[#FFF5F8] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-md border border-[#E2E8F0] text-[#1E293B] hover:bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
             >
               Cancel
             </button>
@@ -799,7 +770,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/40 font-medium text-xs tracking-wider uppercase hover:from-[#D81B60] hover:to-[#9C0F5F] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-[#EFE3C2] to-[#DEC68B] text-[#4A3508] font-semibold border border-[#C9AE6A]/70 font-medium text-xs tracking-wider uppercase hover:from-[#F5ECDA] hover:to-[#E6D19D] active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -810,7 +781,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                 <>
                   <PackagePlus className="w-4 h-4" />
                   <span>{isEdit ? 'Save Changes' : 'Publish Jewellery to Store'}</span>
-                  <Sparkles className="w-3.5 h-3.5 text-[#FF80AB]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#B8860B]" />
                 </>
               )}
             </button>
