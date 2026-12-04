@@ -46,7 +46,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
     <div className={theme.cards.interactive}>
       <Link
         to={`/product/${pId}`}
-        className={`relative block ${imageAspect} overflow-hidden bg-[#FFF5F8]/40`}
+        className={`relative block ${imageAspect} overflow-hidden bg-[#FAF7F2]/40`}
       >
         <img
           src={displayImage}
@@ -79,7 +79,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
         <Heart
           className={`h-4 w-4 transition-colors ${
             wished
-              ? "fill-[#C2185B] text-[#C2185B] group-hover/wish:fill-white group-hover/wish:text-white"
+              ? "fill-[#B87D14] text-[#B87D14] group-hover/wish:fill-white group-hover/wish:text-white"
               : "text-foreground group-hover/wish:text-white"
           }`}
         />
@@ -88,11 +88,11 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
       <div className="flex flex-1 flex-col gap-2 p-4 bg-white">
         {/* Top Meta Row: Finish/Material & Rating Badge */}
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[10px] font-semibold tracking-[0.14em] uppercase text-[#C2185B]">
+          <span className="truncate text-[10px] font-semibold tracking-[0.14em] uppercase text-[#B87D14]">
             {product.fabric || product.category}
           </span>
-          <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#F8C4D8]/80 bg-[#FFF5F8] px-2 py-0.5 text-[11px]">
-            <Star className="h-3 w-3 fill-[#E91E8C] text-[#E91E8C]" />
+          <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E6D5B8]/80 bg-[#FAF7F2] px-2 py-0.5 text-[11px]">
+            <Star className="h-3 w-3 fill-[#E5A922] text-[#E5A922]" />
             <span className="font-semibold text-foreground">{product.rating}</span>
             <span className="text-muted-foreground">({product.reviews})</span>
           </div>
@@ -101,7 +101,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
         {/* Product Title (aligned 2-line max) */}
         <Link
           to={`/product/${pId}`}
-          className="font-display text-[17px] leading-snug font-semibold text-foreground line-clamp-2 min-h-[2.85rem] transition-colors hover:text-[#C2185B]"
+          className="font-display text-[17px] leading-snug font-semibold text-foreground line-clamp-2 min-h-[2.85rem] transition-colors hover:text-[#B87D14]"
         >
           {product.name}
         </Link>
@@ -114,8 +114,8 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
                 <span
                   key={i}
                   title={c.name}
-                  className="h-3.5 w-3.5 rounded-full border-2 border-white ring-1 ring-[#F8C4D8]/70 shadow-xs shrink-0"
-                  style={{ backgroundColor: c.code || '#C2185B' }}
+                  className="h-3.5 w-3.5 rounded-full border-2 border-white ring-1 ring-[#E6D5B8]/70 shadow-xs shrink-0"
+                  style={{ backgroundColor: c.code || '#B87D14' }}
                 />
               ))}
             </div>
@@ -128,7 +128,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
         {/* Price & Action Footer */}
         <div className="mt-auto pt-1.5">
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold tracking-tight text-[#C2185B]">
+            <span className="text-lg font-bold tracking-tight text-[#B87D14]">
               {formatINR(product.price)}
             </span>
             {product.mrp && Number(product.mrp) > Number(product.price) && (

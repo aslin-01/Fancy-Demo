@@ -244,9 +244,9 @@ export function ShopPage() {
                     onClick={() =>
                       updateSearchParam("category", isSelected ? null : c)
                     }
-                    className={`text-sm transition-colors hover:text-[#C2185B] cursor-pointer ${
+                    className={`text-sm transition-colors hover:text-[#B87D14] cursor-pointer ${
                       isSelected
-                        ? "font-semibold text-[#C2185B]"
+                        ? "font-semibold text-[#B87D14]"
                         : "text-muted-foreground"
                     }`}
                   >
@@ -306,7 +306,7 @@ export function ShopPage() {
                 <button
                   type="button"
                   onClick={() => setPriceRange(null)}
-                  className="text-xs text-[#C2185B] underline cursor-pointer hover:text-[#0C0A07]"
+                  className="text-xs text-[#B87D14] underline cursor-pointer hover:text-[#0C0A07]"
                 >
                   Clear price filter
                 </button>
@@ -366,7 +366,7 @@ export function ShopPage() {
         </h1>
         {subcategoryParam && (
           <div className="mt-2 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E91E8C]/20 px-3 py-1 text-xs font-medium text-[#C2185B]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5A922]/20 px-3 py-1 text-xs font-medium text-[#B87D14]">
               Subcategory: <strong>{subcategoryParam}</strong>
               <button
                 type="button"
@@ -411,15 +411,15 @@ export function ShopPage() {
                 aria-expanded={sortOpen}
                 className={`flex min-w-[195px] items-center justify-between gap-3 rounded-lg border bg-white px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all cursor-pointer ${
                   sortOpen
-                    ? "border-[#C2185B] ring-2 ring-[#E91E8C]/15"
-                    : "border-[#F8C4D8] hover:border-[#C2185B]"
+                    ? "border-[#B87D14] ring-2 ring-[#E5A922]/15"
+                    : "border-[#E6D5B8] hover:border-[#B87D14]"
                 }`}
               >
                 <span>
                   {sortOptions.find((o) => o.value === sort)?.label || "Popularity"}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-[#C2185B] transition-transform duration-200 ${
+                  className={`h-4 w-4 text-[#B87D14] transition-transform duration-200 ${
                     sortOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -428,7 +428,7 @@ export function ShopPage() {
               {sortOpen && (
                 <div
                   role="listbox"
-                  className="absolute right-0 top-full z-40 mt-1.5 w-full min-w-[210px] overflow-hidden rounded-xl border border-[#F8C4D8] bg-[#FFFDFE] p-1.5 shadow-xl animate-in fade-in slide-in-from-top-1 duration-150"
+                  className="absolute right-0 top-full z-40 mt-1.5 w-full min-w-[210px] overflow-hidden rounded-xl border border-[#E6D5B8] bg-[#FFFDF9] p-1.5 shadow-xl animate-in fade-in slide-in-from-top-1 duration-150"
                 >
                   {sortOptions.map((o) => {
                     const isSelected = o.value === sort;
@@ -444,8 +444,8 @@ export function ShopPage() {
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-[#C2185B] text-white font-semibold"
-                            : "text-foreground/85 hover:bg-[#FFF5F8] hover:text-[#C2185B]"
+                            ? "bg-[#B87D14] text-white font-semibold"
+                            : "text-foreground/85 hover:bg-[#FAF7F2] hover:text-[#B87D14]"
                         }`}
                       >
                         <span>{o.label}</span>

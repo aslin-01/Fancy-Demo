@@ -75,7 +75,7 @@ export function Category() {
       : "w-[65vw] xs:w-[50vw] sm:w-[35vw] md:w-[28vw] lg:w-[calc((100%-3*1.5rem)/4)]";
 
   return (
-    <section id="categories" className="relative bg-beige/60 border-t border-b border-[#F8C4D8]/50 overflow-hidden">
+    <section id="categories" className="relative bg-beige/60 border-t border-b border-[#E6D5B8]/50 overflow-hidden">
       <div className={theme.layout.sectionContainer}>
         <SectionHeading eyebrow="Curated for You" title="Shop by Category" />
 
@@ -108,7 +108,7 @@ export function Category() {
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
                   />
                 ) : (
-                  <div className="h-full w-full bg-gradient-to-br from-[#FFF5F8] to-[#F8C4D8]/40 flex items-center justify-center p-6 text-center">
+                  <div className="h-full w-full bg-gradient-to-br from-[#FAF7F2] to-[#E6D5B8]/40 flex items-center justify-center p-6 text-center">
                     <span className="font-display text-lg font-medium text-foreground">
                       {cat.name}
                     </span>

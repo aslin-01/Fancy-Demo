@@ -335,11 +335,11 @@ export function ProductDetailPage() {
   return (
     <div className={theme.layout.pageContainer}>
       <nav className={`mb-8 ${theme.typography.metaMuted}`}>
-        <Link to="/" className="hover:text-[#C2185B] transition-colors">
+        <Link to="/" className="hover:text-[#B87D14] transition-colors">
           Home
         </Link>
         <span className="mx-2">/</span>
-        <Link to="/shop" className="hover:text-[#C2185B] transition-colors">
+        <Link to="/shop" className="hover:text-[#B87D14] transition-colors">
           Shop
         </Link>
         <span className="mx-2">/</span>
@@ -363,8 +363,8 @@ export function ProductDetailPage() {
                     onMouseEnter={() => setSelectedImage(imgUrl)}
                     className={`relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-lg border-2 bg-card transition-all cursor-pointer ${
                       isSelected
-                        ? "border-[#C2185B] ring-2 ring-[#C2185B]/40 shadow-sm opacity-100 scale-102"
-                        : "border-border hover:border-[#C2185B]/60 opacity-70 hover:opacity-100"
+                        ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 shadow-sm opacity-100 scale-102"
+                        : "border-border hover:border-[#B87D14]/60 opacity-70 hover:opacity-100"
                     }`}
                     title={`Image ${idx + 1}`}
                   >
@@ -408,11 +408,11 @@ export function ProductDetailPage() {
                 aria-label="Toggle wishlist"
                 className={`h-9 w-9 grid place-items-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 cursor-pointer ${
                   wished
-                    ? "border-[#C2185B] bg-white text-[#C2185B]"
-                    : "border-border/80 bg-white/95 hover:border-[#C2185B] text-foreground/70 hover:text-[#C2185B]"
+                    ? "border-[#B87D14] bg-white text-[#B87D14]"
+                    : "border-border/80 bg-white/95 hover:border-[#B87D14] text-foreground/70 hover:text-[#B87D14]"
                 }`}
               >
-                <Heart className={`h-4 w-4 ${wished ? "fill-[#C2185B] text-[#C2185B]" : ""}`} />
+                <Heart className={`h-4 w-4 ${wished ? "fill-[#B87D14] text-[#B87D14]" : ""}`} />
               </button>
               <button
                 type="button"
@@ -422,7 +422,7 @@ export function ProductDetailPage() {
                   handleShare();
                 }}
                 title={copied ? "Link copied!" : "Share product"}
-                className="relative h-9 w-9 grid place-items-center rounded-full border border-border/80 bg-white/95 hover:border-[#C2185B] text-foreground/70 hover:text-[#C2185B] shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
+                className="relative h-9 w-9 grid place-items-center rounded-full border border-border/80 bg-white/95 hover:border-[#B87D14] text-foreground/70 hover:text-[#B87D14] shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
               >
                 {copied ? (
                   <Check className="h-4 w-4 text-emerald-600" />
@@ -430,7 +430,7 @@ export function ProductDetailPage() {
                   <Share2 className="h-4 w-4" />
                 )}
                 {copied && (
-                  <span className="absolute top-11 right-0 text-[10px] font-medium bg-[#0C0A07] text-[#FFF5F8] px-2 py-0.5 rounded shadow-md whitespace-nowrap">
+                  <span className="absolute top-11 right-0 text-[10px] font-medium bg-[#0C0A07] text-[#FAF7F2] px-2 py-0.5 rounded shadow-md whitespace-nowrap">
                     Link copied!
                   </span>
                 )}
@@ -451,7 +451,7 @@ export function ProductDetailPage() {
           {/* 1. Identity */}
           <div className="pb-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C2185B]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B87D14]">
                 {product.category || "Jewellery"} Collection
               </span>
               {product.inStock ? (
@@ -471,7 +471,7 @@ export function ProductDetailPage() {
                 {product.name}
               </h1>
               <div className="flex items-center gap-1 shrink-0 mt-1">
-                <Star className="h-3.5 w-3.5 fill-[#E91E8C] text-[#E91E8C]" />
+                <Star className="h-3.5 w-3.5 fill-[#E5A922] text-[#E5A922]" />
                 <span className="text-xs font-semibold text-foreground">{product.rating || 4.9}</span>
                 <span className="text-xs text-muted-foreground">({product.reviews || 42})</span>
               </div>
@@ -494,7 +494,7 @@ export function ProductDetailPage() {
                       <span
                         key={i}
                         className="h-3.5 w-3.5 rounded-full border border-black/20 shadow-xs inline-block"
-                        style={{ backgroundColor: c.code || (c.name?.startsWith('#') ? c.name : null) || c.name || "#C2185B" }}
+                        style={{ backgroundColor: c.code || (c.name?.startsWith('#') ? c.name : null) || c.name || "#B87D14" }}
                       />
                     ))
                   ) : product.color && product.color.startsWith('#') ? (
@@ -553,7 +553,7 @@ export function ProductDetailPage() {
                     (selectedColor?.id && col?.id && selectedColor.id === col.id) ||
                     (selectedColor?.name && col?.name && selectedColor.name === col.name) ||
                     (!selectedColor && idx === 0);
-                  const colorHex = col.code || (col.name?.startsWith('#') ? col.name : null) || col.name || "#C2185B";
+                  const colorHex = col.code || (col.name?.startsWith('#') ? col.name : null) || col.name || "#B87D14";
                   return (
                     <button
                       key={idx}
@@ -571,8 +571,8 @@ export function ProductDetailPage() {
                       aria-label={`Color option ${idx + 1}`}
                       className={`h-8 w-8 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center p-0.5 ${
                         isSelected
-                          ? "border-[#C2185B] ring-2 ring-[#C2185B]/40 scale-110 shadow-sm"
-                          : "border-border hover:border-[#C2185B]/60 hover:scale-105"
+                          ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 scale-110 shadow-sm"
+                          : "border-border hover:border-[#B87D14]/60 hover:scale-105"
                       }`}
                     >
                       <span
@@ -599,7 +599,7 @@ export function ProductDetailPage() {
                     {formatINR(product.mrp)}
                   </span>
                   {discount > 0 && (
-                    <span className="rounded bg-[#0C0A07] text-[#E91E8C] border border-[#E91E8C]/30 px-2 py-0.5 text-[11px] font-bold tracking-wide">
+                    <span className="rounded bg-[#0C0A07] text-[#E5A922] border border-[#E5A922]/30 px-2 py-0.5 text-[11px] font-bold tracking-wide">
                       {discount}% OFF
                     </span>
                   )}
@@ -622,7 +622,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="h-6 w-6 rounded-full flex items-center justify-center text-foreground/75 hover:bg-[#FCE4EC] hover:text-[#C2185B] transition-colors cursor-pointer"
+                  className="h-6 w-6 rounded-full flex items-center justify-center text-foreground/75 hover:bg-[#F5EEDB] hover:text-[#B87D14] transition-colors cursor-pointer"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="h-3 w-3" />
@@ -631,7 +631,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => setQty(qty + 1)}
-                  className="h-6 w-6 rounded-full flex items-center justify-center text-foreground/75 hover:bg-[#FCE4EC] hover:text-[#C2185B] transition-colors cursor-pointer"
+                  className="h-6 w-6 rounded-full flex items-center justify-center text-foreground/75 hover:bg-[#F5EEDB] hover:text-[#B87D14] transition-colors cursor-pointer"
                   aria-label="Increase quantity"
                 >
                   <Plus className="h-3 w-3" />
@@ -645,7 +645,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={handleAdd}
                 disabled={!product.inStock}
-                className="h-10.5 inline-flex items-center justify-center gap-2 rounded-full border border-[#C2185B] bg-card text-[#996300] text-xs font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:bg-[#FCE4EC]/70 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="h-10.5 inline-flex items-center justify-center gap-2 rounded-full border border-[#B87D14] bg-card text-[#996300] text-xs font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:bg-[#F5EEDB]/70 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 {added ? (
                   <><Check className="h-3.5 w-3.5" /><span>Added!</span></>
@@ -657,9 +657,9 @@ export function ProductDetailPage() {
               {/* Buy Now */}
               <button
                 type="button"
-                onClick={() => { addToCart(productId, qty); navigate("/checkout"); }}
+                onClick={() => navigate(`/checkout?buyNow=${encodeURIComponent(productId)}&qty=${qty}`)}
                 disabled={!product.inStock}
-                className="h-10.5 inline-flex items-center justify-center rounded-full bg-[#C2185B] text-white text-xs font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:bg-[#996300] hover:shadow-md active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                className="h-10.5 inline-flex items-center justify-center rounded-full bg-[#B87D14] text-white text-xs font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:bg-[#8B5E0B] hover:shadow-md active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
               >
                 Buy It Now
               </button>
@@ -669,28 +669,28 @@ export function ProductDetailPage() {
           {/* 8. Trust Badges */}
           <div className="pt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
             <div className="flex items-center gap-2">
-              <Truck className="h-3.5 w-3.5 text-[#C2185B] shrink-0" />
+              <Truck className="h-3.5 w-3.5 text-[#B87D14] shrink-0" />
               <div>
                 <span className="font-semibold text-foreground block text-[11px]">Free Shipping</span>
                 <span className="text-[10px] text-muted-foreground">Orders above ₹5,000</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <BadgeCheck className="h-3.5 w-3.5 text-[#C2185B] shrink-0" />
+              <BadgeCheck className="h-3.5 w-3.5 text-[#B87D14] shrink-0" />
               <div>
                 <span className="font-semibold text-foreground block text-[11px]">100% Authentic</span>
                 <span className="text-[10px] text-muted-foreground">Handcrafted quality</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#C2185B] shrink-0" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#B87D14] shrink-0" />
               <div>
                 <span className="font-semibold text-foreground block text-[11px]">Secure Checkout</span>
                 <span className="text-[10px] text-muted-foreground">UPI, Cards, NetBanking</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <RotateCcw className="h-3.5 w-3.5 text-[#C2185B] shrink-0" />
+              <RotateCcw className="h-3.5 w-3.5 text-[#B87D14] shrink-0" />
               <div>
                 <span className="font-semibold text-foreground block text-[11px]">Exchange Available</span>
                 <span className="text-[10px] text-muted-foreground">No return available</span>
@@ -760,7 +760,7 @@ export function ProductDetailPage() {
                 {product.name}
               </span>
               {activeImages.length > 1 && (
-                <span className="text-xs bg-white/15 px-2.5 py-0.5 rounded-full text-[#E91E8C] font-mono">
+                <span className="text-xs bg-white/15 px-2.5 py-0.5 rounded-full text-[#E5A922] font-mono">
                   {modalImageIndex + 1} / {activeImages.length}
                 </span>
               )}
@@ -788,7 +788,7 @@ export function ProductDetailPage() {
                     prev === 0 ? activeImages.length - 1 : prev - 1
                   )
                 }
-                className="absolute left-2 sm:left-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#C2185B] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
+                className="absolute left-2 sm:left-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#B87D14] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
                 aria-label="Previous image"
               >
                 <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -811,7 +811,7 @@ export function ProductDetailPage() {
                     prev === activeImages.length - 1 ? 0 : prev + 1
                   )
                 }
-                className="absolute right-2 sm:right-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#C2185B] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
+                className="absolute right-2 sm:right-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#B87D14] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
                 aria-label="Next image"
               >
                 <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -834,7 +834,7 @@ export function ProductDetailPage() {
                     onClick={() => setModalImageIndex(idx)}
                     className={`relative h-14 w-12 sm:h-16 sm:w-14 shrink-0 overflow-hidden rounded-md border-2 bg-black/40 transition-all cursor-pointer ${
                       isSelected
-                        ? "border-[#E91E8C] ring-2 ring-[#E91E8C]/50 scale-105 opacity-100"
+                        ? "border-[#E5A922] ring-2 ring-[#E5A922]/50 scale-105 opacity-100"
                         : "border-white/30 hover:border-white/70 opacity-60 hover:opacity-100"
                     }`}
                   >

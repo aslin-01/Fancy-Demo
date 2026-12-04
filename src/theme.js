@@ -1,42 +1,42 @@
 /**
  * Madha Fancy & Gold Covering Design System - Unified Theme Tokens & Reusable Tailwind Utilities
  * Logo Pink, Rose & Deep Magenta Theme — from the official Madha Fancy logo (favicon.jpg)
- * - Brand Pink:        #C2185B  (deep magenta pink — logo background)
- * - Bright Pink:       #E91E8C  (vivid highlight)
- * - Deep Rose:         #880E4F  (dark shadow)
+ * - Brand Pink:        #B87D14  (deep magenta pink — logo background)
+ * - Bright Pink:       #E5A922  (vivid highlight)
+ * - Deep Rose:         #8B5E0B  (dark shadow)
  * - Foreground White:  #FFFFFF
- * - Soft Rose BG:      #FFF5F8  (warm ivory with pink tint)
- * - Rose Neutral:      #FCE4EC  (champagne-rose neutral)
+ * - Soft Rose BG:      #FAF7F2  (warm ivory with pink tint)
+ * - Rose Neutral:      #F5EEDB  (champagne-rose neutral)
  */
 
 export const theme = {
   // 1. Color Palette Tokens based on the Logo
   colors: {
     // Extracted Logo Raw Values
-    logoPink: "#C2185B",
-    logoPinkBright: "#E91E8C",
-    logoPinkDeep: "#880E4F",
-    logoOnyx: "#1A0510",
-    logoIvory: "#FFF5F8",
-    logoChampagne: "#FCE4EC",
+    logoPink: "#B87D14",
+    logoPinkBright: "#E5A922",
+    logoPinkDeep: "#8B5E0B",
+    logoOnyx: "#12100D",
+    logoIvory: "#FAF7F2",
+    logoChampagne: "#F5EEDB",
 
     // Semantic Mapping
-    primary: "var(--primary)",               // Brand Pink (#C2185B)
+    primary: "var(--primary)",               // Brand Pink (#B87D14)
     primaryForeground: "var(--primary-foreground)", // White (#FFFFFF)
-    secondary: "var(--secondary)",           // Soft Rose (#FCE4EC)
+    secondary: "var(--secondary)",           // Soft Rose (#F5EEDB)
     secondaryForeground: "var(--secondary-foreground)",
-    accent: "var(--gold)",                   // Bright Pink (#E91E8C) — kept as --gold for compatibility
+    accent: "var(--gold)",                   // Bright Pink (#E5A922) — kept as --gold for compatibility
     accentForeground: "var(--gold-foreground)",
-    background: "var(--background)",         // Soft Rose Ivory (#FFF5F8)
+    background: "var(--background)",         // Soft Rose Ivory (#FAF7F2)
     surface: "var(--card)",                  // White (#FFFFFF)
-    textPrimary: "var(--foreground)",        // Dark Rose (#1A0510)
-    textSecondary: "var(--muted-foreground)", // Muted Rose (#7B4A5E)
-    border: "var(--border)",                 // Soft Pink (#F8C4D8)
-    ring: "var(--ring)",                     // Bright Pink (#E91E8C)
-    buttonPrimary: "#C2185B",               // Brand Pink
-    buttonHover: "#E91E8C",                 // Bright Pink
-    active: "#880E4F",
-    focus: "#C2185B",
+    textPrimary: "var(--foreground)",        // Dark Rose (#12100D)
+    textSecondary: "var(--muted-foreground)", // Muted Rose (#6E5D47)
+    border: "var(--border)",                 // Soft Pink (#E6D5B8)
+    ring: "var(--ring)",                     // Bright Pink (#E5A922)
+    buttonPrimary: "#B87D14",               // Brand Pink
+    buttonHover: "#E5A922",                 // Bright Pink
+    active: "#8B5E0B",
+    focus: "#B87D14",
 
     // Theme references
     gold: "var(--gold)",
@@ -67,9 +67,9 @@ export const theme = {
     fontCursive: "font-cursive",
 
     // Cursive flourishes & subtitles
-    cursiveEyebrow: "font-cursive text-2xl text-[#C2185B]",
+    cursiveEyebrow: "font-cursive text-2xl text-[#B87D14]",
     cursiveBanner: "font-cursive text-3xl text-gold sm:text-4xl",
-    cursiveBrand: "font-cursive text-3xl leading-none text-[#C2185B]",
+    cursiveBrand: "font-cursive text-3xl leading-none text-[#B87D14]",
 
     // Headings
     h1Page: "font-display text-4xl font-semibold text-foreground",
@@ -87,10 +87,10 @@ export const theme = {
     metaFabric: "text-[11px] tracking-[0.2em] uppercase text-muted-foreground",
     metaMuted: "text-xs tracking-widest uppercase text-muted-foreground",
     metaSku: "text-xs tracking-[0.25em] uppercase text-muted-foreground",
-    priceBig: "text-3xl font-semibold text-[#C2185B]",
+    priceBig: "text-3xl font-semibold text-[#B87D14]",
     priceStrike: "text-lg text-muted-foreground line-through",
     priceStrikethrough: "text-lg text-muted-foreground line-through",
-    priceDisplay: "font-display text-3xl font-semibold text-[#C2185B]",
+    priceDisplay: "font-display text-3xl font-semibold text-[#B87D14]",
     bodyMuted: "text-sm text-muted-foreground",
     bodyBase: "text-sm leading-relaxed text-foreground/80",
   },
@@ -115,9 +115,9 @@ export const theme = {
     card: "shadow",
     hover: "hover:shadow-lg transition-shadow",
     glowGold:
-      "shadow-[0_16px_40px_-16px_rgba(194,24,91,0.25)]",
+      "shadow-[0_16px_40px_-16px_rgba(184,125,20,0.25)]",
     glowMaroon:
-      "shadow-[0_16px_40px_-16px_rgba(194,24,91,0.25)]",
+      "shadow-[0_16px_40px_-16px_rgba(184,125,20,0.25)]",
   },
 
   // 4. Layouts & Section Containers
@@ -141,41 +141,41 @@ export const theme = {
   // 5. Buttons & Interactive Controls
   buttons: {
     primary:
-      "inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
+      "inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
     primaryWide:
-      "w-full inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
+      "w-full inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
     gold:
-      "inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
+      "inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
     outlineMaroon:
-      "inline-flex items-center justify-center rounded-md border border-[#C2185B] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#C2185B] bg-transparent transition-all duration-200 hover:bg-[#C2185B] hover:text-white hover:shadow-md hover:shadow-[#C2185B]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      "inline-flex items-center justify-center gap-2 rounded-md border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 hover:bg-[#B87D14] hover:text-white hover:shadow-md hover:shadow-[#B87D14]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
     outline:
-      "inline-flex items-center justify-center rounded-md border border-[#C2185B] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#C2185B] bg-transparent transition-all duration-200 hover:bg-[#C2185B] hover:text-white hover:shadow-md hover:shadow-[#C2185B]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      "inline-flex items-center justify-center gap-2 rounded-md border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 hover:bg-[#B87D14] hover:text-white hover:shadow-md hover:shadow-[#B87D14]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
     outlineLight:
-      "inline-flex items-center justify-center rounded-md border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white transition-all duration-200 hover:bg-white hover:text-[#C2185B] hover:border-white hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      "inline-flex items-center justify-center gap-2 rounded-md border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white transition-all duration-200 hover:bg-white hover:text-[#B87D14] hover:border-white hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
     actionCard:
-      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
+      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
     actionDark:
-      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white border border-[#E91E8C]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
+      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
     iconRound:
-      "grid place-items-center rounded-full bg-card/90 shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer hover:bg-[#C2185B] hover:text-white hover:scale-110",
+      "grid place-items-center rounded-full bg-card/90 shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer hover:bg-[#B87D14] hover:text-white hover:scale-110",
     secondarySm:
-      "rounded-md border border-border bg-card px-4 py-2 text-sm text-foreground transition-all duration-200 hover:border-[#C2185B] hover:text-[#C2185B] hover:shadow-sm active:scale-[0.98] cursor-pointer",
+      "rounded-md border border-border bg-card px-4 py-2 text-sm text-foreground transition-all duration-200 hover:border-[#B87D14] hover:text-[#B87D14] hover:shadow-sm active:scale-[0.98] cursor-pointer",
   },
 
   // 6. Form Elements
   forms: {
     input:
-      "w-full rounded-sm border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]",
+      "w-full rounded-sm border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#E5A922]",
     inputError:
       "w-full rounded-sm border border-destructive bg-card px-3 py-2.5 text-sm outline-none focus:border-destructive",
     textarea:
-      "w-full rounded-sm border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-[#C2185B] focus:ring-1 focus:ring-[#E91E8C]",
+      "w-full rounded-sm border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#E5A922]",
     textareaError:
       "w-full rounded-sm border border-destructive bg-card px-3 py-2.5 text-sm outline-none focus:border-destructive",
     select:
-      "appearance-none rounded-sm border border-border bg-card py-2 pr-9 pl-4 text-sm outline-none focus:border-[#C2185B] cursor-pointer",
-    radio: "accent-[#C2185B] cursor-pointer",
-    checkbox: "accent-[#C2185B] cursor-pointer",
+      "appearance-none rounded-sm border border-border bg-card py-2 pr-9 pl-4 text-sm outline-none focus:border-[#B87D14] cursor-pointer",
+    radio: "accent-[#B87D14] cursor-pointer",
+    checkbox: "accent-[#B87D14] cursor-pointer",
     label: "text-xs font-semibold tracking-[0.15em] uppercase text-foreground",
     errorText: "mt-1 text-xs text-destructive",
   },
@@ -185,9 +185,9 @@ export const theme = {
     base: "rounded-lg border border-border bg-card",
     padded: "rounded-lg border border-border bg-card p-6",
     interactive:
-      "group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow duration-300 hover:shadow-[0_16px_40px_-16px_rgba(194,24,91,0.25)]",
+      "group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow duration-300 hover:shadow-[0_16px_40px_-16px_rgba(184,125,20,0.25)]",
     feature:
-      "rounded-lg border border-border bg-card p-6 text-center transition-shadow hover:shadow-lg hover:border-[#F8C4D8]",
+      "rounded-lg border border-border bg-card p-6 text-center transition-shadow hover:shadow-lg hover:border-[#E6D5B8]",
   },
   modal: {
     backdrop: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm",
@@ -207,19 +207,19 @@ export const theme = {
   // 8. Badges & Chips
   badges: {
     discount:
-      "rounded-sm bg-[#880E4F] text-white border border-[#E91E8C]/30 px-2 py-1 text-[11px] font-semibold tracking-wide",
+      "rounded-sm bg-[#8B5E0B] text-white border border-[#E5A922]/30 px-2 py-1 text-[11px] font-semibold tracking-wide",
     newArrival:
-      "rounded-sm bg-[#C2185B] text-white px-2 py-1 text-[11px] font-bold tracking-wide shadow-sm",
+      "rounded-sm bg-[#B87D14] text-white px-2 py-1 text-[11px] font-bold tracking-wide shadow-sm",
     outOfStock:
-      "absolute inset-x-0 bottom-0 bg-[#1A0510]/80 py-2 text-center text-xs tracking-widest text-[#FFF5F8] uppercase",
+      "absolute inset-x-0 bottom-0 bg-[#12100D]/80 py-2 text-center text-xs tracking-widest text-[#FAF7F2] uppercase",
     counterMaroon:
-      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#C2185B] text-[10px] font-bold text-white shadow",
+      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#B87D14] text-[10px] font-bold text-white shadow",
     counterGold:
-      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#C2185B] text-[10px] font-bold text-white shadow",
+      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#B87D14] text-[10px] font-bold text-white shadow",
     filterChipActive:
-      "rounded-full border border-[#C2185B] bg-[#C2185B] text-white px-3 py-1 text-xs font-medium transition-colors cursor-pointer shadow-sm",
+      "rounded-full border border-[#B87D14] bg-[#B87D14] text-white px-3 py-1 text-xs font-medium transition-colors cursor-pointer shadow-sm",
     filterChipInactive:
-      "rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-[#C2185B] hover:text-[#C2185B] transition-colors cursor-pointer",
+      "rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-[#B87D14] hover:text-[#B87D14] transition-colors cursor-pointer",
   },
 
   // 9. Dividers

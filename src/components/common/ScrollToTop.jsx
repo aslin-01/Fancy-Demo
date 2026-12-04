@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { ChevronUp } from "lucide-react";
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
+  const { pathname, search } = useLocation();
+  const category = new URLSearchParams(search).get("category") || "";
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+  }, [pathname, category]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -22,7 +30,7 @@ export function ScrollToTop() {
       onClick={scrollUp}
       aria-label="Scroll back to top"
       title="Back to top"
-      className={`fixed bottom-8 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#E91E8C]/40 bg-[#0C0A07] text-white shadow-lg shadow-[#C2185B]/30 transition-all duration-300 hover:bg-[#C2185B] hover:border-[#E91E8C] hover:scale-110 hover:shadow-[#C2185B]/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#E91E8C] ${
+      className={`fixed bottom-8 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#E5A922]/40 bg-[#0C0A07] text-white shadow-lg shadow-[#B87D14]/30 transition-all duration-300 hover:bg-[#B87D14] hover:border-[#E5A922] hover:scale-110 hover:shadow-[#B87D14]/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#E5A922] ${
         visible
           ? "opacity-100 translate-y-0 pointer-events-auto"
           : "opacity-0 translate-y-4 pointer-events-none"

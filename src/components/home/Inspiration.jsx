@@ -68,8 +68,8 @@ export function Inspiration() {
               key={f.title}
               className={theme.cards.feature}
             >
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#F5EEDB] border border-[#F8C4D8]">
-                <f.icon className="h-6 w-6 text-[#C2185B]" />
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#F5EEDB] border border-[#E6D5B8]">
+                <f.icon className="h-6 w-6 text-[#B87D14]" />
               </div>
               <h3 className={`mt-4 ${theme.typography.h3Card}`}>
                 {f.title}

@@ -57,7 +57,7 @@ const MEGA_MENU_SECTIONS = [
 ];
 
 export function Header() {
-  const { cartCount, wishlist, products, categories } = useStore();
+  const { cartCount, wishlist, products, categories, hasSavedAddress } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(true);
@@ -78,13 +78,13 @@ export function Header() {
       Array.isArray(categories) && categories.length > 0
         ? categories
         : [
-            { name: "Bridal Sets", slug: "Bridal Sets" },
-            { name: "Harams & Long Chains", slug: "Harams & Long Chains" },
-            { name: "Necklaces & Chokers", slug: "Necklaces & Chokers" },
-            { name: "Bangles & Kadas", slug: "Bangles & Kadas" },
-            { name: "Earrings & Jhumkas", slug: "Earrings & Jhumkas" },
-            { name: "Hip Belts & Hair Ornaments", slug: "Hip Belts & Hair Ornaments" },
-          ];
+          { name: "Bridal Sets", slug: "Bridal Sets" },
+          { name: "Harams & Long Chains", slug: "Harams & Long Chains" },
+          { name: "Necklaces & Chokers", slug: "Necklaces & Chokers" },
+          { name: "Bangles & Kadas", slug: "Bangles & Kadas" },
+          { name: "Earrings & Jhumkas", slug: "Earrings & Jhumkas" },
+          { name: "Hip Belts & Hair Ornaments", slug: "Hip Belts & Hair Ornaments" },
+        ];
 
     sourceCategories.forEach((c) => {
       const catName = String(c.name || "").trim();
@@ -257,7 +257,7 @@ export function Header() {
   return (
     <header ref={navContainerRef} className="sticky top-0 z-50">
       {/* Announcement bar - Madha Fancy Logo Palette */}
-      <div className="bg-[#880E4F] text-white border-b border-[#C2185B]/30">
+      <div className="bg-[#8B5E0B] text-white border-b border-[#B87D14]/30">
         <p className="mx-auto max-w-7xl px-4 py-2 text-center text-xs tracking-[0.18em] uppercase font-medium">
           Festive Offer — 1-Gram Gold Covering &amp; Bridal Jewellery | Free Shipping on orders above ₹1,999
         </p>
@@ -280,9 +280,9 @@ export function Header() {
 
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
             <img
-              src="/favicon.jpg"
-              alt="Madha Fancy logo"
-              className="h-10 w-10 shrink-0 object-contain rounded-full sm:h-12 sm:w-12"
+              src="/Golden%20Handlooms%20Heritage%20Emblem.png"
+              alt="Golden Handlooms Heritage Emblem"
+              className="h-10 w-10 shrink-0 object-contain rounded-full bg-[#0C0A07] border border-[#B87D14]/40 sm:h-12 sm:w-12"
             />
             <div className="flex min-w-0 flex-col items-start">
               <span className={theme.typography.cursiveBrand}>
@@ -309,22 +309,25 @@ export function Header() {
 
           <div className="ml-auto flex shrink-0 items-center gap-4 sm:gap-6">
             <Link
-              to="/admin/dashboard"
-              className="group flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#C2185B] transition-colors"
-              aria-label="Admin Portal"
-              title="Admin Portal"
+              to="/profile"
+              className="group flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
+              aria-label="My Account"
+              title="My Account & Delivery Address"
             >
               <div className="relative">
                 <User className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#C2185B] ring-1 ring-white" />
+                <span
+                  className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${hasSavedAddress ? "bg-emerald-500" : "bg-[#B87D14]"
+                    }`}
+                />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-tight text-[#C2185B]">
-                Admin
+              <span className="text-[10px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
+                Account
               </span>
             </Link>
             <Link
               to="/wishlist"
-              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#C2185B] transition-colors"
+              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Wishlist"
             >
               <div className="relative">
@@ -341,7 +344,7 @@ export function Header() {
             </Link>
             <Link
               to="/cart"
-              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#C2185B] transition-colors"
+              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Shopping cart"
             >
               <div className="relative">
@@ -368,8 +371,8 @@ export function Header() {
                 to="/"
                 end
                 className={({ isActive }) =>
-                  `block py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#C2185B] ${isActive
-                    ? "text-[#C2185B] font-semibold border-b-2 border-[#E91E8C]"
+                  `block py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#B87D14] ${isActive
+                    ? "text-[#B87D14] font-semibold border-b-2 border-[#E5A922]"
                     : "text-foreground/85 font-medium"
                   }`
                 }
@@ -387,16 +390,16 @@ export function Header() {
               <Link
                 to="/shop"
                 onClick={() => setShopMenuOpen(false)}
-                className={`inline-flex items-center gap-1.5 py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#C2185B] ${shopMenuOpen || isShopActive
-                    ? "text-[#C2185B] font-semibold border-b-2 border-[#E91E8C]"
-                    : "text-foreground/85 font-medium"
+                className={`inline-flex items-center gap-1.5 py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#B87D14] ${shopMenuOpen || isShopActive
+                  ? "text-[#B87D14] font-semibold border-b-2 border-[#E5A922]"
+                  : "text-foreground/85 font-medium"
                   }`}
                 aria-expanded={shopMenuOpen}
                 aria-haspopup="true"
               >
                 <span>Shop All</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-200 ${shopMenuOpen ? "rotate-180 text-[#C2185B]" : "text-muted-foreground"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${shopMenuOpen ? "rotate-180 text-[#B87D14]" : "text-muted-foreground"
                     }`}
                 />
               </Link>
@@ -408,8 +411,8 @@ export function Header() {
                 <NavLink
                   to={link.to}
                   className={({ isActive }) =>
-                    `block py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#C2185B] ${isActive
-                      ? "text-[#C2185B] font-semibold border-b-2 border-[#E91E8C]"
+                    `block py-3 font-display text-[16px] tracking-[0.14em] uppercase transition-colors hover:text-[#B87D14] ${isActive
+                      ? "text-[#B87D14] font-semibold border-b-2 border-[#E5A922]"
                       : "text-foreground/85 font-medium"
                     }`
                   }
@@ -427,18 +430,18 @@ export function Header() {
             id="shop-all-submenu"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className="absolute left-0 right-0 top-full z-50 border-b border-[#F8C4D8] bg-[#FFF5F8]/98 shadow-2xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-2"
+            className="absolute left-0 right-0 top-full z-50 border-b border-[#E6D5B8] bg-[#FAF7F2]/98 shadow-2xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-2"
           >
             {/* Top gold / pink highlight accent strip */}
-            <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#E91E8C] to-transparent" />
+            <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#E5A922] to-transparent" />
 
             <div className="mx-auto max-w-7xl px-6 py-7 sm:px-8">
               {/* 4-Column Luxury Department Grid */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
                 {MEGA_MENU_SECTIONS.map((section) => (
                   <div key={section.title} className="space-y-3">
-                    <div className="pb-1 border-b border-[#F8C4D8]/60">
-                      <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C2185B]">
+                    <div className="pb-1 border-b border-[#E6D5B8]/60">
+                      <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
                         {section.title}
                       </p>
                       <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -452,18 +455,18 @@ export function Header() {
                           key={item.name}
                           to={`/shop?category=${encodeURIComponent(item.name)}`}
                           onClick={() => setShopMenuOpen(false)}
-                          className="group block rounded-lg px-2.5 py-2 transition-all duration-150 hover:bg-[#E91E8C]/10"
+                          className="group block rounded-lg px-2.5 py-2 transition-all duration-150 hover:bg-[#E5A922]/10"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-foreground/90 group-hover:text-[#C2185B] transition-colors leading-tight">
+                            <span className="text-sm font-semibold text-foreground/90 group-hover:text-[#B87D14] transition-colors leading-tight">
                               {item.name}
                             </span>
                             {item.badge ? (
-                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E91E8C]/15 text-[#C2185B]">
+                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
                                 {item.badge}
                               </span>
                             ) : (
-                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:text-[#C2185B] group-hover:translate-x-0.5 transition-all" />
+                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
                             )}
                           </div>
                           <p className="text-[11px] text-muted-foreground/80 line-clamp-1 mt-0.5">
@@ -477,8 +480,8 @@ export function Header() {
 
                 {/* Column 4: Curated Visual Showcases */}
                 <div className="space-y-3">
-                  <div className="pb-1 border-b border-[#F8C4D8]/60">
-                    <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C2185B]">
+                  <div className="pb-1 border-b border-[#E6D5B8]/60">
+                    <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
                       Featured Highlights
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -490,7 +493,7 @@ export function Header() {
                   <Link
                     to="/shop?category=Bridal%20Sets"
                     onClick={() => setShopMenuOpen(false)}
-                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#F8C4D8] shadow-xs hover:shadow-md transition-all duration-300"
+                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
                   >
                     <img
                       src="/banners/banner-1.jpg"
@@ -498,10 +501,10 @@ export function Header() {
                       className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
-                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#F8C4D8]">
+                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
                         Royal Bridal 2026
                       </span>
-                      <h4 className="text-xs font-semibold text-white group-hover:text-[#F8C4D8] transition-colors leading-tight">
+                      <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
                         Grand Kemp Temple Sets
                       </h4>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
@@ -515,7 +518,7 @@ export function Header() {
                   <Link
                     to="/shop"
                     onClick={() => setShopMenuOpen(false)}
-                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#F8C4D8] shadow-xs hover:shadow-md transition-all duration-300"
+                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
                   >
                     <img
                       src="/banners/banner-3.jpg"
@@ -523,10 +526,10 @@ export function Header() {
                       className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
-                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#F8C4D8]">
+                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
                         1-Gram Gold Covering
                       </span>
-                      <h4 className="text-xs font-semibold text-white group-hover:text-[#F8C4D8] transition-colors leading-tight">
+                      <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
                         Festive Harams & Bangles
                       </h4>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
@@ -539,27 +542,27 @@ export function Header() {
               </div>
 
               {/* Mega Menu Trust Strip & Full Catalog Button */}
-              <div className="mt-6 pt-4 border-t border-[#F8C4D8]/80 flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="mt-6 pt-4 border-t border-[#E6D5B8]/80 flex flex-wrap items-center justify-between gap-4 text-xs">
                 <div className="flex flex-wrap items-center gap-6 text-muted-foreground">
                   <span className="flex items-center gap-1.5 font-medium text-[#12100D]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#C2185B]" />
+                    <Sparkles className="h-3.5 w-3.5 text-[#B87D14]" />
                     1-Gram Micro Gold Plating Guarantee
                   </span>
-                  <span className="hidden sm:inline-block text-[#F8C4D8]">|</span>
+                  <span className="hidden sm:inline-block text-[#E6D5B8]">|</span>
                   <span className="hidden sm:flex items-center gap-1.5">
-                    <Crown className="h-3.5 w-3.5 text-[#C2185B]" />
+                    <Crown className="h-3.5 w-3.5 text-[#B87D14]" />
                     Erode Fort Traditional Craftsmanship
                   </span>
-                  <span className="hidden md:inline-block text-[#F8C4D8]">|</span>
+                  <span className="hidden md:inline-block text-[#E6D5B8]">|</span>
                   <span className="hidden md:flex items-center gap-1.5">
-                    <Gem className="h-3.5 w-3.5 text-[#C2185B]" />
+                    <Gem className="h-3.5 w-3.5 text-[#B87D14]" />
                     Free Delivery on Orders Above ₹1,999
                   </span>
                 </div>
                 <Link
                   to="/shop"
                   onClick={() => setShopMenuOpen(false)}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#C2185B] hover:text-[#880E4F] transition-colors uppercase tracking-wider text-[11px]"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#B87D14] hover:text-[#8B5E0B] transition-colors uppercase tracking-wider text-[11px]"
                 >
                   <span>View All 24+ Jewellery Designs</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -602,7 +605,7 @@ export function Header() {
                   <Link
                     to="/shop"
                     onClick={() => setMobileOpen(false)}
-                    className="text-sm font-semibold tracking-wide uppercase text-[#C2185B]"
+                    className="text-sm font-semibold tracking-wide uppercase text-[#B87D14]"
                   >
                     Shop All
                   </Link>
@@ -613,17 +616,17 @@ export function Header() {
                     aria-label="Toggle categories"
                   >
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${mobileShopOpen ? "rotate-180 text-[#C2185B]" : ""
+                      className={`h-4 w-4 transition-transform duration-200 ${mobileShopOpen ? "rotate-180 text-[#B87D14]" : ""
                         }`}
                     />
                   </button>
                 </div>
 
                 {mobileShopOpen && (
-                  <div className="mt-2 space-y-3.5 pl-3 border-l-2 border-[#E91E8C]/40 mb-3">
+                  <div className="mt-2 space-y-3.5 pl-3 border-l-2 border-[#E5A922]/40 mb-3">
                     {MEGA_MENU_SECTIONS.map((sec) => (
                       <div key={sec.title} className="space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#C2185B]">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#B87D14]">
                           {sec.title}
                         </p>
                         <div className="space-y-1 pl-1">
@@ -632,11 +635,11 @@ export function Header() {
                               key={item.name}
                               to={`/shop?category=${encodeURIComponent(item.name)}`}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center justify-between py-1 text-xs text-foreground/85 hover:text-[#C2185B]"
+                              className="flex items-center justify-between py-1 text-xs text-foreground/85 hover:text-[#B87D14]"
                             >
                               <span>{item.name}</span>
                               {item.badge && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#E91E8C]/15 text-[#C2185B]">
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
                                   {item.badge}
                                 </span>
                               )}
@@ -648,7 +651,7 @@ export function Header() {
                     <Link
                       to="/shop"
                       onClick={() => setMobileOpen(false)}
-                      className="block pt-1 text-xs font-semibold text-[#C2185B] uppercase tracking-wider underline"
+                      className="block pt-1 text-xs font-semibold text-[#B87D14] uppercase tracking-wider underline"
                     >
                       View All 24+ Jewellery Designs →
                     </Link>
@@ -668,6 +671,15 @@ export function Header() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="block border-b border-border/50 py-3 text-sm tracking-wide uppercase text-[#B87D14] font-medium"
+                >
+                  My Address &amp; Profile
+                </Link>
+              </li>
             </ul>
           </nav>
         )}

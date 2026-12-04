@@ -11,14 +11,14 @@ import {
 
 export function Footer() {
   return (
-    <footer className="bg-[#1F0411] text-[#FFF5F8] border-t border-[#C2185B]/30">
+    <footer className="bg-[#0C0A07] text-[#FAF7F2] border-t border-[#B87D14]/30">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
             <img
-              src="/favicon.jpg"
-              alt="Madha Fancy logo"
-              className="h-12 w-12 shrink-0 object-contain rounded-full"
+              src="/Golden%20Handlooms%20Heritage%20Emblem.png"
+              alt="Golden Handlooms Heritage Emblem"
+              className="h-12 w-12 shrink-0 object-contain rounded-full bg-[#0C0A07] border border-[#B87D14]/40"
             />
             <p className="font-cursive text-4xl text-gold">Madha Fancy</p>
           </div>
@@ -80,6 +80,16 @@ export function Footer() {
             <li>
               <Link to="/shop?category=Earrings%20%26%20Jhumkas" className="hover:text-gold">
                 Earrings &amp; Jhumkas
+              </Link>
+            </li>
+            <li>
+              <Link to="/profile" className="hover:text-gold">
+                My Delivery Address
+              </Link>
+            </li>
+            <li>
+              <Link to="/track-order" className="hover:text-gold">
+                Track &amp; Cancel Order
               </Link>
             </li>
           </ul>

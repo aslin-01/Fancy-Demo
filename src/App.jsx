@@ -15,10 +15,11 @@ import WishlistPage from "@/pages/WishlistPage";
 import OrderSuccessPage from "@/pages/OrderSuccessPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import OfferPage from "@/pages/OfferPage";
+import ProfilePage from "@/pages/ProfilePage";
+import TrackOrderPage from "@/pages/TrackOrderPage";
 
 // Direct section components for individual routes
 import Category from "@/components/home/Category";
-import Sellers from "@/components/home/Sellers";
 import Arrivals from "@/components/home/Arrivals";
 import Inspiration from "@/components/home/Inspiration";
 import Touch from "@/components/home/Touch";
@@ -34,7 +35,6 @@ export function App() {
 
             {/* Individual section paths */}
             <Route path="categories" element={<Category />} />
-            <Route path="sellers" element={<Sellers />} />
             <Route path="arrivals" element={<Arrivals />} />
             <Route path="inspiration" element={<Inspiration />} />
             <Route path="touch" element={<Touch />} />
@@ -46,6 +46,9 @@ export function App() {
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="wishlist" element={<WishlistPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="account" element={<ProfilePage />} />
+            <Route path="track-order" element={<TrackOrderPage />} />
             <Route path="order-success" element={<OrderSuccessPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

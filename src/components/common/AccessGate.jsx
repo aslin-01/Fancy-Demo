@@ -119,23 +119,23 @@ export function AccessGate() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-[#E91E8C]/40 bg-[#FFF5F8] p-8 shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-[#E5A922]/40 bg-[#FAF7F2] p-8 shadow-2xl">
         {/* Decorative Luxury Lighting */}
-        <div className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-[#E91E8C]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-48 w-48 rounded-full bg-[#C2185B]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-[#E5A922]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -right-20 h-48 w-48 rounded-full bg-[#B87D14]/20 blur-3xl" />
 
         <div className="relative z-10 text-center space-y-4">
           {/* Logo & Emblem */}
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0C0A07] border border-[#E91E8C]/50 shadow-md">
-            <Lock className="h-6 w-6 text-[#E91E8C]" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0C0A07] border border-[#E5A922]/50 shadow-md">
+            <Lock className="h-6 w-6 text-[#E5A922]" />
           </div>
 
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-wide text-[#0C0A07]">
               Madha Fancy
             </h2>
-            <div className="mx-auto mt-2 h-0.5 w-16 bg-gradient-to-r from-transparent via-[#E91E8C] to-transparent" />
-            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C2185B]">
+            <div className="mx-auto mt-2 h-0.5 w-16 bg-gradient-to-r from-transparent via-[#E5A922] to-transparent" />
+            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#B87D14]">
               Gold Covering &amp; Bridal Store
             </p>
           </div>
@@ -160,7 +160,7 @@ export function AccessGate() {
                     setErrorMsg("");
                   }}
                   placeholder="e.g. priya.sharma@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#F8C4D8] bg-white text-xs text-[#12100D] outline-none focus:border-[#C2185B] shadow-sm font-body"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E6D5B8] bg-white text-xs text-[#12100D] outline-none focus:border-[#B87D14] shadow-sm font-body"
                   required
                   autoFocus
                 />
@@ -177,7 +177,7 @@ export function AccessGate() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#C2185B] to-[#880E4F] py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-md hover:from-[#D81B60] hover:to-[#AD1457] transition-all cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-md hover:from-[#C98704] hover:to-[#996300] transition-all cursor-pointer disabled:opacity-50"
             >
               <span>{loading ? "Verifying Access..." : "Enter Website"}</span>
               <ArrowRight className="h-4 w-4" />
@@ -185,7 +185,7 @@ export function AccessGate() {
           </form>
 
           {/* Helper hint */}
-          <div className="pt-2 border-t border-[#F8C4D8]/60 text-[10px] text-[#8C7E6A]">
+          <div className="pt-2 border-t border-[#E6D5B8]/60 text-[10px] text-[#8C7E6A]">
             <p>
               Pre-authorized test emails: <strong className="text-[#0C0A07]">priya.sharma@example.com</strong> or{" "}
               <strong className="text-[#0C0A07]">admin@madhafancy.com</strong>

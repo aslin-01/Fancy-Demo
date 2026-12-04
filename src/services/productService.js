@@ -120,7 +120,7 @@ class ProductService {
           gallery: Array.isArray(p.gallery) ? p.gallery.slice(0, 6).map((img) => img && img.length > 50000 ? img.slice(0, 50000) : img) : [],
         }));
         window.localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(lightList));
-      } catch (inner) {}
+      } catch (inner) { }
     }
   }
 
@@ -231,7 +231,7 @@ class ProductService {
       if (updated) {
         this.notify();
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // --- Products API ---
@@ -249,8 +249,8 @@ class ProductService {
     const strId = String(id).toLowerCase();
     return this.products.find(
       (p) => String(p.id).toLowerCase() === strId ||
-             String(p._id).toLowerCase() === strId ||
-             String(p.sku).toLowerCase() === strId
+        String(p._id).toLowerCase() === strId ||
+        String(p.sku).toLowerCase() === strId
     ) || null;
   }
 
@@ -303,8 +303,8 @@ class ProductService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newProduct),
-      }).catch(() => {});
-    } catch {}
+      }).catch(() => { });
+    } catch { }
 
     return newProduct;
   }
@@ -340,8 +340,8 @@ class ProductService {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedProduct),
-      }).catch(() => {});
-    } catch {}
+      }).catch(() => { });
+    } catch { }
 
     return updatedProduct;
   }
@@ -357,8 +357,8 @@ class ProductService {
     try {
       fetch(`${API_URL}/products/${id}`, {
         method: 'DELETE',
-      }).catch(() => {});
-    } catch {}
+      }).catch(() => { });
+    } catch { }
 
     return true;
   }

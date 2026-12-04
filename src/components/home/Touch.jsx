@@ -24,7 +24,7 @@ export function Touch() {
           Be the first to explore new 1-gram gold arrivals, temple jewellery collections, and festive discounts.
         </p>
         <form
-          className="mx-auto mt-8 flex max-w-md overflow-hidden rounded-md border border-[#F8C4D8] bg-card shadow-xs transition-colors focus-within:border-[#C2185B]"
+          className="mx-auto mt-8 flex max-w-md overflow-hidden rounded-md border border-[#E6D5B8] bg-card shadow-xs transition-colors focus-within:border-[#B87D14]"
           onSubmit={handleSubmit}
         >
           <input
@@ -37,7 +37,7 @@ export function Touch() {
           />
           <button
             type="submit"
-            className="shrink-0 bg-gradient-to-r from-[#C2185B] to-[#880E4F] text-white px-6 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#D81B60] hover:to-[#9C0F5F] hover:shadow-lg hover:shadow-[#C2185B]/30 active:scale-[0.98] cursor-pointer"
+            className="shrink-0 bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white px-6 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 active:scale-[0.98] cursor-pointer"
           >
             Subscribe
           </button>

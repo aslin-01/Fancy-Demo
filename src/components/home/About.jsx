@@ -25,13 +25,13 @@ export function About() {
   return (
     <section
       id="about"
-      className="bg-[#FFF5F8]/60 border-b border-[#F8C4D8]/50"
+      className="bg-[#FAF7F2]/60 border-b border-[#E6D5B8]/50"
     >
       <div className={theme.layout.sectionContainer}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           {/* Left Column: Jewellery Showcase Image */}
           <div className="relative">
-            <div className="overflow-hidden rounded-2xl border border-[#F8C4D8] bg-white shadow-lg aspect-[4/3]">
+            <div className="overflow-hidden rounded-2xl border border-[#E6D5B8] bg-white shadow-lg aspect-[4/3]">
               <img
                 src="/banners/banner-4.jpg"
                 alt="Madha Fancy 1-Gram Gold Covering Bridal Jewellery"
@@ -41,8 +41,8 @@ export function About() {
             </div>
 
             {/* Floating Heritage Badge */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-6 rounded-xl border border-[#F8C4D8] bg-white/95 px-5 py-3.5 shadow-lg backdrop-blur-md">
-              <p className="font-cursive text-2xl text-[#C2185B] leading-none">
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-6 rounded-xl border border-[#E6D5B8] bg-white/95 px-5 py-3.5 shadow-lg backdrop-blur-md">
+              <p className="font-cursive text-2xl text-[#B87D14] leading-none">
                 Madha Fancy
               </p>
               <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
@@ -73,9 +73,9 @@ export function About() {
                 return (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-[#F8C4D8] bg-white p-4 shadow-xs transition-all duration-200 hover:border-[#C2185B]/60 hover:shadow-sm"
+                    className="rounded-xl border border-[#E6D5B8] bg-white p-4 shadow-xs transition-all duration-200 hover:border-[#B87D14]/60 hover:shadow-sm"
                   >
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF5F8] text-[#C2185B] border border-[#F8C4D8]">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#B87D14] border border-[#E6D5B8]">
                       <Icon className="h-4 w-4" />
                     </div>
                     <h3 className="mt-2.5 font-display text-base font-semibold text-foreground">

@@ -2,7 +2,7 @@ import React from "react";
 import Hero from "@/components/home/Hero";
 import About from "@/components/home/About";
 import Category from "@/components/home/Category";
-import Sellers from "@/components/home/Sellers";
+import InstagramReels from "@/components/home/InstagramReels";
 import Arrivals from "@/components/home/Arrivals";
 import Testimonial from "@/components/home/Testimonial";
 import Touch from "@/components/home/Touch";
@@ -13,7 +13,7 @@ export function HomePage() {
       <Hero />
       <About />
       <Category />
-      <Sellers />
+      <InstagramReels />
       <Arrivals />
       <Testimonial />
       <Touch />

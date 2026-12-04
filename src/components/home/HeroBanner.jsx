@@ -160,15 +160,15 @@ export function HeroBanner() {
                   >
                     {/* Badge / Tag */}
                     {slide.tag && (
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E91E8C]/50 bg-[#880E4F]/70 px-3.5 py-1 text-xs tracking-widest text-white backdrop-blur-md mb-3 shadow-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#E91E8C] animate-pulse" />
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E5A922]/50 bg-[#8B5E0B]/70 px-3.5 py-1 text-xs tracking-widest text-white backdrop-blur-md mb-3 shadow-md">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#E5A922] animate-pulse" />
                         <span>{slide.tag}</span>
                       </div>
                     )}
 
                     {/* Cursive Eyebrow */}
                     {slide.cursive && (
-                      <p className="font-cursive text-3xl sm:text-4xl text-[#FF4081]">
+                      <p className="font-cursive text-3xl sm:text-4xl text-[#F2C94C]">
                         {slide.cursive}
                       </p>
                     )}
@@ -220,7 +220,7 @@ export function HeroBanner() {
               key={dotIdx}
               onClick={() => setCurrent(dotIdx)}
               className={`transition-all duration-300 rounded-full ${dotIdx === current
-                ? "w-8 h-2 bg-[#E91E8C]"
+                ? "w-8 h-2 bg-[#E5A922]"
                 : "w-2 h-2 bg-white/40 hover:bg-white/70"
                 }`}
               aria-label={`Go to slide ${dotIdx + 1}`}
