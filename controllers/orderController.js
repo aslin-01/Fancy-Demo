@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const Exchange = require('../models/Exchange');
 
 // @desc    Create new order (from website checkout or admin)
 // @route   POST /api/orders
@@ -17,11 +18,45 @@ const createOrder = async (req, res) => {
       totalAmount,
       paymentMethod,
       paymentStatus,
+      exchangeId,
       notes,
     } = req.body;
 
     if (!items || items.length === 0) {
       return res.status(400).json({ success: false, message: 'Order must contain at least one item' });
+    }
+
+    const numericSubtotal = Number(subtotal || 0);
+    let numericShipping = Number(shippingFee || 0);
+    let finalTotal = Number(totalAmount || 0);
+    let appliedExchange = null;
+    let exchangeCreditUsed = 0;
+
+    if (exchangeId) {
+      const cleanCode = String(exchangeId).trim().toUpperCase();
+      appliedExchange = await Exchange.findOne({ exchangeId: cleanCode });
+      if (!appliedExchange) {
+        return res.status(404).json({
+          success: false,
+          message: `Exchange ID "${cleanCode}" not found.`,
+        });
+      }
+      if (appliedExchange.status !== 'Selection Unlocked') {
+        return res.status(400).json({
+          success: false,
+          message: `Exchange ID "${cleanCode}" cannot be applied (status: ${appliedExchange.status}).`,
+        });
+      }
+      const credit = Number(appliedExchange.originalAmount || 0);
+      if (numericSubtotal < credit) {
+        return res.status(400).json({
+          success: false,
+          message: `Order items total (₹${numericSubtotal}) must be at least ₹${credit} to redeem Exchange ID ${cleanCode}.`,
+        });
+      }
+      exchangeCreditUsed = credit;
+      numericShipping = 0;
+      finalTotal = Math.max(0, numericSubtotal - credit);
     }
 
     // Generate unique order number (e.g. VK-83749201)
@@ -35,21 +70,27 @@ const createOrder = async (req, res) => {
       customerPhone,
       shippingAddress,
       items,
-      subtotal: Number(subtotal),
-      shippingFee: Number(shippingFee || 0),
-      totalAmount: Number(totalAmount),
+      subtotal: numericSubtotal,
+      shippingFee: numericShipping,
+      totalAmount: finalTotal,
+      exchangeId: appliedExchange ? appliedExchange.exchangeId : '',
+      exchangeCreditUsed,
       paymentMethod: paymentMethod || 'upi',
       paymentStatus:
-        paymentStatus && ['Pending', 'Paid', 'Failed', 'Refunded'].includes(paymentStatus)
-          ? paymentStatus
-          : paymentMethod === 'cod'
-            ? 'Pending'
-            : 'Paid',
-      orderStatus: 'Pending',
-      notes: notes || '',
+        finalTotal === 0
+          ? 'Paid'
+          : paymentStatus && ['Pending', 'Paid', 'Failed', 'Refunded'].includes(paymentStatus)
+            ? paymentStatus
+            : paymentMethod === 'cod'
+              ? 'Pending'
+              : 'Paid',
+      orderStatus: appliedExchange ? 'Processing' : 'Pending',
+      notes: appliedExchange
+        ? `${notes ? `${notes} | ` : ''}Exchange ID ${appliedExchange.exchangeId} redeemed (-₹${exchangeCreditUsed.toLocaleString('en-IN')})`
+        : notes || '',
     });
 
-    // Optionally decrement stock
+    // Decrement product stock
     for (const item of items) {
       if (item.product) {
         await Product.findByIdAndUpdate(item.product, {
@@ -58,10 +99,33 @@ const createOrder = async (req, res) => {
       }
     }
 
+    let updatedExchange = null;
+    if (appliedExchange) {
+      const replacementSummary = items
+        .map((it) => `${it.name} (×${it.qty || 1})`)
+        .join(', ');
+      appliedExchange.status = 'Replacement Ordered';
+      appliedExchange.replacementOrderNumber = order.orderNumber;
+      appliedExchange.replacementProductId = String(items[0]?.productId || '');
+      appliedExchange.replacementProductName = replacementSummary;
+      appliedExchange.replacementProductImage = String(items[0]?.image || '');
+      appliedExchange.replacementAmount = numericSubtotal;
+      appliedExchange.requestedProduct = `${replacementSummary} (₹${numericSubtotal.toLocaleString('en-IN')})`;
+      appliedExchange.extraAmountPaid = finalTotal;
+      appliedExchange.extraPaymentMethod = finalTotal > 0 ? (paymentMethod || 'upi') : '';
+      appliedExchange.extraPaymentStatus = finalTotal > 0 ? 'Paid' : 'Not Required';
+      appliedExchange.extraPaymentRef = finalTotal > 0 ? (notes || order.orderNumber) : order.orderNumber;
+      appliedExchange.replacementSelectedAt = new Date();
+      updatedExchange = await appliedExchange.save();
+    }
+
     res.status(201).json({
       success: true,
       data: order,
-      message: 'Order placed successfully',
+      exchange: updatedExchange,
+      message: appliedExchange
+        ? `Exchange order placed with ${appliedExchange.exchangeId}!`
+        : 'Order placed successfully',
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -131,7 +195,12 @@ const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    if (orderStatus) order.orderStatus = orderStatus;
+    if (orderStatus) {
+      if (orderStatus === 'Delivered' && (order.orderStatus !== 'Delivered' || !order.deliveredAt)) {
+        order.deliveredAt = new Date();
+      }
+      order.orderStatus = orderStatus;
+    }
     if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
     if (paymentStatus) order.paymentStatus = paymentStatus;
 

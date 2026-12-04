@@ -94,9 +94,21 @@ const orderSchema = new mongoose.Schema(
       enum: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
       default: 'Pending',
     },
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
     trackingNumber: {
       type: String,
       default: '',
+    },
+    exchangeId: {
+      type: String,
+      default: '',
+    },
+    exchangeCreditUsed: {
+      type: Number,
+      default: 0,
     },
     notes: {
       type: String,
