@@ -2,56 +2,43 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { theme } from "@/theme";
 
-// ─── HARDCODED MADHA FANCY BANNER SLIDES ──────────────────────────────────────
-// Using the 4 uploaded high-resolution luxury jewellery banners
+// ─── CF HANDLOOMS ARUMANAI BANNER SLIDES ─────────────────────────────────────
 const SLIDES = [
   {
     id: 1,
-    tag: "PREMIUM 1-GRAM GOLD COVERING",
-    cursive: "Madha Fancy & Gold Covering",
-    title: "Royal Bridal Jewellery from Erode Fort",
+    tag: "OUR HERITAGE • OUR PRIDE",
+    cursive: "CF Handlooms @Arumanai",
+    title: "Luxury Soft Silk & Handloom Sarees",
     description:
-      "Explore our exclusive range of 1-gram micro gold plated harams, kemp bridal sets, and antique temple ornaments. Crafted for every South Indian bride.",
-    image: "/banners/banner-1.jpg",
-    alt: "Ruby and diamond bridal choker necklace set on red velvet",
-    primaryCta: { label: "Shop Bridal Sets", to: "/shop?category=Bridal%20Sets" },
-    secondaryCta: { label: "View All Jewellery", to: "/shop" },
+      "Authentic Arumanai handloom & powerloom sarees curated for Retail, Wholesale, and Import & Export — delivered to your doorstep in 5 days.",
+    image: "/banners/saree-banner-1.jpg",
+    alt: "Stacked and draped deep maroon, emerald green, and royal indigo silk sarees with antique gold zari borders",
+    primaryCta: { label: "Shop All Sarees", to: "/shop" },
+    secondaryCta: { label: "Luxury Soft Silk", to: "/shop?category=Luxury%20Soft%20Silk" },
   },
   {
     id: 2,
-    tag: "DAILY WEAR & FESTIVE ELEGANCE",
-    cursive: "Guaranteed Long-Life Plating",
-    title: "Micro Gold Bangles & Kadas for Every Day",
+    tag: "FLORAL & HANDLOOM COTTON — ₹880+",
+    cursive: "Breathable Artisan Weaves",
+    title: "Ivory Floral Organza & Arumanai Cotton",
     description:
-      "Lightweight diamond-cut bangles, screw-lock bridal kadas, and floral bracelets — all with color guarantee and enduring micro-gold shine.",
-    image: "/banners/banner-2.jpg",
-    alt: "Sparkling diamond and micro gold bridal bangles kada on gold pedestal",
-    primaryCta: { label: "Shop Bangles & Kadas", to: "/shop?category=Bangles%20%26%20Kadas" },
-    secondaryCta: { label: "Earrings & Jhumkas", to: "/shop?category=Earrings%20%26%20Jhumkas" },
+      "Lightweight botanical floral tissue-organza sarees and classic kasavu border handloom cottons woven for effortless everyday elegance.",
+    image: "/banners/saree-banner-2.jpg",
+    alt: "Ivory floral handloom cotton and tissue organza sarees draped over a traditional wooden handloom frame",
+    primaryCta: { label: "Shop Floral & Organza", to: "/shop?category=Floral%20%26%20Organza" },
+    secondaryCta: { label: "Handloom Cotton", to: "/shop?category=Handloom%20Cotton" },
   },
   {
     id: 3,
-    tag: "HERITAGE TEMPLE JEWELLERY",
-    cursive: "Royal Sapphire & Gold Collection",
-    title: "Timeless South Indian Harams & Bangles",
+    tag: "WHOLESALE, RETAIL & IMPORT / EXPORT",
+    cursive: "Direct Weaver Pricing",
+    title: "Temple Silk, Powerloom & Boutique Bundles",
     description:
-      "Authentic Kasu Malai, Gutapusalu rice pearl clusters, and CZ antique bangles in guaranteed 1-gram micro gold polish.",
-    image: "/banners/banner-3.jpg",
-    alt: "Antique gold and CZ crystal bangles on royal blue velvet",
-    primaryCta: { label: "Explore Harams", to: "/shop?category=Harams%20%26%20Long%20Chains" },
-    secondaryCta: { label: "Necklaces & Chokers", to: "/shop?category=Necklaces%20%26%20Chokers" },
-  },
-  {
-    id: 4,
-    tag: "COMPLETE BRIDAL ORNAMENTS",
-    cursive: "Grand Muhurtham Treasures",
-    title: "Antique Kemp Sets, Jhumkas & Oddiyanam",
-    description:
-      "Complete your traditional wedding look with grand kemp chokers, bell jhumkas, carved peacock waist belts, and bridal accessories.",
-    image: "/banners/banner-4.jpg",
-    alt: "Complete South Indian grand bridal jewellery set with jhumkas and kada",
-    primaryCta: { label: "View Accessories", to: "/shop?category=Hip%20Belts%20%26%20Hair%20Ornaments" },
-    secondaryCta: { label: "Bridal Sets", to: "/shop?category=Bridal%20Sets" },
+      "From single festive sarees to curated wholesale packs and international export consignments — guaranteed 5-day delivery across India.",
+    image: "/banners/saree-banner-3.jpg",
+    alt: "Mustard gold temple silk saree beside bundled wholesale silk saree packs on showroom tables",
+    primaryCta: { label: "Wholesale Packs", to: "/shop?category=Wholesale%20Packs" },
+    secondaryCta: { label: "Kanchipuram Silk", to: "/shop?category=Kanchipuram%20Silk" },
   },
 ];
 

@@ -1,7 +1,16 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Edit3, Loader2, MapPin, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  CheckCircle2,
+  Edit3,
+  Loader2,
+  MapPin,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { formatINR } from "@/data/products";
 import { useStore } from "@/lib/store";
@@ -24,6 +33,9 @@ export function CheckoutPage() {
     customerProfile,
     hasSavedAddress,
     addCustomerOrder,
+    customerExchanges,
+    verifyExchangeCode,
+    markExchangeRedeemed,
   } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,7 +59,21 @@ export function CheckoutPage() {
 
   const buyNowId = searchParams.get("buyNow") || "";
   const buyNowQty = Math.max(1, parseInt(searchParams.get("qty") || "1", 10) || 1);
+  const initialExchangeCode = (searchParams.get("exchangeId") || "").trim().toUpperCase();
   const catalog = allProducts || products;
+
+  const [exchangeCodeInput, setExchangeCodeInput] = useState(initialExchangeCode);
+  const [appliedExchange, setAppliedExchange] = useState(null);
+  const [applyingExchange, setApplyingExchange] = useState(false);
+  const [exchangeError, setExchangeError] = useState("");
+
+  const availableExchangeCodes = useMemo(
+    () =>
+      (customerExchanges || []).filter(
+        (ex) => ex.status === "Selection Unlocked" && ex.exchangeId
+      ),
+    [customerExchanges]
+  );
 
   const lines = buyNowId
     ? (() => {
@@ -66,9 +92,54 @@ export function CheckoutPage() {
   const orderSubtotal = buyNowId
     ? lines.reduce((s, l) => s + l.product.price * l.qty, 0)
     : subtotal;
-  const shipping = orderSubtotal >= 5000 || orderSubtotal === 0 ? 0 : 149;
-  const total = orderSubtotal + shipping;
+  const exchangeCredit = appliedExchange
+    ? Number(appliedExchange.originalAmount || 0)
+    : 0;
+  const shipping =
+    orderSubtotal >= 5000 || orderSubtotal === 0 || Boolean(appliedExchange)
+      ? 0
+      : 149;
+  const total = Math.max(0, orderSubtotal + shipping - exchangeCredit);
+  const exchangeRangeMismatch =
+    Boolean(appliedExchange) && orderSubtotal < exchangeCredit;
   const returnUrl = encodeURIComponent(location.pathname + location.search);
+
+  const handleApplyExchangeCode = async (overrideCode) => {
+    const codeToVerify = String(
+      overrideCode !== undefined ? overrideCode : exchangeCodeInput
+    )
+      .trim()
+      .toUpperCase();
+    if (!codeToVerify) {
+      setExchangeError("Please enter your Exchange Product ID.");
+      return;
+    }
+    setApplyingExchange(true);
+    setExchangeError("");
+    try {
+      const verified = await verifyExchangeCode(codeToVerify, orderSubtotal);
+      setAppliedExchange(verified);
+      setExchangeCodeInput(verified.exchangeId || codeToVerify);
+      toast.success(
+        `Exchange ID ${verified.exchangeId || codeToVerify} applied! − ${formatINR(
+          verified.originalAmount || 0
+        )} reduced from your bill.`
+      );
+    } catch (err) {
+      setAppliedExchange(null);
+      setExchangeError(err.message || "Unable to verify Exchange Product ID.");
+      toast.error(err.message || "Unable to verify Exchange Product ID.");
+    } finally {
+      setApplyingExchange(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialExchangeCode && lines.length > 0 && !appliedExchange) {
+      handleApplyExchangeCode(initialExchangeCode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialExchangeCode, lines.length]);
 
   const handleSelectPayment = (nextMethod) => {
     setPayment(nextMethod);
@@ -95,9 +166,19 @@ export function CheckoutPage() {
     if (submitting) return;
     setSubmitting(true);
 
-    const summary = getPaymentSummary(payment, paymentState, refId);
-    const notesText = `${summary.label} — ${summary.detail}${summary.ref ? ` (Ref: ${summary.ref})` : ""
-      }`;
+    const isZeroBalanceExchange = Boolean(appliedExchange) && total === 0;
+    const summary = isZeroBalanceExchange
+      ? {
+          method: "upi",
+          label: `Exchange Credit (${appliedExchange.exchangeId})`,
+          detail: `Fully covered by Exchange ID ${appliedExchange.exchangeId}`,
+          status: "Paid",
+          ref: refId || appliedExchange.exchangeId,
+        }
+      : getPaymentSummary(payment, paymentState, refId);
+    const notesText = `${summary.label} — ${summary.detail}${
+      summary.ref ? ` (Ref: ${summary.ref})` : ""
+    }`;
 
     const orderPayload = {
       customerName: customerProfile.name,
@@ -112,6 +193,7 @@ export function CheckoutPage() {
       items: lines.map((l) => ({
         productId: l.product.id || l.product.sku,
         name: l.product.name,
+        image: l.product.image,
         price: l.product.price,
         qty: l.qty,
         sku: l.product.sku,
@@ -119,12 +201,15 @@ export function CheckoutPage() {
       subtotal: orderSubtotal,
       shippingFee: shipping,
       totalAmount: total,
+      exchangeId: appliedExchange ? appliedExchange.exchangeId : "",
+      exchangeCreditUsed: exchangeCredit,
       paymentMethod: summary.method,
       paymentStatus: summary.status,
       notes: notesText,
     };
 
     let orderId = "MF" + Date.now().toString().slice(-8);
+    let redeemedExchangeDoc = null;
 
     try {
       const response = await fetch("http://localhost:5000/api/orders", {
@@ -133,11 +218,34 @@ export function CheckoutPage() {
         body: JSON.stringify(orderPayload),
       });
       const data = await response.json();
+      if (!response.ok) {
+        setSubmitting(false);
+        toast.error(data.message || "Could not place order.");
+        return;
+      }
       if (data.success && data.data?.orderNumber) {
         orderId = data.data.orderNumber;
       }
+      if (data.exchange) {
+        redeemedExchangeDoc = data.exchange;
+      }
     } catch (err) {
       console.warn("Backend order sync fallback:", err);
+    }
+
+    if (appliedExchange) {
+      const replacementSummary = lines
+        .map((l) => `${l.product.name} (×${l.qty})`)
+        .join(", ");
+      markExchangeRedeemed(
+        redeemedExchangeDoc || appliedExchange.exchangeId,
+        {
+          orderId,
+          subtotal: orderSubtotal,
+          totalAmount: total,
+          replacementSummary,
+        }
+      );
     }
 
     addCustomerOrder({
@@ -154,8 +262,8 @@ export function CheckoutPage() {
         qty: l.qty,
       })),
       createdAt: new Date().toISOString(),
-      orderStatus: "Pending",
-      status: "Confirmed",
+      orderStatus: appliedExchange ? "Processing" : "Pending",
+      status: appliedExchange ? "Processing" : "Confirmed",
     });
 
     if (!buyNowId) {
@@ -165,7 +273,9 @@ export function CheckoutPage() {
     navigate(
       `/order-success?order=${orderId}&total=${total}&method=${summary.method}&status=${encodeURIComponent(
         summary.status
-      )}&detail=${encodeURIComponent(summary.detail)}`
+      )}&detail=${encodeURIComponent(summary.detail)}&exchangeId=${encodeURIComponent(
+        appliedExchange?.exchangeId || ""
+      )}&credit=${exchangeCredit}`
     );
   };
 
@@ -174,6 +284,18 @@ export function CheckoutPage() {
     if (!hasSavedAddress) {
       toast.error("Please add your personal delivery address first.");
       navigate(`/profile?return=${returnUrl}`);
+      return;
+    }
+
+    if (exchangeRangeMismatch) {
+      toast.error(
+        `Add products worth at least ${formatINR(exchangeCredit)} to use Exchange ID ${appliedExchange.exchangeId}.`
+      );
+      return;
+    }
+
+    if (total === 0 && appliedExchange) {
+      await completeOrder(appliedExchange.exchangeId);
       return;
     }
 
@@ -189,16 +311,21 @@ export function CheckoutPage() {
   };
 
   const activeMethodConfig = PAYMENT_METHODS.find((m) => m.value === payment);
-  const submitLabel = activeMethodConfig
-    ? activeMethodConfig.cta(formatINR(total))
-    : "Place Order";
-  const liveValidationErrors = validatePaymentState(
-    payment,
-    paymentState,
-    hasSavedAddress
-  );
+  const submitLabel =
+    total === 0 && appliedExchange
+      ? "Place Exchange Order (₹0 Extra)"
+      : activeMethodConfig
+        ? activeMethodConfig.cta(formatINR(total))
+        : "Place Order";
+  const liveValidationErrors =
+    total === 0 && appliedExchange
+      ? hasSavedAddress
+        ? {}
+        : { address: "Save your personal delivery address first." }
+      : validatePaymentState(payment, paymentState, hasSavedAddress);
   const missingRequirement = Object.values(liveValidationErrors)[0] || "";
-  const canProceed = hasSavedAddress && !missingRequirement;
+  const canProceed =
+    hasSavedAddress && !missingRequirement && !exchangeRangeMismatch;
 
   if (lines.length === 0) {
     return (
@@ -211,7 +338,7 @@ export function CheckoutPage() {
           to="/shop"
           className={`mt-8 ${theme.buttons.primary}`}
         >
-          Shop Jewellery
+          Shop Sarees
         </Link>
       </div>
     );
@@ -288,15 +415,36 @@ export function CheckoutPage() {
             )}
           </section>
 
-          <PaymentSection
-            payment={payment}
-            onSelectPayment={handleSelectPayment}
-            paymentState={paymentState}
-            onChangeState={handlePaymentStateChange}
-            errors={paymentErrors}
-            onClearError={handleClearPaymentError}
-            total={total}
-          />
+          {total === 0 && appliedExchange ? (
+            <section className={`${theme.cards.padded} border-emerald-200 bg-emerald-50/50`}>
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h2 className="font-display text-xl font-semibold text-foreground">
+                    100% Covered by Exchange ID ({appliedExchange.exchangeId})
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Your exchange credit of{" "}
+                    <strong className="text-emerald-700">
+                      {formatINR(exchangeCredit)}
+                    </strong>{" "}
+                    covers this entire order. No extra payment is needed — click{" "}
+                    <strong>Place Exchange Order</strong> to finish.
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : (
+            <PaymentSection
+              payment={payment}
+              onSelectPayment={handleSelectPayment}
+              paymentState={paymentState}
+              onChangeState={handlePaymentStateChange}
+              errors={paymentErrors}
+              onClearError={handleClearPaymentError}
+              total={total}
+            />
+          )}
         </div>
 
         <aside className={`h-fit ${theme.cards.padded}`}>
@@ -319,7 +467,89 @@ export function CheckoutPage() {
               </li>
             ))}
           </ul>
-          <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
+
+          {/* Exchange Product ID Credit Input */}
+          <div className="mt-5 border-t border-border pt-4 space-y-2">
+            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground">
+              <ArrowLeftRight className="h-3.5 w-3.5 text-[#B87D14]" />
+              <span>Exchange Product ID</span>
+            </label>
+
+            {appliedExchange ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs">
+                <div>
+                  <p className="font-mono font-bold text-emerald-800">
+                    {appliedExchange.exchangeId}
+                  </p>
+                  <p className="text-[11px] text-emerald-700">
+                    − {formatINR(exchangeCredit)} Exchange Credit Applied
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedExchange(null);
+                    setExchangeCodeInput("");
+                    setExchangeError("");
+                  }}
+                  aria-label="Remove exchange ID"
+                  className="rounded-md p-1 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex overflow-hidden rounded-md border border-[#E6D5B8] bg-[#FAF7F2]">
+                <input
+                  type="text"
+                  value={exchangeCodeInput}
+                  onChange={(e) => {
+                    setExchangeCodeInput(e.target.value.toUpperCase());
+                    if (exchangeError) setExchangeError("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleApplyExchangeCode();
+                    }
+                  }}
+                  placeholder="Enter Exchange ID (e.g. EXID-482910)"
+                  className="w-full bg-transparent px-3 py-2 text-xs font-mono uppercase outline-none placeholder:normal-case placeholder:font-sans placeholder:text-[#6E5D47]/70"
+                />
+                <button
+                  type="button"
+                  disabled={applyingExchange}
+                  onClick={() => handleApplyExchangeCode()}
+                  className="shrink-0 bg-gradient-to-r from-[#C9912A] via-[#B47816] to-[#8C5B0B] px-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:from-[#D89E30] hover:to-[#9E6910] disabled:opacity-50 transition-all cursor-pointer"
+                >
+                  {applyingExchange ? "..." : "Apply"}
+                </button>
+              </div>
+            )}
+
+            {exchangeError && (
+              <p className="text-[11px] font-medium text-rose-600">
+                {exchangeError}
+              </p>
+            )}
+
+            {!appliedExchange && availableExchangeCodes.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {availableExchangeCodes.map((ex) => (
+                  <button
+                    key={ex.exchangeId}
+                    type="button"
+                    onClick={() => handleApplyExchangeCode(ex.exchangeId)}
+                    className="rounded-full border border-[#E6D5B8] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#8B5E0B] hover:border-[#B87D14] cursor-pointer"
+                  >
+                    Use {ex.exchangeId} ({formatINR(ex.originalAmount)}+)
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Subtotal</dt>
               <dd>{formatINR(orderSubtotal)}</dd>
@@ -328,17 +558,30 @@ export function CheckoutPage() {
               <dt className="text-muted-foreground">Shipping</dt>
               <dd>{shipping === 0 ? "Free" : formatINR(shipping)}</dd>
             </div>
+            {appliedExchange && (
+              <div className="flex justify-between text-emerald-700 font-medium">
+                <dt>Exchange Credit ({appliedExchange.exchangeId})</dt>
+                <dd>&minus; {formatINR(exchangeCredit)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Payment</dt>
               <dd className="font-medium text-foreground">
-                {activeMethodConfig?.label || payment.toUpperCase()}
+                {total === 0 && appliedExchange
+                  ? "Exchange Credit"
+                  : activeMethodConfig?.label || payment.toUpperCase()}
               </dd>
             </div>
             <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
-              <dt>Total</dt>
+              <dt>Payable Total</dt>
               <dd className="text-[#B87D14]">{formatINR(total)}</dd>
             </div>
           </dl>
+          {exchangeRangeMismatch && (
+            <p className="mt-2.5 text-xs font-medium text-rose-600 text-center">
+              Add {formatINR(exchangeCredit - orderSubtotal)} more in products/qty to match your Exchange ID minimum ({formatINR(exchangeCredit)}).
+            </p>
+          )}
           <button
             type="submit"
             disabled={!canProceed || submitting}

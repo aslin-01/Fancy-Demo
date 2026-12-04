@@ -1,13 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  Facebook,
-  Instagram,
-  Mail,
-  MapPin,
-  Phone,
-  Youtube,
-} from "lucide-react";
+import { Instagram, Mail, MapPin, Phone, MessageCircle } from "lucide-react";
 
 export function Footer() {
   return (
@@ -17,32 +10,32 @@ export function Footer() {
           <div className="flex items-center gap-3">
             <img
               src="/Golden%20Handlooms%20Heritage%20Emblem.png"
-              alt="Golden Handlooms Heritage Emblem"
-              className="h-12 w-12 shrink-0 object-contain rounded-full bg-[#0C0A07] border border-[#B87D14]/40"
+              alt="CF Handlooms Heritage Emblem"
+              className="h-12 w-12 shrink-0 object-contain rounded-lg bg-[#0C0A07] border border-[#B87D14]/40"
             />
-            <p className="font-cursive text-4xl text-gold">Madha Fancy</p>
+            <p className="font-cursive text-4xl text-gold">CF Handlooms</p>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-primary-foreground/70">
-            Premium 1-Gram Gold Covering, Micro Gold Plated Jewellery, Antique Temple Collections &amp; Bridal Sets. Erode's trusted destination for grand traditional elegance.
+            Our Heritage &bull; Our Pride. Handloom &amp; Powerloom Sarees from Arumanai — serving Wholesale, Retail &amp; Import/Export orders with 5-day delivery.
           </p>
           <div className="mt-5 flex gap-4">
             <a
-              href="https://www.instagram.com/madha_fancy"
+              href="https://www.instagram.com/cfhandlooms"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram"
+              aria-label="CF Handlooms Instagram"
               className="text-primary-foreground/70 transition-colors hover:text-gold"
             >
               <Instagram className="h-5 w-5" />
             </a>
             <a
-              href="https://www.youtube.com/@MadhaFancyErode"
+              href="https://wa.me/c/919025457770"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="YouTube"
+              aria-label="CF Handlooms WhatsApp Catalog"
               className="text-primary-foreground/70 transition-colors hover:text-gold"
             >
-              <Youtube className="h-5 w-5" />
+              <MessageCircle className="h-5 w-5" />
             </a>
           </div>
         </div>
@@ -54,42 +47,42 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm text-primary-foreground/70">
             <li>
               <Link to="/shop" className="hover:text-gold">
-                Shop All Jewellery
+                Shop All Sarees
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Bridal%20Sets" className="hover:text-gold">
-                Bridal Sets
+              <Link to="/shop?category=Luxury%20Soft%20Silk" className="hover:text-gold">
+                Luxury Soft Silk
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Harams%20%26%20Long%20Chains" className="hover:text-gold">
-                Harams &amp; Long Chains
+              <Link to="/shop?category=Floral%20%26%20Organza" className="hover:text-gold">
+                Floral &amp; Organza
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Necklaces%20%26%20Chokers" className="hover:text-gold">
-                Necklaces &amp; Chokers
+              <Link to="/shop?category=Handloom%20Cotton" className="hover:text-gold">
+                Handloom Cotton
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Bangles%20%26%20Kadas" className="hover:text-gold">
-                Bangles &amp; Kadas
+              <Link to="/shop?category=Kanchipuram%20Silk" className="hover:text-gold">
+                Kanchipuram Silk
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Earrings%20%26%20Jhumkas" className="hover:text-gold">
-                Earrings &amp; Jhumkas
+              <Link to="/shop?category=Powerloom%20Sarees" className="hover:text-gold">
+                Powerloom Sarees
               </Link>
             </li>
             <li>
-              <Link to="/profile" className="hover:text-gold">
-                My Delivery Address
+              <Link to="/shop?category=Wholesale%20Packs" className="hover:text-gold">
+                Wholesale Packs
               </Link>
             </li>
             <li>
               <Link to="/track-order" className="hover:text-gold">
-                Track &amp; Cancel Order
+                Track Order &amp; Exchange
               </Link>
             </li>
           </ul>
@@ -97,32 +90,42 @@ export function Footer() {
 
         <div>
           <h3 className="text-sm font-semibold tracking-[0.2em] uppercase text-gold">
-            Policies
+            Booking &amp; Policies
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-primary-foreground/70">
             <li>
-              <a href="#" className="hover:text-gold">
-                Shipping & Delivery
+              <Link to="/profile?tab=orders" className="hover:text-gold">
+                Delivery in 5 Days
+              </Link>
+            </li>
+            <li>
+              <Link to="/profile?tab=orders" className="hover:text-gold">
+                5-Day Saree Exchange Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/shop?category=Wholesale%20Packs" className="hover:text-gold">
+                Wholesale &amp; Export Inquiries
+              </Link>
+            </li>
+            <li>
+              <a
+                href="https://wa.me/c/919025457770"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-gold"
+              >
+                WhatsApp Catalog
               </a>
             </li>
             <li>
-              <a href="#" className="hover:text-gold">
-                Returns & Exchanges
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-gold">
-                Terms of Service
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-gold">
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-gold">
-                Authenticity Certificate
+              <a
+                href="https://www.instagram.com/cfhandlooms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-gold"
+              >
+                @cfhandlooms Instagram
               </a>
             </li>
           </ul>
@@ -130,33 +133,46 @@ export function Footer() {
 
         <div>
           <h3 className="text-sm font-semibold tracking-[0.2em] uppercase text-gold">
-            Visit Our Store
+            Visit &amp; Booking
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-primary-foreground/70">
             <li className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-              <span>No. 1023, Brough Road, Near P.S. Park, Erode Fort, Erode, Tamil Nadu — 638001</span>
+              <span>CF Handlooms — Arumanai, Kanyakumari District, Tamil Nadu</span>
             </li>
-            <li className="flex items-center gap-3">
-              <Phone className="h-4 w-4 shrink-0 text-gold" />
-              <a href="https://wa.me/918098291067" target="_blank" rel="noopener noreferrer" className="hover:text-gold">
-                +91 80982 91067 (WhatsApp Orders)
-              </a>
+            <li className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+              <div className="space-y-1">
+                <a href="tel:+918722152721" className="block hover:text-gold">
+                  +91 87221 52721
+                </a>
+                <a href="tel:+919488333520" className="block hover:text-gold">
+                  +91 94883 33520
+                </a>
+                <a
+                  href="https://wa.me/c/919025457770"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block hover:text-gold"
+                >
+                  +91 90254 57770 (WhatsApp)
+                </a>
+              </div>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="h-4 w-4 shrink-0 text-gold" />
-              <span>care@madhafancy.com</span>
+              <span>orders@cfhandlooms.com</span>
             </li>
           </ul>
           <p className="mt-4 text-xs text-primary-foreground/50">
-            Mon – Sat: 10:00 AM – 9:00 PM IST
+            Import &amp; Export • Wholesale &amp; Retail
           </p>
         </div>
       </div>
 
       <div className="border-t border-primary-foreground/10 py-6 text-center text-xs text-primary-foreground/50">
         <p>
-          © {new Date().getFullYear()} Madha Fancy &amp; Gold Covering, Erode. All rights reserved.
+          © {new Date().getFullYear()} CF Handlooms (@cfhandlooms), Arumanai. All rights reserved.
         </p>
       </div>
     </footer>

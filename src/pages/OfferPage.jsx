@@ -24,73 +24,73 @@ const FALLBACK_OFFERS = [
   {
     _id: "fb-1",
     order: 1,
-    title: "Bridal Grand Wedding Special",
-    subtitle: "Flat 20% off on our exquisite Antique Matte Temple Kemp Bridal Sets collection.",
+    title: "Luxury Soft Silk Privilege",
+    subtitle: "Flat 15% savings on our signature ₹1,250+ Luxury Soft Silk tissue-zari sarees.",
     offerType: "with_coupon",
     hasCoupon: true,
-    code: "BRIDAL20",
+    code: "SOFTSILK15",
     discountType: "percentage",
-    discountValue: 20,
-    minOrderValue: 3999,
-    badge: "BRIDAL SPECIAL",
-    image: "/banners/banner-1.jpg",
+    discountValue: 15,
+    minOrderValue: 2000,
+    badge: "SOFT SILK EDIT",
+    image: "/banners/saree-banner-1.jpg",
     validTill: "Valid until 31 Dec 2026",
-    terms: "Valid on bridal jewellery combo sets above ₹3,999. Use code BRIDAL20 at checkout.",
-    category: "Bridal Sets",
+    terms: "Valid on Luxury Soft Silk purchases above ₹2,000. Use code SOFTSILK15 at checkout.",
+    category: "Luxury Soft Silk",
     isActive: true,
   },
   {
     _id: "fb-2",
     order: 2,
-    title: "1-Gram Gold Covering Fest",
-    subtitle: "Enjoy Flat ₹500 instant savings on pure Kasu Malai and Gutapusalu long harams.",
+    title: "Kanchipuram & Bridal Temple Savings",
+    subtitle: "Enjoy Flat ₹500 instant savings on Kanchipuram Silk and Bridal Wedding weaves.",
     offerType: "with_coupon",
     hasCoupon: true,
-    code: "HARAM500",
+    code: "SILK500",
     discountType: "flat",
     discountValue: 500,
-    minOrderValue: 2499,
+    minOrderValue: 3000,
     badge: "FESTIVE EXCLUSIVE",
-    image: "/banners/banner-4.jpg",
+    image: "/banners/saree-banner-3.jpg",
     validTill: "Valid until 15 Jan 2027",
-    terms: "Applicable on Harams & Long Chains collection above ₹2,499.",
-    category: "Harams & Long Chains",
+    terms: "Applicable on Kanchipuram Silk & Bridal sarees above ₹3,000.",
+    category: "Kanchipuram Silk",
     isActive: true,
   },
   {
     _id: "fb-3",
     order: 3,
     title: "First Order Welcome Courtesy",
-    subtitle: "Welcome to the Madha Fancy family. Take 10% off your entire first jewellery order.",
+    subtitle: "Welcome to CF Handlooms @Arumanai. Take 10% off your first online saree order.",
     offerType: "with_coupon",
     hasCoupon: true,
     code: "WELCOME10",
     discountType: "percentage",
     discountValue: 10,
-    minOrderValue: 999,
+    minOrderValue: 880,
     badge: "NEW CUSTOMER",
-    image: "/banners/banner-2.jpg",
+    image: "/banners/saree-banner-2.jpg",
     validTill: "Ongoing for New Customers",
-    terms: "Valid on first purchase per customer. Applicable across all 1-gram gold jewellery.",
+    terms: "Valid on first purchase across all handloom cotton, floral organza, and silk sarees.",
     category: "All",
     isActive: true,
   },
   {
     _id: "fb-4",
     order: 4,
-    title: "Daily Wear Bangles Combo",
-    subtitle: "Guaranteed 1-gram micro gold plated daily wear bangles with Flat 15% discount.",
+    title: "Wholesale & Boutique Pack Deal",
+    subtitle: "Special bulk boutique savings on 5-saree wholesale & gifting packs.",
     offerType: "with_coupon",
     hasCoupon: true,
-    code: "BANGLES15",
+    code: "WHOLESALE15",
     discountType: "percentage",
     discountValue: 15,
-    minOrderValue: 1499,
-    badge: "BEST VALUE",
-    image: "/banners/banner-3.jpg",
+    minOrderValue: 4500,
+    badge: "WHOLESALE DEAL",
+    image: "/sarees/soft-silk-stack.jpg",
     validTill: "Valid for Limited Time",
-    terms: "Valid on all Bangle & Kada collection purchases above ₹1,499.",
-    category: "Bangles & Kadas",
+    terms: "Valid on Wholesale Packs & multi-saree cart orders above ₹4,500.",
+    category: "Wholesale Packs",
     isActive: true,
   },
 ];
@@ -245,8 +245,8 @@ export function OfferPage() {
       {/* Editorial Luxury Hero Header */}
       <section className="relative overflow-hidden bg-[#0C0A07] text-white py-14 sm:py-20 border-b border-[#E6D5B8]/30">
         <img
-          src="/banners/banner-1.jpg"
-          alt="Madha Fancy Festive Jewellery Offers"
+          src="/banners/saree-banner-1.jpg"
+          alt="CF Handlooms Festive & Wholesale Saree Offers"
           className="absolute inset-0 h-full w-full object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0C0A07]/95 via-[#1C150C]/80 to-[#1C150C]/25 z-10" />
@@ -256,13 +256,13 @@ export function OfferPage() {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#E6D5B8]/40 bg-white/10 px-4 py-1 text-xs font-semibold tracking-widest text-[#E6D5B8] backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-[#F5D061] animate-pulse" />
-              <span>GOLD COVERING FESTIVE PRIVILEGES</span>
+              <span>ARUMANAI WEAVER PRIVILEGES</span>
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-tight text-white">
-              Exclusive Offers &amp; Festive Jewellery
+              Exclusive Saree Offers &amp; Wholesale Deals
             </h1>
             <p className="text-sm sm:text-base text-white/85 leading-relaxed font-light">
-              Celebrate timeless South Indian elegance with direct promotional discounts and coupon codes on 1-gram gold covering, bridal temple sets, and antique kemp chokers.
+              Shop CF Handlooms direct discounts on Luxury Soft Silk, Floral Organza, Handloom Cotton, and Kanchipuram temple sarees — delivered within 5 days.
             </p>
           </div>
 
@@ -273,7 +273,7 @@ export function OfferPage() {
             <div>
               <p className="text-xs uppercase tracking-wider text-[#F5D061] font-bold">First Order Gift</p>
               <p className="text-sm font-semibold text-white">Use code WELCOME10</p>
-              <p className="text-[11px] text-white/75">10% OFF on your first jewellery order</p>
+              <p className="text-[11px] text-white/75">10% OFF on your first saree order</p>
             </div>
           </div>
         </div>
@@ -437,11 +437,11 @@ export function OfferPage() {
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground mt-0.5">
                 {selectedCategory === "All"
-                  ? "Jewellery on Exclusive Offer"
+                  ? "Sarees on Exclusive Offer"
                   : `${selectedCategory} on Offer`}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Handcrafted 1-gram gold covering jewellery with direct discounts and seasonal savings ready to shop.
+                Handloom &amp; powerloom sarees from Arumanai with direct discounts and wholesale value.
               </p>
             </div>
 
@@ -463,10 +463,10 @@ export function OfferPage() {
             <div className="rounded-xl border border-dashed border-[#E6D5B8] py-20 text-center bg-white space-y-3">
               <ShoppingBag className="w-12 h-12 text-[#B87D14]/40 mx-auto" />
               <p className="font-display text-2xl font-semibold text-foreground">
-                No jewellery pieces found on offer for "{selectedCategory}"
+                No sarees found on offer for "{selectedCategory}"
               </p>
               <p className="text-xs text-muted-foreground">
-                Please check another category or browse our full jewellery catalog.
+                Please check another category or browse our full saree catalog.
               </p>
               <button
                 type="button"
@@ -505,9 +505,9 @@ export function OfferPage() {
               <div className="w-8 h-8 rounded-full bg-[#B87D14] text-white font-bold flex items-center justify-center text-xs">
                 1
               </div>
-              <h4 className="font-display text-lg font-semibold text-foreground">Select Your Jewellery</h4>
+              <h4 className="font-display text-lg font-semibold text-foreground">Select Your Sarees</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Browse our bridal sets, harams, antique chokers, or bangles and add items to your shopping cart.
+                Browse our soft silk, floral organza, cotton, or wholesale sarees and add items to your shopping cart.
               </p>
             </div>
 

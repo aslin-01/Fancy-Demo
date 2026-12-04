@@ -81,7 +81,7 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
             onClick={(e) => e.stopPropagation()}
             className="text-[11px] font-semibold text-muted-foreground hover:text-[#B87D14] underline"
           >
-            Pair Jewellery
+            View Category
           </Link>
         </div>
       </div>
@@ -145,7 +145,7 @@ export function InstagramReels() {
   return (
     <section
       id="hover-to-wear"
-      className="bg-[#F4EAD6]/55 border-b border-[#E6D5B8]/60"
+      className="bg-[#F8F0E3] border-b border-[#E6D5B8]/60"
     >
       <div className={theme.layout.sectionContainer}>
         <SectionHeading
@@ -203,7 +203,7 @@ export function InstagramReels() {
                   {/* Default Base Doll (Classic Maroon Kanjivaram Silk) */}
                   <img
                     src={BASE_DRAPE_SAREE.dollImage}
-                    alt="Madha Fancy Saree Try-On Model"
+                    alt="CF Handlooms Saree Virtual Drape Model"
                     className={`absolute inset-0 h-full w-full object-contain object-center transition-opacity duration-500 ease-out select-none ${
                       activeSaree ? "opacity-0" : "opacity-100"
                     }`}

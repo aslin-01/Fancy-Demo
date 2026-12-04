@@ -17,6 +17,7 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import OfferPage from "@/pages/OfferPage";
 import ProfilePage from "@/pages/ProfilePage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
+import ExchangePage from "@/pages/ExchangePage";
 
 // Direct section components for individual routes
 import Category from "@/components/home/Category";
@@ -49,6 +50,8 @@ export function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="account" element={<ProfilePage />} />
             <Route path="track-order" element={<TrackOrderPage />} />
+            <Route path="exchange" element={<ExchangePage />} />
+            <Route path="exchange/:exchangeId" element={<ExchangePage />} />
             <Route path="order-success" element={<OrderSuccessPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

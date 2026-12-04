@@ -44,6 +44,7 @@ export function StoreProvider({ children }) {
   const [wishlist, setWishlist] = useState([]);
   const [customerProfile, setCustomerProfile] = useState(EMPTY_PROFILE);
   const [customerOrders, setCustomerOrders] = useState([]);
+  const [customerExchanges, setCustomerExchanges] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
   // Subscribe to productService updates
@@ -61,6 +62,7 @@ export function StoreProvider({ children }) {
     const savedWishlist = read("cf-wishlist", null) || read("vk-wishlist", []);
     const savedProfile = read("mf_customer_profile", null);
     const savedOrders = read("mf_customer_orders", []);
+    const savedExchanges = read("mf_customer_exchanges", []);
     setCart(savedCart);
     setWishlist(savedWishlist);
     if (savedProfile && typeof savedProfile === "object") {
@@ -68,6 +70,9 @@ export function StoreProvider({ children }) {
     }
     if (Array.isArray(savedOrders)) {
       setCustomerOrders(savedOrders);
+    }
+    if (Array.isArray(savedExchanges)) {
+      setCustomerExchanges(savedExchanges);
     }
     setHydrated(true);
   }, []);
@@ -237,6 +242,12 @@ export function StoreProvider({ children }) {
             subtotal: remote.subtotal ?? localMatch?.subtotal,
             shippingFee: remote.shippingFee ?? localMatch?.shippingFee,
             totalAmount: remote.totalAmount ?? localMatch?.totalAmount,
+            deliveredAt:
+              remote.deliveredAt ||
+              localMatch?.deliveredAt ||
+              (remote.orderStatus === "Delivered"
+                ? remote.updatedAt || new Date().toISOString()
+                : null),
             createdAt: remote.createdAt || localMatch?.createdAt,
             updatedAt: remote.updatedAt,
           };
@@ -281,6 +292,12 @@ export function StoreProvider({ children }) {
               paymentStatus: json.data.paymentStatus || ord.paymentStatus,
               trackingNumber: json.data.trackingNumber || "",
               notes: json.data.notes || ord.notes || "",
+              deliveredAt:
+                json.data.deliveredAt ||
+                ord.deliveredAt ||
+                (json.data.orderStatus === "Delivered"
+                  ? json.data.updatedAt || new Date().toISOString()
+                  : null),
               updatedAt: json.data.updatedAt,
             },
           };
@@ -397,6 +414,349 @@ export function StoreProvider({ children }) {
     [customerOrders, updateCustomerOrder]
   );
 
+  const upsertCustomerExchange = useCallback((exchangeDoc) => {
+    if (!exchangeDoc) return null;
+    const key = String(
+      exchangeDoc.requestNumber || exchangeDoc._id || ""
+    ).toUpperCase();
+    setCustomerExchanges((prev) => {
+      const idx = prev.findIndex(
+        (ex) =>
+          String(ex.requestNumber || ex._id || "").toUpperCase() === key
+      );
+      const next =
+        idx >= 0
+          ? prev.map((ex, i) => (i === idx ? { ...ex, ...exchangeDoc } : ex))
+          : [exchangeDoc, ...prev];
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(
+          "mf_customer_exchanges",
+          JSON.stringify(next)
+        );
+      }
+      return next;
+    });
+    return exchangeDoc;
+  }, []);
+
+  const createCustomerExchange = useCallback(
+    async (payload) => {
+      let networkFailed = false;
+      try {
+        const res = await fetch(`${API_BASE}/exchanges`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(5000),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.data) {
+          return upsertCustomerExchange(data.data);
+        }
+        if (res.status >= 400 && res.status < 500) {
+          throw new Error(
+            data.message || "Unable to submit exchange request."
+          );
+        }
+        networkFailed = true;
+      } catch (err) {
+        if (
+          err.message &&
+          !err.message.toLowerCase().includes("fetch") &&
+          !err.message.toLowerCase().includes("timeout") &&
+          err.name !== "AbortError"
+        ) {
+          throw err;
+        }
+        networkFailed = true;
+      }
+
+      if (networkFailed) {
+        const reqNames =
+          Array.isArray(payload.selectedItems) && payload.selectedItems.length > 0
+            ? payload.selectedItems.map((it) => String(it.productName || "").trim())
+            : [String(payload.productName || "").trim()];
+        const duplicate = customerExchanges.find((ex) => {
+          if (
+            String(ex.orderNumber || "").toUpperCase() !==
+            String(payload.orderNumber || "").toUpperCase()
+          ) {
+            return false;
+          }
+          const existingNames =
+            Array.isArray(ex.selectedItems) && ex.selectedItems.length > 0
+              ? ex.selectedItems.map((it) => String(it.productName || "").trim())
+              : [String(ex.productName || "").trim()];
+          return reqNames.some((n) => existingNames.includes(n));
+        });
+        if (duplicate) {
+          throw new Error(
+            `An exchange request (${duplicate.requestNumber}) already exists for this item.`
+          );
+        }
+        const year = new Date().getFullYear();
+        const seq = String(customerExchanges.length + 1).padStart(3, "0");
+        const localExchange = {
+          ...payload,
+          _id: `local-exc-${Date.now()}`,
+          requestNumber: `EXC-${year}-${seq}`,
+          requestedProduct: "",
+          status: "Pending Review",
+          requestedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        return upsertCustomerExchange(localExchange);
+      }
+
+      throw new Error("Could not submit exchange request right now.");
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  const fetchExchangeById = useCallback(
+    async (idOrReqNumber) => {
+      const target = String(idOrReqNumber || "").trim();
+      if (!target) throw new Error("Missing exchange reference.");
+
+      const localMatch = customerExchanges.find(
+        (ex) =>
+          String(ex.requestNumber || "").toUpperCase() ===
+            target.toUpperCase() || String(ex._id || "") === target
+      );
+
+      try {
+        const res = await fetch(
+          `${API_BASE}/exchanges/${encodeURIComponent(target)}`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.data) {
+          return upsertCustomerExchange(data.data);
+        }
+        if (localMatch) return localMatch;
+        throw new Error(data.message || "Exchange request not found.");
+      } catch (err) {
+        if (localMatch) return localMatch;
+        throw new Error(err.message || "Unable to load exchange details.");
+      }
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  const fetchOrderExchanges = useCallback(
+    async (orderNumber) => {
+      const cleanOrder = String(orderNumber || "").trim().toUpperCase();
+      if (!cleanOrder) return [];
+      try {
+        const res = await fetch(
+          `${API_BASE}/exchanges?orderNumber=${encodeURIComponent(cleanOrder)}`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && Array.isArray(data.data)) {
+          data.data.forEach((doc) => upsertCustomerExchange(doc));
+          return data.data;
+        }
+      } catch {
+        // Ignore network errors and fall back to cached exchanges
+      }
+      return customerExchanges.filter(
+        (ex) => String(ex.orderNumber || "").toUpperCase() === cleanOrder
+      );
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  const selectExchangeReplacement = useCallback(
+    async (idOrReqNumber, payload) => {
+      const target = String(idOrReqNumber || "").trim();
+      if (!target) throw new Error("Missing exchange request reference.");
+
+      let networkFailed = false;
+      try {
+        const res = await fetch(
+          `${API_BASE}/exchanges/${encodeURIComponent(target)}/select-replacement`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(5000),
+          }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.data) {
+          return upsertCustomerExchange(data.data);
+        }
+        if (res.status >= 400 && res.status < 500) {
+          throw new Error(
+            data.message || "Could not confirm replacement product."
+          );
+        }
+        networkFailed = true;
+      } catch (err) {
+        if (
+          err.message &&
+          !err.message.toLowerCase().includes("fetch") &&
+          !err.message.toLowerCase().includes("timeout") &&
+          err.name !== "AbortError"
+        ) {
+          throw err;
+        }
+        networkFailed = true;
+      }
+
+      if (networkFailed) {
+        const existing = customerExchanges.find(
+          (ex) =>
+            String(ex.requestNumber || "").toUpperCase() ===
+              target.toUpperCase() || String(ex._id || "") === target
+        );
+        if (!existing) throw new Error("Exchange request not found.");
+        const originalCredit = Number(existing.originalAmount || 0);
+        const newPrice = Number(payload.replacementAmount || 0);
+        if (newPrice < originalCredit) {
+          throw new Error(
+            `Replacement product price must be ₹${originalCredit} or higher.`
+          );
+        }
+        const extra = Math.max(0, newPrice - originalCredit);
+        const updated = {
+          ...existing,
+          replacementProductId: payload.replacementProductId || "",
+          replacementProductName: payload.replacementProductName || "",
+          replacementProductImage: payload.replacementProductImage || "",
+          replacementAmount: newPrice,
+          requestedProduct: `${payload.replacementProductName} (₹${newPrice.toLocaleString("en-IN")})`,
+          extraAmountPaid: extra,
+          extraPaymentMethod: extra > 0 ? payload.paymentMethod || "" : "",
+          extraPaymentStatus: extra > 0 ? "Paid" : "Not Required",
+          extraPaymentRef: extra > 0 ? payload.paymentRef || `EX${Date.now().toString().slice(-6)}` : "",
+          replacementOrderNumber: `VK-EX-${Math.floor(100000 + Math.random() * 900000)}`,
+          replacementSelectedAt: new Date().toISOString(),
+          status: "Replacement Ordered",
+          updatedAt: new Date().toISOString(),
+        };
+        return upsertCustomerExchange(updated);
+      }
+
+      throw new Error("Could not complete replacement order right now.");
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  const syncCustomerExchanges = useCallback(async () => {
+    const orderNumbers = Array.from(
+      new Set([
+        ...customerExchanges.map((ex) => String(ex.orderNumber || "").toUpperCase()),
+        ...customerOrders.map((ord) => String(ord.orderId || "").toUpperCase()),
+      ])
+    ).filter(Boolean);
+    if (orderNumbers.length === 0) return [];
+    await Promise.allSettled(
+      orderNumbers.map((ordNo) => fetchOrderExchanges(ordNo))
+    );
+    return true;
+  }, [customerExchanges, customerOrders, fetchOrderExchanges]);
+
+  const verifyExchangeCode = useCallback(
+    async (rawCode, cartSubtotal = 0) => {
+      const cleanCode = String(rawCode || "").trim().toUpperCase();
+      if (!cleanCode) {
+        throw new Error("Please enter an Exchange Product ID.");
+      }
+
+      let networkFailed = false;
+      try {
+        const res = await fetch(
+          `${API_BASE}/exchanges/code/${encodeURIComponent(cleanCode)}?subtotal=${Number(
+            cartSubtotal || 0
+          )}`,
+          { signal: AbortSignal.timeout(4500) }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.data) {
+          return upsertCustomerExchange(data.data);
+        }
+        if (res.status >= 400 && res.status < 500) {
+          throw new Error(data.message || `Exchange ID "${cleanCode}" is invalid.`);
+        }
+        networkFailed = true;
+      } catch (err) {
+        if (
+          err.message &&
+          !err.message.toLowerCase().includes("fetch") &&
+          !err.message.toLowerCase().includes("timeout") &&
+          err.name !== "AbortError"
+        ) {
+          throw err;
+        }
+        networkFailed = true;
+      }
+
+      if (networkFailed) {
+        const localEx = customerExchanges.find(
+          (ex) =>
+            String(ex.exchangeId || "").toUpperCase() === cleanCode ||
+            String(ex.requestNumber || "").toUpperCase() === cleanCode
+        );
+        if (!localEx) {
+          throw new Error(`Exchange ID "${cleanCode}" was not found.`);
+        }
+        if (["Replacement Ordered", "Exchanged"].includes(localEx.status)) {
+          throw new Error(`Exchange ID "${cleanCode}" has already been redeemed.`);
+        }
+        if (localEx.status !== "Selection Unlocked") {
+          throw new Error(
+            `Exchange ID "${cleanCode}" is not unlocked for checkout yet (status: ${localEx.status}).`
+          );
+        }
+        const credit = Number(localEx.originalAmount || 0);
+        if (Number(cartSubtotal || 0) < credit) {
+          const shortfall = Math.max(0, credit - Number(cartSubtotal || 0));
+          throw new Error(
+            `Order amount ₹${Number(cartSubtotal || 0).toLocaleString("en-IN")} is below your Exchange amount ₹${credit.toLocaleString("en-IN")}. Add ₹${shortfall.toLocaleString("en-IN")} more.`
+          );
+        }
+        return localEx;
+      }
+
+      throw new Error("Unable to verify Exchange ID right now.");
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  const markExchangeRedeemed = useCallback(
+    (exchangeDocOrCode, orderDetails = {}) => {
+      if (exchangeDocOrCode && typeof exchangeDocOrCode === "object") {
+        return upsertCustomerExchange(exchangeDocOrCode);
+      }
+      const cleanCode = String(exchangeDocOrCode || "").trim().toUpperCase();
+      const existing = customerExchanges.find(
+        (ex) => String(ex.exchangeId || "").toUpperCase() === cleanCode
+      );
+      if (!existing) return null;
+      return upsertCustomerExchange({
+        ...existing,
+        status: "Replacement Ordered",
+        replacementOrderNumber: orderDetails.orderId || "",
+        replacementAmount: Number(orderDetails.subtotal || 0),
+        replacementProductName: orderDetails.replacementSummary || "",
+        extraAmountPaid: Number(orderDetails.totalAmount || 0),
+        extraPaymentStatus: Number(orderDetails.totalAmount || 0) > 0 ? "Paid" : "Not Required",
+        replacementSelectedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [customerExchanges, upsertCustomerExchange]
+  );
+
+  useEffect(() => {
+    if (!hydrated || customerOrders.length === 0) return;
+    syncCustomerExchanges();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
   const toggleWishlist = (productId) =>
     setWishlist((prev) =>
       prev.includes(productId)
@@ -453,6 +813,14 @@ export function StoreProvider({ children }) {
         fetchOrderTracking,
         syncCustomerOrders,
         cancelCustomerOrder,
+        customerExchanges,
+        createCustomerExchange,
+        fetchExchangeById,
+        fetchOrderExchanges,
+        selectExchangeReplacement,
+        syncCustomerExchanges,
+        verifyExchangeCode,
+        markExchangeRedeemed,
       }}
     >
       {children}

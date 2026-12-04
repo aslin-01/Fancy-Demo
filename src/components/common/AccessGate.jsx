@@ -3,7 +3,7 @@ import { Mail, Lock, ShieldCheck, ArrowRight, ShieldAlert, Sparkles, CheckCircle
 import { theme } from "@/theme";
 
 // Default seed of allowed emails if backend is offline or storage is empty
-const DEFAULT_ALLOWED_EMAILS = ["admin@madhafancy.com", "priya.sharma@example.com"];
+const DEFAULT_ALLOWED_EMAILS = ["admin@cfhandlooms.com", "orders@cfhandlooms.com", "priya.sharma@example.com"];
 
 export function AccessGate() {
   const [authorizedEmail, setAuthorizedEmail] = useState(() => {
@@ -12,9 +12,9 @@ export function AccessGate() {
     if (!email && oldEmail) {
       email = oldEmail;
     }
-    // Cleanse any reference to cfhandlooms
-    if (email && email.toLowerCase().includes("cfhandlooms")) {
-      email = "admin@madhafancy.com";
+    // Preserve CF Handlooms emails cleanly
+    if (email && email.toLowerCase().includes("madhafancy")) {
+      email = "orders@cfhandlooms.com";
     }
     // Always persist clean email and purge old keys
     if (email) {
@@ -34,8 +34,8 @@ export function AccessGate() {
       let email = localStorage.getItem("mf_authorized_email") || "";
       const oldEmail = localStorage.getItem("cf_authorized_email") || "";
       if (!email && oldEmail) email = oldEmail;
-      if (email && email.toLowerCase().includes("cfhandlooms")) {
-        email = "admin@madhafancy.com";
+      if (email && email.toLowerCase().includes("madhafancy")) {
+        email = "orders@cfhandlooms.com";
         localStorage.setItem("mf_authorized_email", email);
       }
       localStorage.removeItem("cf_authorized_email");
@@ -132,16 +132,16 @@ export function AccessGate() {
 
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-wide text-[#0C0A07]">
-              Madha Fancy
+              CF Handlooms
             </h2>
             <div className="mx-auto mt-2 h-0.5 w-16 bg-gradient-to-r from-transparent via-[#E5A922] to-transparent" />
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#B87D14]">
-              Gold Covering &amp; Bridal Store
+              Handloom &amp; Powerloom Sarees • Arumanai
             </p>
           </div>
 
           <p className="text-xs text-[#6B6457] leading-relaxed">
-            Welcome to Madha Fancy &amp; Gold Covering, Erode. This storefront is accessible only to authorized customer emails registered by our team.
+            Welcome to CF Handlooms (@cfhandlooms), Arumanai. This storefront is accessible only to authorized customer emails registered by our team.
           </p>
 
           {/* Form */}
@@ -188,7 +188,7 @@ export function AccessGate() {
           <div className="pt-2 border-t border-[#E6D5B8]/60 text-[10px] text-[#8C7E6A]">
             <p>
               Pre-authorized test emails: <strong className="text-[#0C0A07]">priya.sharma@example.com</strong> or{" "}
-              <strong className="text-[#0C0A07]">admin@madhafancy.com</strong>
+              <strong className="text-[#0C0A07]">orders@cfhandlooms.com</strong>
             </p>
           </div>
         </div>

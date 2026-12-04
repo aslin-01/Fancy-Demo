@@ -6,62 +6,62 @@ import { SectionHeading } from "@/components/common/SectionHeading";
 const TESTIMONIALS = [
   {
     id: 1,
-    name: "Dr. Priyadharshini R.",
-    city: "Erode, Tamil Nadu",
-    product: "Antique Matte Kemp Bridal Combo Set",
+    name: "Aswina Aghas",
+    city: "Arumanai, Tamil Nadu",
+    product: "Ivory Botanical Floral Handloom Saree",
     rating: 5,
     verified: true,
     avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
     review:
-      "Ordered the complete Kemp bridal combo for my wedding reception in Erode. Every single guest assumed it was pure 916 hallmarked gold! The matte finish and ruby kemp stones are indistinguishable from real heirloom jewellery. Truly exceeded all my expectations.",
+      "Ordered the ₹880 ivory floral saree after seeing @cfhandlooms on Instagram. The drape is airy and graceful, the pastel botanical print looks boutique-grade, and it reached me in just 4 days!",
     date: "1 week ago",
   },
   {
     id: 2,
-    name: "Ananya Soundararajan",
-    city: "Coimbatore, Tamil Nadu",
-    product: "1-Gram Micro Gold Daily Bangles (Set of 4)",
+    name: "Sharmi Manu",
+    city: "Marthandam, Tamil Nadu",
+    product: "Luxury Soft Silk Saree — Tissue Zari Edition",
     rating: 5,
     verified: true,
     avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
     review:
-      "I have been wearing these bangles daily to my college lectures for over 4 months now. No blackening, no fading at all. The 6-month color guarantee from Madha Fancy is 100% genuine. Just ordered another set for my mother!",
+      "We picked multiple Luxury Soft Silk sarees at ₹1,250 each for family gifting. Unbeatable lustre and smooth pallu weave for this price — CF Handlooms wholesale & retail service is genuinely trustworthy.",
     date: "2 weeks ago",
   },
   {
     id: 3,
     name: "Meenakshi Sundaram",
     city: "Chennai, Tamil Nadu",
-    product: "Traditional 1-Gram Kasu Malai Haram",
+    product: "Arumanai Mustard Gold Temple Border Silk Saree",
     rating: 5,
     verified: true,
     avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
     review:
-      "The embossed Goddess Lakshmi coin detailing on the Kasu Malai is so sharp and detailed. Weight feels substantial and premium on the neck. Delivery to Chennai was super fast — arrived safely packed in a velvet pouch within 2 days.",
+      "Wore the mustard gold temple silk saree for our family temple function. Rich color contrast and crisp maroon zari border! Arrived safely within 5 days to Chennai.",
     date: "3 weeks ago",
   },
   {
     id: 4,
     name: "Kavitha Natarajan",
-    city: "Salem, Tamil Nadu",
-    product: "Peacock Carved Oddiyanam (Waist Belt)",
+    city: "Nagercoil, Tamil Nadu",
+    product: "CF Wholesale 5-Saree Boutique Combo Pack",
     rating: 5,
     verified: true,
     avatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=200&q=80",
     review:
-      "Wore this Oddiyanam for my sister's Muhurtham saree drape. The flexible back chain made it so comfortable to sit throughout the 4-hour ceremony. The peacocks and ruby kemp stones sparkled gorgeously in all our stage photos!",
+      "As a boutique reseller, booking bulk wholesale saree packs from CF Handlooms Arumanai has been effortless. Quick WhatsApp catalog support and consistent loom quality across every piece.",
     date: "1 month ago",
   },
   {
     id: 5,
     name: "Divya Bharathi K.",
     city: "Bengaluru, Karnataka",
-    product: "South Indian Lakshmi Bell Jimikki",
+    product: "Midnight Navy Powerloom Gold Zari Butti Saree",
     rating: 5,
     verified: true,
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
     review:
-      "The jhumkas have an authentic screw back mechanism which is very gentle on the earlobes. Not too heavy, but gives a grand, royal temple look. Madha Fancy customer service on WhatsApp helped me choose the perfect size.",
+      "The midnight navy powerloom saree holds crisp pleats effortlessly through an entire workday and evening reception. Rich gold buttis and wide border at direct weaver prices.",
     date: "1 month ago",
   },
 ];
@@ -97,7 +97,7 @@ export function Testimonial() {
   }, [isPaused]);
 
   return (
-    <section id="testimonials" className="relative py-20 bg-[#FAF7F2]/60 border-t border-b border-[#E6D5B8]/50 overflow-hidden">
+    <section id="testimonials" className="relative py-20 bg-[#F8F0E3] border-b border-[#E6D5B8]/60 overflow-hidden">
       {/* Decorative ambient background glows using brand pink */}
       <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-[#E5A922]/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 -right-20 w-96 h-96 rounded-full bg-[#B87D14]/5 blur-3xl pointer-events-none" />
@@ -105,14 +105,14 @@ export function Testimonial() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Heartfelt Words"
-          title="Loved by 10,000+ Brides & Families"
+          title="Trusted Across Tamil Nadu & Worldwide"
         />
 
         {/* Highlight Stats Strip */}
         <div className="mx-auto mb-12 max-w-3xl grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">10K+</p>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Happy Brides</p>
+            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">5 Days</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Fast Delivery</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
             <div className="flex items-center justify-center gap-1 text-[#B87D14]">
@@ -122,12 +122,12 @@ export function Testimonial() {
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Average Rating</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">100%</p>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Guarantee Plating</p>
+            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">Direct</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Wholesale &amp; Retail</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">25+ Yrs</p>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Erode Fort Legacy</p>
+            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">Arumanai</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Handloom Heritage</p>
           </div>
         </div>
 

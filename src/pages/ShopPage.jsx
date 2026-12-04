@@ -164,8 +164,8 @@ export function ShopPage() {
         if (!p.color && !p.colors) return false;
         const pColors = Array.isArray(p.colors)
           ? p.colors.flatMap((c) =>
-              [c?.name, c?.code].filter(Boolean).map((v) => String(v).toLowerCase())
-            )
+            [c?.name, c?.code].filter(Boolean).map((v) => String(v).toLowerCase())
+          )
           : [];
         const pColorStr = String(p.color || "").toLowerCase();
         return selectedColors.some((sc) => {
@@ -244,11 +244,10 @@ export function ShopPage() {
                     onClick={() =>
                       updateSearchParam("category", isSelected ? null : c)
                     }
-                    className={`text-sm transition-colors hover:text-[#B87D14] cursor-pointer ${
-                      isSelected
-                        ? "font-semibold text-[#B87D14]"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`text-sm transition-colors hover:text-[#B87D14] cursor-pointer ${isSelected
+                      ? "font-semibold text-[#B87D14]"
+                      : "text-muted-foreground"
+                      }`}
                   >
                     {c}
                   </button>
@@ -267,11 +266,10 @@ export function ShopPage() {
               <button
                 key={c}
                 onClick={() => toggle(selectedColors, c, setSelectedColors)}
-                className={`flex items-center gap-1.5 ${
-                  selectedColors.includes(c)
-                    ? theme.badges.filterChipActive
-                    : theme.badges.filterChipInactive
-                }`}
+                className={`flex items-center gap-1.5 ${selectedColors.includes(c)
+                  ? theme.badges.filterChipActive
+                  : theme.badges.filterChipInactive
+                  }`}
               >
                 {c.startsWith("#") && (
                   <span
@@ -362,7 +360,7 @@ export function ShopPage() {
       <div className="mb-8">
         <p className={theme.typography.cursiveEyebrow}>Our Collection</p>
         <h1 className={`mt-1 ${theme.typography.h1Page}`}>
-          {categoryParam || "Shop All Jewellery"}
+          {categoryParam || "Shop All Sarees"}
         </h1>
         {subcategoryParam && (
           <div className="mt-2 flex items-center gap-2">
@@ -409,19 +407,17 @@ export function ShopPage() {
                 onClick={() => setSortOpen((prev) => !prev)}
                 aria-haspopup="listbox"
                 aria-expanded={sortOpen}
-                className={`flex min-w-[195px] items-center justify-between gap-3 rounded-lg border bg-white px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all cursor-pointer ${
-                  sortOpen
-                    ? "border-[#B87D14] ring-2 ring-[#E5A922]/15"
-                    : "border-[#E6D5B8] hover:border-[#B87D14]"
-                }`}
+                className={`flex min-w-[195px] items-center justify-between gap-3 rounded-lg border bg-white px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-all cursor-pointer ${sortOpen
+                  ? "border-[#B87D14] ring-2 ring-[#E5A922]/15"
+                  : "border-[#E6D5B8] hover:border-[#B87D14]"
+                  }`}
               >
                 <span>
                   {sortOptions.find((o) => o.value === sort)?.label || "Popularity"}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-[#B87D14] transition-transform duration-200 ${
-                    sortOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-4 w-4 text-[#B87D14] transition-transform duration-200 ${sortOpen ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
@@ -442,11 +438,10 @@ export function ShopPage() {
                           updateSearchParam("sort", o.value);
                           setSortOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#B87D14] text-white font-semibold"
-                            : "text-foreground/85 hover:bg-[#FAF7F2] hover:text-[#B87D14]"
-                        }`}
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer ${isSelected
+                          ? "bg-[#B87D14] text-white font-semibold"
+                          : "text-foreground/85 hover:bg-[#FAF7F2] hover:text-[#B87D14]"
+                          }`}
                       >
                         <span>{o.label}</span>
                         {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
@@ -466,7 +461,7 @@ export function ShopPage() {
 
           {filtered.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border py-20 text-center">
-              <p className="font-display text-2xl">No jewellery items found</p>
+              <p className="font-display text-2xl">No sarees found</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Try adjusting your filters or search.
               </p>

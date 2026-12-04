@@ -11,6 +11,8 @@ export function OrderSuccessPage() {
   const { customerOrders } = useStore();
   const order = searchParams.get("order") || "";
   const total = Number(searchParams.get("total")) || 0;
+  const exchangeId = searchParams.get("exchangeId") || "";
+  const exchangeCredit = Number(searchParams.get("credit")) || 0;
   const savedOrder = customerOrders.find((o) => o.orderId === order);
 
   const methodCode = savedOrder?.paymentMethod || searchParams.get("method") || "upi";
@@ -38,15 +40,23 @@ export function OrderSuccessPage() {
         has been placed successfully. A confirmation email has been sent.
       </p>
 
-      {total > 0 && (
+      {(total > 0 || exchangeId || savedOrder?.exchangeId) && (
         <div className={`mx-auto mt-8 max-w-sm ${theme.cards.padded} space-y-2`}>
           <p className={theme.typography.metaMuted}>
-            Total Amount
+            {(exchangeId || savedOrder?.exchangeId)
+              ? "Extra Balance Paid"
+              : "Total Amount"}
           </p>
           <p className={`mt-1 ${theme.typography.priceBig}`}>
             {formatINR(total)}
           </p>
           <div className="pt-2 border-t border-border text-xs space-y-1">
+            {(exchangeId || savedOrder?.exchangeId) && (
+              <p className="text-emerald-700 font-medium">
+                Exchange Credit Applied ({exchangeId || savedOrder?.exchangeId}): −{" "}
+                {formatINR(exchangeCredit || savedOrder?.exchangeCreditUsed || 0)}
+              </p>
+            )}
             <p className="text-foreground font-medium">
               Payment Mode: <span className="text-[#B87D14]">{paymentLabel}</span>
             </p>

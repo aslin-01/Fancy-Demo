@@ -22,7 +22,7 @@ import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
 import { theme } from "@/theme";
 
-const fallbackJewelleryImg = "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=800&q=80";
+const fallbackSareeImg = "/sarees/soft-silk-stack.jpg";
 
 const sampleReviews = [];
 
@@ -250,7 +250,7 @@ export function ProductDetailPage() {
   }, [isModalOpen, activeImages]);
 
   const currentDisplayImage =
-    selectedImage || activeImages[0] || product?.image || fallbackJewelleryImg;
+    selectedImage || activeImages[0] || product?.image || fallbackSareeImg;
 
   const currentId = String(product?.id || product?._id || '');
   const currentCategory = String(product?.category || '').trim().toLowerCase();
@@ -277,15 +277,15 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <div className={theme.layout.emptyState}>
-        <h1 className={theme.typography.h1Page}>Jewellery piece not found</h1>
+        <h1 className={theme.typography.h1Page}>Saree not found</h1>
         <p className="mt-3 text-muted-foreground">
-          This piece may have sold out or been moved.
+          This saree weave may have sold out or been moved.
         </p>
         <Link
           to="/shop"
           className={`mt-6 ${theme.buttons.primary}`}
         >
-          Explore All Jewellery
+          Explore All Sarees
         </Link>
       </div>
     );
@@ -361,11 +361,10 @@ export function ProductDetailPage() {
                     type="button"
                     onClick={() => setSelectedImage(imgUrl)}
                     onMouseEnter={() => setSelectedImage(imgUrl)}
-                    className={`relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-lg border-2 bg-card transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 shadow-sm opacity-100 scale-102"
-                        : "border-border hover:border-[#B87D14]/60 opacity-70 hover:opacity-100"
-                    }`}
+                    className={`relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-lg border-2 bg-card transition-all cursor-pointer ${isSelected
+                      ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 shadow-sm opacity-100 scale-102"
+                      : "border-border hover:border-[#B87D14]/60 opacity-70 hover:opacity-100"
+                      }`}
                     title={`Image ${idx + 1}`}
                   >
                     <img
@@ -406,11 +405,10 @@ export function ProductDetailPage() {
                   toggleWishlist(productId);
                 }}
                 aria-label="Toggle wishlist"
-                className={`h-9 w-9 grid place-items-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 cursor-pointer ${
-                  wished
-                    ? "border-[#B87D14] bg-white text-[#B87D14]"
-                    : "border-border/80 bg-white/95 hover:border-[#B87D14] text-foreground/70 hover:text-[#B87D14]"
-                }`}
+                className={`h-9 w-9 grid place-items-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 cursor-pointer ${wished
+                  ? "border-[#B87D14] bg-white text-[#B87D14]"
+                  : "border-border/80 bg-white/95 hover:border-[#B87D14] text-foreground/70 hover:text-[#B87D14]"
+                  }`}
               >
                 <Heart className={`h-4 w-4 ${wished ? "fill-[#B87D14] text-[#B87D14]" : ""}`} />
               </button>
@@ -452,7 +450,7 @@ export function ProductDetailPage() {
           <div className="pb-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B87D14]">
-                {product.category || "Jewellery"} Collection
+                {product.category || "Handloom"} Collection
               </span>
               {product.inStock ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
@@ -569,11 +567,10 @@ export function ProductDetailPage() {
                         }
                       }}
                       aria-label={`Color option ${idx + 1}`}
-                      className={`h-8 w-8 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center p-0.5 ${
-                        isSelected
-                          ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 scale-110 shadow-sm"
-                          : "border-border hover:border-[#B87D14]/60 hover:scale-105"
-                      }`}
+                      className={`h-8 w-8 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center p-0.5 ${isSelected
+                        ? "border-[#B87D14] ring-2 ring-[#B87D14]/40 scale-110 shadow-sm"
+                        : "border-border hover:border-[#B87D14]/60 hover:scale-105"
+                        }`}
                     >
                       <span
                         className="h-full w-full rounded-full border border-black/15 shadow-inner"
@@ -713,9 +710,8 @@ export function ProductDetailPage() {
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`h-4 w-4 ${
-                        i < r.rating ? "fill-gold text-gold" : "text-border"
-                      }`}
+                      className={`h-4 w-4 ${i < r.rating ? "fill-gold text-gold" : "text-border"
+                        }`}
                     />
                   ))}
                 </div>
@@ -832,11 +828,10 @@ export function ProductDetailPage() {
                     key={idx}
                     type="button"
                     onClick={() => setModalImageIndex(idx)}
-                    className={`relative h-14 w-12 sm:h-16 sm:w-14 shrink-0 overflow-hidden rounded-md border-2 bg-black/40 transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#E5A922] ring-2 ring-[#E5A922]/50 scale-105 opacity-100"
-                        : "border-white/30 hover:border-white/70 opacity-60 hover:opacity-100"
-                    }`}
+                    className={`relative h-14 w-12 sm:h-16 sm:w-14 shrink-0 overflow-hidden rounded-md border-2 bg-black/40 transition-all cursor-pointer ${isSelected
+                      ? "border-[#E5A922] ring-2 ring-[#E5A922]/50 scale-105 opacity-100"
+                      : "border-white/30 hover:border-white/70 opacity-60 hover:opacity-100"
+                      }`}
                   >
                     <img
                       src={imgUrl}

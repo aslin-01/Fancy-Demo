@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
+  ArrowLeftRight,
   ArrowRight,
   ChevronDown,
   ChevronRight,
@@ -14,6 +15,7 @@ import {
   Crown,
   Gem,
 } from "lucide-react";
+import { isExchangeActionRequired } from "@/lib/exchangeUtils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -25,39 +27,38 @@ const mainNavLinks = [
 
 const MEGA_MENU_SECTIONS = [
   {
-    title: "Bridal & Grand Sets",
-    tagline: "Temple Kemp & Antique Combos",
+    title: "Silk & Festive Weaves",
+    tagline: "Arumanai Loom Exclusives",
     items: [
-      { name: "Bridal Sets", desc: "Grand temple kemp combos & chokers", badge: "Trending" },
-      { name: "Harams & Long Chains", desc: "Kasu Malai, Mango Mala & Mop chains" },
-      { name: "Necklaces & Chokers", desc: "Antique matte chokers & AD stones" },
-      { name: "Pendant Sets & Lockets", desc: "Temple lockets with ruby drops" },
+      { name: "Luxury Soft Silk", desc: "Lustrous soft silk sarees with tissue zari (₹1,250+)", badge: "Trending" },
+      { name: "Kanchipuram Silk", desc: "Temple border & Korvai heritage silk weaves" },
+      { name: "Bridal & Wedding", desc: "Grand Muhurtham & bridal zari saree treasures", badge: "Bridal" },
     ],
   },
   {
-    title: "Bangles, Earrings & Hair",
-    tagline: "Daily & Occasion Gold Covering",
+    title: "Cotton, Organza & Daily Wear",
+    tagline: "Breathable Everyday Elegance",
     items: [
-      { name: "Bangles & Kadas", desc: "Daily wear micro gold & screw kadas", badge: "Hot" },
-      { name: "Earrings & Jhumkas", desc: "South Indian Jimikki Kammal & studs" },
-      { name: "Maang Tikka & Nethichutti", desc: "Traditional matha patti & bridal tikkas" },
-      { name: "Nose Rings & Mukkuvalai", desc: "Traditional clip-on bridal naths" },
+      { name: "Floral & Organza", desc: "Botanical ivory floral cotton & tissue organza (₹880+)", badge: "Hot" },
+      { name: "Handloom Cotton", desc: "Cool 100s count Arumanai cotton & kasavu sarees" },
+      { name: "Powerloom Sarees", desc: "Durable zari butti powerloom sarees for all occasions" },
     ],
   },
   {
-    title: "Traditional Ornaments",
-    tagline: "Heritage South Indian Jewellery",
+    title: "Wholesale & Bulk Export",
+    tagline: "Direct Loom Pricing",
     items: [
-      { name: "Hip Belts & Hair Ornaments", desc: "Antique peacock Oddiyanam & Jadabillai", badge: "Bridal" },
-      { name: "Armlets & Vanki", desc: "Lakshmi & peacock carved vankis" },
-      { name: "Anklets & Kolusu", desc: "Micro gold daily wear kolusu & payals" },
-      { name: "Mangalsutra & Thali Chains", desc: "South Indian Kodi thali & mugappu chains" },
+      { name: "Wholesale Packs", desc: "Multi-colour boutique reseller & gifting bundles", badge: "Bulk" },
     ],
   },
 ];
 
 export function Header() {
-  const { cartCount, wishlist, products, categories, hasSavedAddress } = useStore();
+  const { cartCount, wishlist, products, categories, hasSavedAddress, customerExchanges } = useStore();
+  const unlockedExchanges = useMemo(
+    () => (customerExchanges || []).filter(isExchangeActionRequired),
+    [customerExchanges]
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(true);
@@ -73,17 +74,17 @@ export function Header() {
   const menuCategories = useMemo(() => {
     const catMap = new Map();
 
-    // 1. Seed categories from store/backend or standard Madha Fancy catalog
+    // 1. Seed categories from store/backend or standard CF Handlooms catalog
     const sourceCategories =
       Array.isArray(categories) && categories.length > 0
         ? categories
         : [
-          { name: "Bridal Sets", slug: "Bridal Sets" },
-          { name: "Harams & Long Chains", slug: "Harams & Long Chains" },
-          { name: "Necklaces & Chokers", slug: "Necklaces & Chokers" },
-          { name: "Bangles & Kadas", slug: "Bangles & Kadas" },
-          { name: "Earrings & Jhumkas", slug: "Earrings & Jhumkas" },
-          { name: "Hip Belts & Hair Ornaments", slug: "Hip Belts & Hair Ornaments" },
+          { name: "Luxury Soft Silk", slug: "Luxury Soft Silk" },
+          { name: "Floral & Organza", slug: "Floral & Organza" },
+          { name: "Handloom Cotton", slug: "Handloom Cotton" },
+          { name: "Kanchipuram Silk", slug: "Kanchipuram Silk" },
+          { name: "Powerloom Sarees", slug: "Powerloom Sarees" },
+          { name: "Bridal & Wedding", slug: "Bridal & Wedding" },
         ];
 
     sourceCategories.forEach((c) => {
@@ -256,10 +257,10 @@ export function Header() {
 
   return (
     <header ref={navContainerRef} className="sticky top-0 z-50">
-      {/* Announcement bar - Madha Fancy Logo Palette */}
+      {/* Announcement bar - CF Handlooms Palette */}
       <div className="bg-[#8B5E0B] text-white border-b border-[#B87D14]/30">
         <p className="mx-auto max-w-7xl px-4 py-2 text-center text-xs tracking-[0.18em] uppercase font-medium">
-          Festive Offer — 1-Gram Gold Covering &amp; Bridal Jewellery | Free Shipping on orders above ₹1,999
+          CF Handlooms @Arumanai &bull; Wholesale, Retail &amp; Import/Export &bull; Delivery in 5 Days
         </p>
       </div>
 
@@ -281,15 +282,15 @@ export function Header() {
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/Golden%20Handlooms%20Heritage%20Emblem.png"
-              alt="Golden Handlooms Heritage Emblem"
-              className="h-10 w-10 shrink-0 object-contain rounded-full bg-[#0C0A07] border border-[#B87D14]/40 sm:h-12 sm:w-12"
+              alt="CF Handlooms Heritage Emblem"
+              className="h-10 w-10 shrink-0 object-contain rounded-lg bg-[#0C0A07] border border-[#B87D14]/40 sm:h-12 sm:w-12"
             />
             <div className="flex min-w-0 flex-col items-start">
               <span className={theme.typography.cursiveBrand}>
-                Madha Fancy
+                CF Handlooms
               </span>
-              <span className="text-[10px] tracking-[0.24em] uppercase text-muted-foreground">
-                Gold Covering &amp; Bridal
+              <span className="text-[10px] tracking-[0.22em] uppercase text-muted-foreground">
+                Our Heritage &bull; Our Pride
               </span>
             </div>
           </Link>
@@ -302,7 +303,7 @@ export function Header() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search harams, chokers, bangles, jhumkas, bridal sets…"
+              placeholder="Search soft silk, floral organza, cotton, powerloom sarees…"
               className="ml-2 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground focus:ring-0"
             />
           </form>
@@ -316,10 +317,16 @@ export function Header() {
             >
               <div className="relative">
                 <User className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-                <span
-                  className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${hasSavedAddress ? "bg-emerald-500" : "bg-[#B87D14]"
-                    }`}
-                />
+                {unlockedExchanges.length > 0 ? (
+                  <span className="absolute -top-1 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B87D14] px-1 text-[9px] font-bold text-white ring-1 ring-white animate-pulse">
+                    {unlockedExchanges.length}
+                  </span>
+                ) : (
+                  <span
+                    className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${hasSavedAddress ? "bg-emerald-500" : "bg-[#B87D14]"
+                      }`}
+                  />
+                )}
               </div>
               <span className="text-[10px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
                 Account
@@ -491,24 +498,24 @@ export function Header() {
 
                   {/* Showcase Card 1 */}
                   <Link
-                    to="/shop?category=Bridal%20Sets"
+                    to="/shop?category=Luxury%20Soft%20Silk"
                     onClick={() => setShopMenuOpen(false)}
                     className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
                   >
                     <img
-                      src="/banners/banner-1.jpg"
-                      alt="Royal Bridal Collection"
+                      src="/banners/saree-banner-1.jpg"
+                      alt="CF Handlooms Luxury Soft Silk Collection"
                       className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
                       <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
-                        Royal Bridal 2026
+                        Arumanai Heritage Weaves
                       </span>
                       <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
-                        Grand Kemp Temple Sets
+                        Luxury Soft Silk Collection
                       </h4>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
-                        <span>Explore Bridal</span>
+                        <span>Explore Soft Silk</span>
                         <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
                       </span>
                     </div>
@@ -516,24 +523,24 @@ export function Header() {
 
                   {/* Showcase Card 2 */}
                   <Link
-                    to="/shop"
+                    to="/shop?category=Floral%20%26%20Organza"
                     onClick={() => setShopMenuOpen(false)}
                     className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
                   >
                     <img
-                      src="/banners/banner-3.jpg"
-                      alt="1-Gram Gold Bestsellers"
+                      src="/banners/saree-banner-2.jpg"
+                      alt="Floral Handloom & Powerloom Sarees"
                       className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
                       <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
-                        1-Gram Gold Covering
+                        Wholesale &amp; Retail
                       </span>
                       <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
-                        Festive Harams & Bangles
+                        Floral Cotton &amp; Organza
                       </h4>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
-                        <span>Shop All Designs</span>
+                        <span>Shop All Sarees</span>
                         <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
                       </span>
                     </div>
@@ -546,17 +553,17 @@ export function Header() {
                 <div className="flex flex-wrap items-center gap-6 text-muted-foreground">
                   <span className="flex items-center gap-1.5 font-medium text-[#12100D]">
                     <Sparkles className="h-3.5 w-3.5 text-[#B87D14]" />
-                    1-Gram Micro Gold Plating Guarantee
+                    Handloom &amp; Powerloom Direct From Weavers
                   </span>
                   <span className="hidden sm:inline-block text-[#E6D5B8]">|</span>
                   <span className="hidden sm:flex items-center gap-1.5">
                     <Crown className="h-3.5 w-3.5 text-[#B87D14]" />
-                    Erode Fort Traditional Craftsmanship
+                    Wholesale, Retail &amp; Import/Export (@Arumanai)
                   </span>
                   <span className="hidden md:inline-block text-[#E6D5B8]">|</span>
                   <span className="hidden md:flex items-center gap-1.5">
                     <Gem className="h-3.5 w-3.5 text-[#B87D14]" />
-                    Free Delivery on Orders Above ₹1,999
+                    Guaranteed Delivery in 5 Days
                   </span>
                 </div>
                 <Link
@@ -564,7 +571,7 @@ export function Header() {
                   onClick={() => setShopMenuOpen(false)}
                   className="inline-flex items-center gap-1.5 font-semibold text-[#B87D14] hover:text-[#8B5E0B] transition-colors uppercase tracking-wider text-[11px]"
                 >
-                  <span>View All 24+ Jewellery Designs</span>
+                  <span>View All Sarees &amp; Textiles</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -583,7 +590,7 @@ export function Header() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search jewellery, harams, bangles…"
+                placeholder="Search soft silk, floral, cotton, powerloom…"
                 className="w-full bg-transparent text-sm outline-none"
               />
             </form>
@@ -653,7 +660,7 @@ export function Header() {
                       onClick={() => setMobileOpen(false)}
                       className="block pt-1 text-xs font-semibold text-[#B87D14] uppercase tracking-wider underline"
                     >
-                      View All 24+ Jewellery Designs →
+                      View All CF Handlooms Sarees →
                     </Link>
                   </div>
                 )}
@@ -684,6 +691,39 @@ export function Header() {
           </nav>
         )}
       </div>
+
+      {/* Owner Verified Return Alert Banner */}
+      {unlockedExchanges.length > 0 && (
+        <div className="border-t border-[#E5A922]/40 bg-gradient-to-r from-[#12100D] via-[#1C160E] to-[#12100D] text-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E5A922] text-[#12100D] shrink-0">
+                <ArrowLeftRight className="h-3 w-3" />
+              </span>
+              <span>
+                <strong className="text-[#E5A922]">
+                  Exchange Verified
+                  {unlockedExchanges[0].exchangeId
+                    ? ` (${unlockedExchanges[0].exchangeId})`
+                    : ""}
+                  :
+                </strong>{" "}
+                Shop products worth ₹
+                {Number(unlockedExchanges[0].originalAmount || 0).toLocaleString("en-IN")}+ &amp; apply your Exchange ID at Checkout.
+              </span>
+            </div>
+            <Link
+              to={`/exchange/${encodeURIComponent(
+                unlockedExchanges[0].requestNumber || unlockedExchanges[0]._id
+              )}`}
+              className="inline-flex items-center gap-1 rounded-full bg-[#E5A922] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#12100D] hover:bg-[#f0b936] transition-colors"
+            >
+              <span>Select Product</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

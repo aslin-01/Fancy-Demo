@@ -1,24 +1,24 @@
 /**
- * Madha Fancy & Gold Covering Design System - Unified Theme Tokens & Reusable Tailwind Utilities
- * Logo Pink, Rose & Deep Magenta Theme — from the official Madha Fancy logo (favicon.jpg)
- * - Brand Pink:        #B87D14  (deep magenta pink — logo background)
- * - Bright Pink:       #E5A922  (vivid highlight)
- * - Deep Rose:         #8B5E0B  (dark shadow)
+ * CF Handlooms Design System - Unified Theme Tokens & Reusable Tailwind Utilities
+ * Aligned with the CF Handlooms Heritage Emblem & Saree Virtual Drape section palette:
+ * - Heritage Gold:     #B87D14
+ * - Bright Gold:       #E5A922
+ * - Deep Gold:         #8B5E0B
  * - Foreground White:  #FFFFFF
- * - Soft Rose BG:      #FAF7F2  (warm ivory with pink tint)
- * - Rose Neutral:      #F5EEDB  (champagne-rose neutral)
+ * - Warm Ivory BG:     #FAF7F2
+ * - Champagne Neutral: #F8F0E3  (matches Saree Virtual Drape #F4EAD6/55)
  */
 
 export const theme = {
-  // 1. Color Palette Tokens based on the Logo
+  // 1. Color Palette Tokens
   colors: {
-    // Extracted Logo Raw Values
+    // Extracted Palette Raw Values
     logoPink: "#B87D14",
     logoPinkBright: "#E5A922",
     logoPinkDeep: "#8B5E0B",
     logoOnyx: "#12100D",
     logoIvory: "#FAF7F2",
-    logoChampagne: "#F5EEDB",
+    logoChampagne: "#F8F0E3",
 
     // Semantic Mapping
     primary: "var(--primary)",               // Brand Pink (#B87D14)

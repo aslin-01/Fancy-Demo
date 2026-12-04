@@ -1,27 +1,24 @@
 import { products as SEED_PRODUCTS, categories as SEED_CATEGORIES } from "@/data/products";
 
 export const PRESET_IMAGES = [
-  { label: 'Bridal Set — Antique Kemp Combo', src: 'https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=800&q=80', id: 'bridal' },
-  { label: 'Harams & Chains — Kasu Malai', src: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80', id: 'harams' },
-  { label: 'Chokers & Necklaces — Peacock Kemp', src: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&q=80', id: 'chokers' },
-  { label: 'Bangles & Kadas — Micro Gold Plated', src: 'https://images.unsplash.com/photo-1629224316810-9d8805b95e76?auto=format&fit=crop&w=800&q=80', id: 'bangles' },
-  { label: 'Earrings & Jhumkas — Temple Bell', src: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80', id: 'jhumkas' },
-  { label: 'Hip Belts & Hair — Antique Oddiyanam', src: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=800&q=80', id: 'oddiyanam' },
-  { label: 'Maang Tikka — Nethichutti', src: '/products/maang-tikka.jpg', id: 'nethichutti' },
-  { label: 'Anklets & Kolusu — 1-Gram Plated', src: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=800&q=80', id: 'kolusu' },
-  { label: 'Armlets & Vanki — Lakshmi Carving', src: '/products/lakshmi-vanki.jpg', id: 'vanki' },
-  { label: 'Mangalsutra & Thali — Kodi Chain', src: 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=800&q=80', id: 'thali' },
-  { label: 'Pendant Sets — Temple Locket', src: '/products/temple-locket.jpg', id: 'pendant' },
-  { label: 'Nose Rings — Traditional Mukkuvalai', src: 'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?auto=format&fit=crop&w=800&q=80', id: 'mukkuvalai' },
-  { label: 'Luxury Brand Showcase Hero', src: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1600&q=80', id: 'hero' },
+  { label: 'Floral Handloom — Ivory Botanical', src: '/sarees/floral-ivory.jpg', id: 'floral' },
+  { label: 'Luxury Soft Silk — Stack Edition', src: '/sarees/soft-silk-stack.jpg', id: 'softsilk' },
+  { label: 'Mustard Gold Temple Silk', src: '/sarees/mustard-temple.jpg', id: 'mustard' },
+  { label: 'Midnight Navy Powerloom Zari', src: '/sarees/navy-powerloom.jpg', id: 'powerloom' },
+  { label: 'Classic Maroon Kanjivaram Silk', src: '/sarees/saree-maroon.jpg', id: 'maroon' },
+  { label: 'Emerald Peacock Handloom Silk', src: '/sarees/saree-emerald.jpg', id: 'emerald' },
+  { label: 'Royal Sapphire Blue Soft Silk', src: '/sarees/saree-blue.jpg', id: 'blue' },
+  { label: 'Rani Pink Bridal Silk', src: '/sarees/saree-pink.jpg', id: 'pink' },
+  { label: 'Imperial Plum Heritage Silk', src: '/sarees/saree-purple.jpg', id: 'purple' },
+  { label: 'CF Handlooms Hero Silk Banner', src: '/banners/saree-banner-1.jpg', id: 'hero' },
 ];
 
 const sanitizeImageUrl = (url) => {
   if (!url || typeof url !== 'string') return url;
-  if (url.includes('photo-1544441893-675973e31985') || url === '/banners/banner-4.jpg') return '/products/maang-tikka.jpg';
-  if (url.includes('photo-1539185441755-769473a23570') || url === '/banners/banner-1.jpg') return '/products/temple-locket.jpg';
-  if (url.includes('photo-1512496015851-a90fb38ba796') || url === '/banners/banner-3.jpg') return '/products/temple-payal.jpg';
-  if (url.includes('photo-1600003014755-ba31aa59c4b6') || url === '/banners/banner-2.jpg') return '/products/lakshmi-vanki.jpg';
+  if (url.includes('photo-1544441893-675973e31985') || url === '/banners/banner-4.jpg') return '/sarees/floral-ivory.jpg';
+  if (url.includes('photo-1539185441755-769473a23570') || url === '/banners/banner-1.jpg') return '/banners/saree-banner-1.jpg';
+  if (url.includes('photo-1512496015851-a90fb38ba796') || url === '/banners/banner-3.jpg') return '/sarees/navy-powerloom.jpg';
+  if (url.includes('photo-1600003014755-ba31aa59c4b6') || url === '/banners/banner-2.jpg') return '/sarees/soft-silk-stack.jpg';
   return url;
 };
 
@@ -32,8 +29,8 @@ const sanitizeProductImages = (p) => ({
   images: Array.isArray(p.images) ? p.images.map(sanitizeImageUrl) : [],
 });
 
-const STORAGE_PRODUCTS_KEY = 'mf_products_list_v4';
-const STORAGE_CATEGORIES_KEY = 'mf_categories_list_v4';
+const STORAGE_PRODUCTS_KEY = 'cf_products_list_v5';
+const STORAGE_CATEGORIES_KEY = 'cf_categories_list_v5';
 const API_URL = 'http://localhost:5000/api';
 
 class ProductService {
@@ -44,7 +41,7 @@ class ProductService {
     this.syncWithBackend();
   }
 
-  // Load products (defaults to Madha Fancy jewelry seed catalog)
+  // Load products (defaults to CF Handlooms saree textile seed catalog)
   loadProducts() {
     if (typeof window === 'undefined') return SEED_PRODUCTS;
     try {
@@ -52,8 +49,8 @@ class ProductService {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const hasJewelry = parsed.some((p) => p.id && String(p.id).startsWith('mf-prod'));
-          if (hasJewelry) {
+          const hasCfSarees = parsed.some((p) => p.id && String(p.id).startsWith('cf-prod'));
+          if (hasCfSarees) {
             return parsed.map(sanitizeProductImages);
           }
         }
@@ -65,7 +62,7 @@ class ProductService {
     return SEED_PRODUCTS;
   }
 
-  // Load categories (defaults to Madha Fancy jewelry categories)
+  // Load categories (defaults to CF Handlooms saree categories)
   deriveCategoriesFromProducts(productsList) {
     const map = new Map();
     (productsList || []).forEach((p) => {
@@ -92,10 +89,10 @@ class ProductService {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const hasJewelryCat = parsed.some((c) =>
-            ['Bridal Sets', 'Harams & Long Chains', 'Necklaces & Chokers', 'Bangles & Kadas', 'Earrings & Jhumkas'].includes(c.name)
+          const hasSareeCat = parsed.some((c) =>
+            ['Luxury Soft Silk', 'Handloom Cotton', 'Kanchipuram Silk', 'Floral & Organza', 'Powerloom Sarees'].includes(c.name)
           );
-          if (hasJewelryCat) {
+          if (hasSareeCat) {
             return parsed;
           }
         }
@@ -162,12 +159,17 @@ class ProductService {
         const json = await prodRes.value.json();
         const serverProducts = json.data || json;
         if (Array.isArray(serverProducts) && serverProducts.length > 0) {
-          const hasOnlyLegacy = serverProducts.every(
-            (p) =>
-              String(p.name).toLowerCase().includes('shirt') ||
-              String(p.category).toLowerCase().includes('saree')
+          const isSareeCatalog = serverProducts.some((p) =>
+            /saree|handloom|powerloom|silk|cotton|organza/i.test(
+              `${p.name || ''} ${p.category || ''}`
+            )
           );
-          if (!hasOnlyLegacy) {
+          const isOldJewelryCatalog = serverProducts.some((p) =>
+            /kemp|haram|jhumka|1-gram|bangles & kadas|necklaces & chokers/i.test(
+              `${p.name || ''} ${p.category || ''}`
+            )
+          );
+          if (isSareeCatalog && !isOldJewelryCatalog) {
             this.products = serverProducts.map((p) => {
               const resolvedImg = sanitizeImageUrl(
                 p.image ||
@@ -198,12 +200,10 @@ class ProductService {
         const catJson = await catRes.value.json();
         const serverCats = catJson.data || catJson;
         if (Array.isArray(serverCats) && serverCats.length > 0) {
-          const hasLegacyOnly = serverCats.every(
-            (c) =>
-              String(c.name).toLowerCase().includes('saree') ||
-              c.name === 'Party Wear'
+          const hasSareeCategories = serverCats.some((c) =>
+            /saree|soft silk|handloom cotton|kanchipuram|powerloom|organza/i.test(String(c.name || ''))
           );
-          if (!hasLegacyOnly) {
+          if (hasSareeCategories) {
             this.categories = serverCats.map((c) => {
               const foundPreset = PRESET_IMAGES.find((img) => img.id === c.presetImageId || img.src === c.image);
               const matchingProd = this.products.find(
@@ -261,18 +261,18 @@ class ProductService {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
     const uniqueId = `${slug}-${Date.now().toString().slice(-4)}`;
-    const uniqueSku = data.sku || `MF-${(data.category || 'JWL').slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+    const uniqueSku = data.sku || `CF-${(data.category || 'SAR').slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
 
     const newProduct = {
       id: uniqueId,
       _id: uniqueId,
       sku: uniqueSku,
       name: data.name.trim(),
-      category: data.category || 'Bridal Sets',
+      category: data.category || 'Luxury Soft Silk',
       subcategory: data.subcategory || '',
-      fabric: data.fabric || '1-Gram Micro Gold Plated',
-      color: data.color || 'Ruby Red & Gold',
-      occasion: data.occasion || 'Bridal & Wedding',
+      fabric: data.fabric || 'Handloom Silk',
+      color: data.color || 'Maroon & Gold',
+      occasion: data.occasion || 'Festive & Wedding',
       price: Number(data.price) || 0,
       mrp: Number(data.mrp) || Math.round(Number(data.price) * 1.25),
       rating: Number(data.rating) || 5.0,
@@ -280,15 +280,15 @@ class ProductService {
       image: data.image || PRESET_IMAGES[0].src,
       images: Array.isArray(data.images) && data.images.length > 0 ? data.images : [data.image || PRESET_IMAGES[0].src],
       presetImageId: data.presetImageId || '',
-      description: data.description || 'Exclusive 1-Gram gold covering jewellery with rich craftsmanship and timeless elegance.',
-      length: data.length || 'Adjustable back rope dori',
-      blousePiece: data.blousePiece || 'Adjustable golden thread / screw lock',
-      washCare: data.washCare || 'Store in airtight zip pouch away from perfume and moisture.',
+      description: data.description || 'Authentic CF Handlooms Arumanai weave crafted for timeless grace and breathable drape.',
+      length: data.length || '6.2 metres (with 0.8 m blouse piece)',
+      blousePiece: data.blousePiece || 'Included — matching running blouse',
+      washCare: data.washCare || 'Dry clean or gentle hand wash in cold water.',
       inStock: data.inStock !== false,
       isActive: data.isActive !== false,
       isBestSeller: Boolean(data.isBestSeller),
       isNew: Boolean(data.isNew),
-      brand: data.brand || 'Madha Fancy',
+      brand: data.brand || 'CF Handlooms',
       stock: data.stock !== undefined ? Number(data.stock) : 15,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

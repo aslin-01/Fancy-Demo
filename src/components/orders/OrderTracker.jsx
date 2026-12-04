@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
+  ArrowLeftRight,
   Ban,
   CheckCircle2,
   Clock,
@@ -11,6 +13,14 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  EXCHANGE_WINDOW_DAYS,
+  formatShortDate,
+  getExchangeStatusBadgeClasses,
+  getExchangeWindowInfo,
+  isExchangeActionRequired,
+  normalizeExchangeStatus,
+} from "@/lib/exchangeUtils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -24,7 +34,7 @@ export const TRACK_STEPS = [
   {
     key: "Processing",
     label: "Packing & Quality Check",
-    desc: "Your jewellery is being inspected, polished & packed carefully.",
+    desc: "Your saree weave is being inspected, folded & packed carefully.",
     icon: Package,
   },
   {
@@ -82,7 +92,7 @@ function formatTimelineDate(iso) {
 }
 
 export function OrderTracker({ order, onOrderChange }) {
-  const { cancelCustomerOrder } = useStore();
+  const { cancelCustomerOrder, customerExchanges, fetchOrderExchanges } = useStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedReason, setSelectedReason] = useState(CANCEL_REASONS[0]);
   const [customReason, setCustomReason] = useState("");
@@ -91,6 +101,19 @@ export function OrderTracker({ order, onOrderChange }) {
   const status = normalizeOrderStatus(order);
   const isCancelled = status === "Cancelled";
   const canCancel = status === "Pending" || status === "Processing";
+  const exchangeInfo = getExchangeWindowInfo(order);
+  const orderExchange = customerExchanges.find(
+    (ex) =>
+      String(ex.orderNumber || "").toUpperCase() ===
+      String(order?.orderId || "").toUpperCase()
+  );
+
+  useEffect(() => {
+    if (status === "Delivered" && order?.orderId) {
+      fetchOrderExchanges(order.orderId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, order?.orderId]);
 
   const activeIdx = TRACK_STEPS.findIndex((s) => s.key === status);
   const resolvedStepIdx = activeIdx >= 0 ? activeIdx : 0;
@@ -273,9 +296,14 @@ export function OrderTracker({ order, onOrderChange }) {
                       </p>
                     )}
 
-                    {isReached && idx > 0 && idx === resolvedStepIdx && order.updatedAt && (
+                    {isReached && idx > 0 && idx === resolvedStepIdx && (order.deliveredAt || order.updatedAt) && (
                       <p className="mt-1.5 text-[11px] font-medium text-[#8B5E0B]">
-                        Updated {formatTimelineDate(order.updatedAt)}
+                        {step.key === "Delivered" ? "Delivered " : "Updated "}
+                        {formatTimelineDate(
+                          step.key === "Delivered"
+                            ? order.deliveredAt || order.updatedAt
+                            : order.updatedAt
+                        )}
                       </p>
                     )}
 
@@ -381,6 +409,87 @@ export function OrderTracker({ order, onOrderChange }) {
                 </div>
               </div>
             )
+          ) : status === "Delivered" ? (
+            <div className="space-y-3">
+              {orderExchange ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B87D14]/60 bg-[#FAF7F2] px-4 py-3.5">
+                  <div className="space-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold text-foreground">
+                        {orderExchange.requestNumber}
+                      </span>
+                      {orderExchange.exchangeId && (
+                        <span className="rounded-md border border-[#B87D14]/60 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-[#8B5E0B]">
+                          {orderExchange.exchangeId}
+                        </span>
+                      )}
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getExchangeStatusBadgeClasses(
+                          orderExchange.status
+                        )}`}
+                      >
+                        {normalizeExchangeStatus(orderExchange.status)}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground">
+                      {isExchangeActionRequired(orderExchange) ? (
+                        <strong className="text-[#8B5E0B]">
+                          Reason verified by owner — please choose a replacement product (₹
+                          {Number(orderExchange.originalAmount || 0).toLocaleString("en-IN")} or above).
+                        </strong>
+                      ) : (
+                        <>
+                          Exchange requested for{" "}
+                          <strong>{orderExchange.productName}</strong> ({orderExchange.reason})
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <Link
+                    to={`/exchange/${encodeURIComponent(
+                      orderExchange.requestNumber || orderExchange._id
+                    )}`}
+                    className={theme.buttons.primary}
+                  >
+                    <ArrowLeftRight className="h-3.5 w-3.5" />
+                    <span>
+                      {isExchangeActionRequired(orderExchange)
+                        ? "Select Replacement Product"
+                        : "View Exchange Details"}
+                    </span>
+                  </Link>
+                </div>
+              ) : exchangeInfo.isEligible ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6D5B8] bg-[#FAF7F2] px-4 py-3.5">
+                  <div className="space-y-0.5 text-xs">
+                    <p className="font-semibold text-foreground">
+                      5-Day Product Exchange Available
+                    </p>
+                    <p className="text-muted-foreground">
+                      Delivered on {formatShortDate(exchangeInfo.deliveredAt)}. You can request an exchange until{" "}
+                      <strong className="text-[#8B5E0B]">
+                        {formatShortDate(exchangeInfo.expiresAt)}
+                      </strong>{" "}
+                      ({exchangeInfo.daysRemaining} day
+                      {exchangeInfo.daysRemaining > 1 ? "s" : ""} remaining).
+                    </p>
+                  </div>
+                  <Link
+                    to={`/exchange?order=${encodeURIComponent(order.orderId)}`}
+                    className={theme.buttons.primary}
+                  >
+                    <ArrowLeftRight className="h-3.5 w-3.5" />
+                    <span>Request Exchange</span>
+                  </Link>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Delivered on {formatShortDate(exchangeInfo.deliveredAt)}. The{" "}
+                  {EXCHANGE_WINDOW_DAYS}-day online exchange window expired on{" "}
+                  {formatShortDate(exchangeInfo.expiresAt)}.
+                </p>
+              )}
+            </div>
           ) : (
             <p className="text-xs text-muted-foreground">
               This order is already <strong>{status}</strong> and can no longer be cancelled online.

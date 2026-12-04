@@ -5,6 +5,27 @@ import { formatINR } from "@/data/products";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
+const COLOR_KEYWORD_MAP = [
+  [/maroon|crimson|burgundy|ruby|wine/i, "#7A1C24"],
+  [/emerald|peacock green|green|olive|sage/i, "#1D6A42"],
+  [/navy|indigo|midnight/i, "#1E2F5C"],
+  [/blue|sapphire|teal/i, "#1D568F"],
+  [/plum|purple|violet|magenta/i, "#6D286B"],
+  [/pink|rose|rani|coral/i, "#C22568"],
+  [/mustard|turmeric|saffron|yellow|gold/i, "#D49B27"],
+  [/ivory|cream|off-white|pearl|white|kasavu/i, "#EAE0CC"],
+  [/silver|grey|gray/i, "#9CA3AF"],
+  [/black|charcoal|obsidian/i, "#1E1B18"],
+];
+
+function resolveSwatchHex(name = "", explicitCode = null) {
+  if (explicitCode && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(explicitCode).trim())) {
+    return String(explicitCode).trim();
+  }
+  const match = COLOR_KEYWORD_MAP.find(([regex]) => regex.test(String(name)));
+  return match ? match[1] : "#B87D14";
+}
+
 export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
   const pId = product?.id || product?._id;
@@ -24,10 +45,13 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
   const colorsList = React.useMemo(() => {
     if (!product) return [];
     if (Array.isArray(product.colors) && product.colors.length > 0) {
-      return product.colors.map((c) => ({
-        name: c.name || c.code || '',
-        code: c.code || (c.name?.startsWith('#') ? c.name : null),
-      }));
+      return product.colors.map((c) => {
+        const name = c.name || c.code || '';
+        return {
+          name,
+          code: resolveSwatchHex(name, c.code),
+        };
+      });
     }
     if (product.color && typeof product.color === 'string') {
       return product.color
@@ -36,7 +60,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
         .filter(Boolean)
         .map((col) => ({
           name: col,
-          code: col.startsWith('#') ? col : null,
+          code: resolveSwatchHex(col, col.startsWith('#') ? col : null),
         }));
     }
     return [];
@@ -106,9 +130,9 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
           {product.name}
         </Link>
 
-        {/* Color Swatches */}
+        {/* Color Swatches (samples only, no color names) */}
         {colorsList.length > 0 && (
-          <div className="flex items-center gap-2 py-0.5">
+          <div className="flex items-center py-0.5">
             <div className="flex items-center -space-x-1 shrink-0">
               {colorsList.slice(0, 4).map((c, i) => (
                 <span
@@ -119,9 +143,6 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
                 />
               ))}
             </div>
-            <span className="text-[11px] text-muted-foreground truncate font-medium">
-              {colorsList.map((c) => c.name).join(', ')}
-            </span>
           </div>
         )}
 

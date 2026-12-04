@@ -20,8 +20,8 @@ export function TrackOrderPage() {
   const [trackedOrder, setTrackedOrder] = useState(() =>
     initialQuery
       ? customerOrders.find(
-          (o) => String(o.orderId).toUpperCase() === initialQuery.trim().toUpperCase()
-        ) || null
+        (o) => String(o.orderId).toUpperCase() === initialQuery.trim().toUpperCase()
+      ) || null
       : null
   );
   const [loading, setLoading] = useState(false);
@@ -98,9 +98,8 @@ export function TrackOrderPage() {
                   setErrorMsg("");
                 }}
                 placeholder="e.g. VK-12345678 or MF87654321"
-                className={`pl-9 font-mono uppercase ${
-                  errorMsg ? theme.forms.inputError : theme.forms.input
-                }`}
+                className={`pl-9 font-mono uppercase ${errorMsg ? theme.forms.inputError : theme.forms.input
+                  }`}
               />
             </div>
             <button
@@ -137,11 +136,10 @@ export function TrackOrderPage() {
                       setQueryId(ord.orderId);
                       runLookup(ord.orderId);
                     }}
-                    className={`rounded-full border px-3 py-1 text-xs font-mono transition-colors cursor-pointer ${
-                      trackedOrder?.orderId === ord.orderId
-                        ? "border-[#B87D14] bg-[#B87D14] text-white"
-                        : "border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] hover:border-[#B87D14]"
-                    }`}
+                    className={`rounded-full border px-3 py-1 text-xs font-mono transition-colors cursor-pointer ${trackedOrder?.orderId === ord.orderId
+                      ? "border-[#B87D14] bg-[#B87D14] text-white"
+                      : "border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] hover:border-[#B87D14]"
+                      }`}
                   >
                     {ord.orderId}
                   </button>

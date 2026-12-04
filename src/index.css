@@ -4,14 +4,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Heritage Handlooms / Madha Fancy — Black & Metallic Gold Design System
- * Palette aligned with the Black & Metallic Gold emblem logo:
+ * CF Handlooms — Black & Heritage Gold Design System
+ * Palette aligned with the CF Handlooms emblem logo & Saree Virtual Drape tones:
  * - Heritage Gold (Primary): #B87D14 — warm metallic gold
  * - Bright Gold (Accent):    #E5A922 — luminous metallic highlight
  * - Deep Gold (Shadow):      #8B5E0B — antique bronze-gold shade
  * - Foreground on Gold:      #FFFFFF — white
  * - Warm Ivory Background:   #FAF7F2 — soft parchment ivory
- * - Champagne Neutral:       #F5EFE4 — warm gold-tinted cream
+ * - Section Drape Neutral:   #F8F0E3 — soft warm champagne (matches Saree Virtual Drape #F4EAD6/55)
  */
 
 @theme inline {
@@ -71,14 +71,14 @@
   --primary: #B87D14;
   --primary-foreground: #FFFFFF;
 
-  /* Secondary: Warm Champagne Neutral */
-  --secondary: #F5EEDB;
+  /* Secondary: Soft Warm Champagne Neutral (aligned with Saree Virtual Drape) */
+  --secondary: #F8F0E3;
   --secondary-foreground: #12100D;
-  --muted: #F3EAD8;
+  --muted: #F4EAD6;
   --muted-foreground: #6E5D47;
 
   /* Accent: Light Cream Tint */
-  --accent: #F7F1E5;
+  --accent: #F8F0E3;
   --accent-foreground: #8B5E0B;
   --destructive: #B3261E;
   --destructive-foreground: #FFFFFF;
@@ -96,7 +96,7 @@
   --onyx: #12100D;
   --onyx-deep: #070604;
   --ivory: #FAF7F2;
-  --beige: #F5EEDB;
+  --beige: #F8F0E3;
 
   /* Aliases */
   --maroon: #B87D14;

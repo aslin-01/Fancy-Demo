@@ -6,62 +6,63 @@ import { theme } from "@/theme";
 const features = [
   {
     icon: Award,
-    title: "Authentic Craftsmanship",
-    text: "Every jewellery set is crafted with 1-gram micro gold covering, antique matte polish, and genuine temple kemp stones.",
+    title: "Authentic Loom Weaves",
+    text: "Genuine Arumanai handloom & powerloom sarees crafted with breathable yarns and rich tested zari borders.",
   },
   {
     icon: Sparkles,
-    title: "Guaranteed 1-Gram Polish",
-    text: "Long-lasting micro gold plating with rich South Indian gold luster and skin-friendly finish.",
+    title: "Wholesale & Retail Pricing",
+    text: "Direct textile mill pricing from ₹880 floral cottons and ₹1,250 Luxury Soft Silk to bulk boutique export packs.",
   },
   {
     icon: ShieldCheck,
-    title: "Secure Payments",
-    text: "Shop confidently with encrypted payments via UPI, Google Pay, cards, and net banking.",
+    title: "Secure Online Booking",
+    text: "Pay via UPI, cards, net banking, or book bulk retail & wholesale orders via WhatsApp catalog.",
   },
   {
     icon: Truck,
-    title: "Safe Express Delivery",
-    text: "All-India courier dispatch from Erode Fort with careful, protective velvet pouch packaging.",
+    title: "Delivery in 5 Days",
+    text: "Reliable 5-day doorstep delivery across India along with a clear 5-day exchange workflow.",
   },
 ];
 
 const testimonials = [
   {
     name: "Kavitha Suresh",
-    place: "Coimbatore",
-    text: "The bridal kemp combo set looked identical to 22k pure gold jewellery at my wedding muhurtham. Everyone gave compliments!",
+    place: "Kanyakumari",
+    text: "Ordered Luxury Soft Silk sarees at ₹1,250 from CF Handlooms Arumanai. Gorgeous weave finish and reached on time in 4 days!",
     rating: 5,
   },
   {
     name: "Divya Ramesh",
-    place: "Salem",
-    text: "Ordered daily wear bangles and jimikki earrings from Madha Fancy Erode. The micro gold shine has lasted brilliantly!",
+    place: "Tirunelveli",
+    text: "Loved their floral ivory saree (₹880) and cotton weaves. Light, breathable, and neat packaging for retail and gifting.",
     rating: 5,
   },
   {
     name: "Priya Sundaram",
     place: "Chennai",
-    text: "Super fast dispatch and incredible temple peacock craftsmanship on the choker and Kasu Malai. Outstanding quality!",
+    text: "Regular wholesale buyer from CF Handlooms. Honest quality across powerloom & Kanchipuram temple borders every single time.",
     rating: 5,
   },
 ];
 
 const galleryImages = [
-  "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1629224316810-9d8805b95e76?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=800&q=80",
+  "/sarees/floral-ivory.jpg",
+  "/sarees/soft-silk-stack.jpg",
+  "/sarees/mustard-temple.jpg",
+  "/sarees/navy-powerloom.jpg",
+  "/sarees/saree-maroon.jpg",
+  "/sarees/saree-emerald.jpg",
 ];
 
 export function Inspiration() {
   return (
     <div id="inspiration">
       {/* Why shop with us */}
-      <section className={theme.layout.sectionContainer}>
-        <SectionHeading eyebrow="Our Promise" title="Why Shop With Us" />
+      <section className="bg-[#FFFDF9] border-b border-[#E6D5B8]/60">
+        <div className={theme.layout.sectionContainer}>
+        <SectionHeading eyebrow="Our Promise" title="Why Choose CF Handlooms" />
         <div className={theme.layout.gridFeatures}>
           {features.map((f) => (
             <div
@@ -80,10 +81,11 @@ export function Inspiration() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       {/* Testimonials */}
-      <section className="bg-secondary/50">
+      <section className="bg-[#F8F0E3] border-b border-[#E6D5B8]/60">
         <div className={theme.layout.sectionContainer}>
           <SectionHeading eyebrow="Kind Words" title="What Our Customers Say" />
           <div className="grid gap-6 md:grid-cols-3">
@@ -112,21 +114,19 @@ export function Inspiration() {
               </figure>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Sample testimonials shown for demonstration.
-          </p>
         </div>
       </section>
 
       {/* Style Inspiration Gallery */}
-      <section className={theme.layout.sectionContainer}>
-        <SectionHeading eyebrow="Style Inspiration" title="Adorned in Royal Grace" />
+      <section className="bg-[#FFFDF9]">
+        <div className={theme.layout.sectionContainer}>
+        <SectionHeading eyebrow="@cfhandlooms" title="Woven in Heritage Grace" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {galleryImages.map((img, i) => (
             <div key={i} className="group overflow-hidden rounded-lg">
               <img
                 src={img}
-                alt={`Madha Fancy jewellery styling inspiration ${i + 1}`}
+                alt={`CF Handlooms saree collection ${i + 1}`}
                 loading="lazy"
                 width={1024}
                 height={1280}
@@ -134,6 +134,7 @@ export function Inspiration() {
               />
             </div>
           ))}
+        </div>
         </div>
       </section>
     </div>

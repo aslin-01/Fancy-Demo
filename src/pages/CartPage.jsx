@@ -104,10 +104,10 @@ export function CartPage() {
         </div>
         <h1 className={`mt-5 ${theme.typography.h1Page}`}>Your cart is empty</h1>
         <p className="mt-3 text-muted-foreground">
-          Discover our 1-Gram gold covering jewellery and find something you love.
+          Discover our handloom cotton, soft silk, floral organza, and bridal sarees.
         </p>
         <Link to="/shop" className={`mt-8 ${theme.buttons.primary}`}>
-          Shop Jewellery
+          Shop Sarees
         </Link>
       </div>
     );
@@ -128,7 +128,7 @@ export function CartPage() {
           Shopping Cart
         </h1>
         <p className="mt-2 text-sm text-[#6E5D47]">
-          Review your selected jewellery pieces before checkout
+          Review your selected sarees &amp; textiles before checkout
         </p>
       </section>
 
@@ -188,7 +188,7 @@ export function CartPage() {
                         {product.name}
                       </Link>
                       <p className="text-xs text-[#6E5D47]">
-                        {product.fabric || "1-Gram Micro Gold"} &bull; {product.category}
+                        {product.fabric || "Handloom Weave"} &bull; {product.category}
                       </p>
                       <div className="pt-1 space-y-0.5 text-xs text-[#6E5D47]">
                         <p className="flex items-center gap-2">

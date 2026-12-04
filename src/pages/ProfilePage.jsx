@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
+  ArrowLeftRight,
   ArrowRight,
   CheckCircle2,
   Edit3,
@@ -23,6 +24,13 @@ import {
   getStatusBadgeClasses,
   normalizeOrderStatus,
 } from "@/components/orders/OrderTracker";
+import {
+  formatShortDate,
+  getExchangeStatusBadgeClasses,
+  getExchangeWindowInfo,
+  isExchangeActionRequired,
+  normalizeExchangeStatus,
+} from "@/lib/exchangeUtils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -42,6 +50,9 @@ export function ProfilePage() {
     clearCustomerProfile,
     customerOrders,
     syncCustomerOrders,
+    customerExchanges,
+    fetchOrderExchanges,
+    syncCustomerExchanges,
     wishlist,
     products,
     cartCount,
@@ -68,6 +79,7 @@ export function ProfilePage() {
   useEffect(() => {
     if (activeTab === "orders" && customerOrders.length > 0) {
       syncCustomerOrders();
+      syncCustomerExchanges();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
@@ -401,7 +413,7 @@ export function ProfilePage() {
               </div>
 
               <p className="mt-4 text-xs text-muted-foreground leading-relaxed">
-                All orders placed on Madha Fancy will be delivered strictly to this address. Click <strong>Edit</strong> above whenever you want to update your details.
+                All orders placed on CF Handlooms will be delivered within 5 days strictly to this address. Click <strong>Edit</strong> above whenever you want to update your details.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
@@ -419,7 +431,7 @@ export function ProfilePage() {
                     className={`inline-flex items-center gap-2 ${theme.buttons.primary}`}
                   >
                     <ShoppingBag className="h-4 w-4" />
-                    <span>Shop Jewellery</span>
+                    <span>Shop Sarees</span>
                   </Link>
                 )}
 
@@ -456,9 +468,12 @@ export function ProfilePage() {
                   disabled={syncingOrders}
                   onClick={async () => {
                     setSyncingOrders(true);
-                    await syncCustomerOrders();
+                    await Promise.all([
+                      syncCustomerOrders(),
+                      syncCustomerExchanges(),
+                    ]);
                     setSyncingOrders(false);
-                    toast.success("Order statuses refreshed.");
+                    toast.success("Order & exchange statuses refreshed.");
                   }}
                   className={`inline-flex items-center gap-1.5 text-xs ${theme.buttons.secondarySm}`}
                 >
@@ -489,7 +504,7 @@ export function ProfilePage() {
                 to="/shop"
                 className={`mt-2 inline-flex ${theme.buttons.primary}`}
               >
-                Explore Jewellery
+                Explore Sarees
               </Link>
             </div>
           ) : (
@@ -504,12 +519,32 @@ export function ProfilePage() {
                   0,
                   TRACK_STEPS.findIndex((s) => s.key === liveStatus)
                 );
+                const exchangeInfo = getExchangeWindowInfo(order);
+                const orderExchange = customerExchanges.find(
+                  (ex) =>
+                    String(ex.orderNumber || "").toUpperCase() ===
+                    String(order.orderId || "").toUpperCase()
+                );
 
                 return (
-                  <Link
+                  <div
                     key={order.orderId}
-                    to={`/track-order?order=${encodeURIComponent(order.orderId)}`}
-                    className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B87D14] hover:shadow-[0_12px_30px_-14px_rgba(184,125,20,0.28)]"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      navigate(
+                        `/track-order?order=${encodeURIComponent(order.orderId)}`
+                      )
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        navigate(
+                          `/track-order?order=${encodeURIComponent(order.orderId)}`
+                        );
+                      }
+                    }}
+                    className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B87D14] hover:shadow-[0_12px_30px_-14px_rgba(184,125,20,0.28)] cursor-pointer"
                   >
                     <div className="space-y-4">
                       {/* Card Top: Order ID & Status */}
@@ -551,7 +586,7 @@ export function ProfilePage() {
                         )}
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-foreground truncate">
-                            {firstItem?.name || "Jewellery Order"}
+                            {firstItem?.name || "CF Handlooms Saree Order"}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
                             {totalQty} item{totalQty > 1 ? "s" : ""}
@@ -582,19 +617,78 @@ export function ProfilePage() {
                           </p>
                         </div>
                       )}
+
+                      {/* 5-Day Exchange Status / Window Info for Delivered Orders */}
+                      {orderExchange ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/80 px-3 py-2 text-[11px]">
+                          <span className="font-mono font-semibold text-foreground">
+                            {orderExchange.exchangeId || orderExchange.requestNumber}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getExchangeStatusBadgeClasses(
+                              orderExchange.status
+                            )}`}
+                          >
+                            {normalizeExchangeStatus(orderExchange.status)}
+                          </span>
+                        </div>
+                      ) : (
+                        exchangeInfo.isDelivered &&
+                        exchangeInfo.isEligible && (
+                          <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/50 px-3 py-1.5 text-[11px] text-emerald-800">
+                            Exchange open &bull; {exchangeInfo.daysRemaining} day
+                            {exchangeInfo.daysRemaining > 1 ? "s" : ""} left (until{" "}
+                            {formatShortDate(exchangeInfo.expiresAt)})
+                          </div>
+                        )
+                      )}
                     </div>
 
-                    {/* Card Footer: Price & Track CTA */}
-                    <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+                    {/* Card Footer: Price, Exchange CTA (5-day window), & Track CTA */}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                       <span className="text-base font-bold text-[#B87D14]">
                         {formatINR(order.totalAmount)}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground group-hover:text-[#B87D14] transition-colors">
-                        <span>Track Timeline</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
+                      <div className="flex items-center gap-2.5">
+                        {orderExchange ? (
+                          <Link
+                            to={`/exchange/${encodeURIComponent(
+                              orderExchange.requestNumber || orderExchange._id
+                            )}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${isExchangeActionRequired(orderExchange)
+                              ? "border-[#B87D14] bg-[#B87D14] text-white hover:bg-[#9E6910]"
+                              : "border-[#B87D14] bg-[#FAF7F2] text-[#8B5E0B] hover:bg-[#B87D14] hover:text-white"
+                              }`}
+                          >
+                            <ArrowLeftRight className="h-3 w-3" />
+                            <span>
+                              {isExchangeActionRequired(orderExchange)
+                                ? "Select Replacement"
+                                : "Exchange Details"}
+                            </span>
+                          </Link>
+                        ) : (
+                          exchangeInfo.isEligible && (
+                            <Link
+                              to={`/exchange?order=${encodeURIComponent(
+                                order.orderId
+                              )}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#B87D14] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#B87D14] hover:bg-[#B87D14] hover:text-white transition-colors"
+                            >
+                              <ArrowLeftRight className="h-3 w-3" />
+                              <span>Exchange</span>
+                            </Link>
+                          )
+                        )}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground group-hover:text-[#B87D14] transition-colors">
+                          <span>Track Timeline</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
                     </div>
-                  </Link>
+                  </div>
                 );
               })}
             </div>
@@ -612,13 +706,13 @@ export function ProfilePage() {
                 Your Wishlist is Empty
               </p>
               <p className="text-xs text-muted-foreground">
-                Tap the heart icon on any jewellery piece to save it here.
+                Tap the heart icon on any CF Handlooms saree to save it here.
               </p>
               <Link
                 to="/shop"
                 className={`mt-2 inline-flex ${theme.buttons.primary}`}
               >
-                Explore Jewellery
+                Explore Sarees
               </Link>
             </div>
           ) : (

@@ -97,7 +97,7 @@ function BrandQrIllustration({ total }) {
         Scan &amp; Pay {formatINR(total)}
       </p>
       <p className="text-[11px] text-muted-foreground font-mono">
-        madhafancy@icici
+        cfhandlooms@icici
       </p>
     </div>
   );

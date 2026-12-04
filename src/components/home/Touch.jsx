@@ -8,20 +8,20 @@ export function Touch() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (email) {
-      toast.success("Thank you for subscribing to Madha Fancy!");
+      toast.success("Thank you for subscribing to CF Handlooms updates!");
       setEmail("");
     }
   };
 
   return (
-    <section id="touch" className="bg-beige/60">
+    <section id="touch" className="bg-[#FFFDF9]">
       <div className={theme.layout.narrowContainer}>
         <p className={theme.typography.cursiveBanner}>Stay in Touch</p>
         <h2 className={`mt-2 ${theme.typography.h2Section}`}>
-          Join the Madha Fancy Family
+          Join the CF Handlooms Family
         </h2>
         <p className="mt-3 text-muted-foreground">
-          Be the first to explore new 1-gram gold arrivals, temple jewellery collections, and festive discounts.
+          Get first access to new Arumanai handloom &amp; powerloom drops, Luxury Soft Silk editions, and wholesale offers.
         </p>
         <form
           className="mx-auto mt-8 flex max-w-md overflow-hidden rounded-md border border-[#E6D5B8] bg-card shadow-xs transition-colors focus-within:border-[#B87D14]"

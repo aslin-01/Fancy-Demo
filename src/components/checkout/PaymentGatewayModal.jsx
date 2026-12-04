@@ -121,7 +121,7 @@ export function PaymentGatewayModal({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Madha Fancy Secure Gateway
+              CF Handlooms Secure Gateway
             </p>
             <h3 className="font-display text-xl font-semibold text-foreground truncate">
               {payment === "card" && `${cardNetwork} 3D Secure Verification`}
@@ -262,7 +262,7 @@ export function PaymentGatewayModal({
                   </div>
                   <p className="text-emerald-900">
                     Open <strong>{paymentState.upiApp}</strong> on your phone and approve the request from{" "}
-                    <strong>Madha Fancy</strong> to{" "}
+                    <strong>CF Handlooms</strong> to{" "}
                     <span className="font-mono font-semibold">{paymentState.upiId}</span>.
                   </p>
                 </div>
@@ -296,7 +296,7 @@ export function PaymentGatewayModal({
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <Lock className="h-3 w-3 text-[#B87D14]" />
-            <span>Encrypted Session &bull; Madha Fancy &amp; Gold Covering</span>
+            <span>Encrypted Session &bull; CF Handlooms Arumanai</span>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
