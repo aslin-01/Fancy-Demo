@@ -5,7 +5,7 @@ const Order = require('../models/Order');
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'cfhandlooms_super_secret_jwt_key_2026_luxury_secure',
+    process.env.JWT_SECRET || 'madhafancy_super_secret_jwt_key_2026_luxury_secure',
     { expiresIn: '30d' }
   );
 };
@@ -25,7 +25,7 @@ const registerUser = async (req, res) => {
     const user = await User.create({
       name,
       email,
-      password: password || 'cfhandlooms2026',
+      password: password || 'madhafancy2026',
       role: role || 'Authorized Customer',
       phone: phone || '',
       canAccessWebsite: true,
@@ -62,7 +62,7 @@ const loginUser = async (req, res) => {
 
     const trimmedEmail = email.toLowerCase().trim();
     let user = await User.findOne({ email: trimmedEmail }).select('+password');
-    if (!user && trimmedEmail === 'admin@cfhandlooms.com') {
+    if (!user && trimmedEmail === 'admin@madhafancy.com') {
       user = await User.findOne({ role: /admin/i }).select('+password');
     }
 
@@ -251,7 +251,7 @@ const createAuthorizedUser = async (req, res) => {
       status: status || 'Active',
       canAccessWebsite: canAccessWebsite !== false,
       allowedPages: allowedPages || ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'hero-banner', 'offers', 'user-access'],
-      password: 'cfhandlooms2026',
+      password: 'madhafancy2026',
     });
 
     res.status(201).json({

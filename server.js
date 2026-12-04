@@ -52,7 +52,7 @@ app.get('/api/health', (req, res) => {
     databaseHost: mongoose.connection.host,
     databaseName: mongoose.connection.name,
     timestamp: new Date(),
-    service: 'CF Handlooms E-Commerce Backend API',
+    service: 'Madha Fancy E-Commerce Backend API',
     uptime: process.uptime(),
   });
 });

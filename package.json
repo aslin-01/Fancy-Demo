@@ -1,7 +1,7 @@
 {
-  "name": "cfhandlooms-ecommerce-backend",
+  "name": "madhafancy-ecommerce-backend",
   "version": "1.0.0",
-  "description": "REST API backend for CF Handlooms Sarees e-commerce store & admin panel",
+  "description": "REST API backend for Madha Fancy 1-Gram Gold Covering & Bridal Jewellery store & admin panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

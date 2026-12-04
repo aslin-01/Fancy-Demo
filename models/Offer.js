@@ -62,7 +62,7 @@ const offerSchema = new mongoose.Schema(
     },
     terms: {
       type: String,
-      default: 'Applicable on select authentic handwoven sarees. Cannot be clubbed with other promotional codes.',
+      default: 'Applicable on select authentic 1-gram gold covering jewellery. Cannot be clubbed with other promotional codes.',
       trim: true,
     },
     category: {

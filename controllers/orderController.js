@@ -16,6 +16,8 @@ const createOrder = async (req, res) => {
       shippingFee,
       totalAmount,
       paymentMethod,
+      paymentStatus,
+      notes,
     } = req.body;
 
     if (!items || items.length === 0) {
@@ -37,8 +39,14 @@ const createOrder = async (req, res) => {
       shippingFee: Number(shippingFee || 0),
       totalAmount: Number(totalAmount),
       paymentMethod: paymentMethod || 'upi',
-      paymentStatus: paymentMethod === 'cod' ? 'Pending' : 'Paid',
+      paymentStatus:
+        paymentStatus && ['Pending', 'Paid', 'Failed', 'Refunded'].includes(paymentStatus)
+          ? paymentStatus
+          : paymentMethod === 'cod'
+            ? 'Pending'
+            : 'Paid',
       orderStatus: 'Pending',
+      notes: notes || '',
     });
 
     // Optionally decrement stock
@@ -139,6 +147,69 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// @desc    Cancel an order (Customer / Admin) if not shipped or delivered
+// @route   PUT /api/orders/:id/cancel
+// @access  Public / Private
+const cancelOrder = async (req, res) => {
+  try {
+    let order;
+    if (req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      order = await Order.findById(req.params.id);
+    }
+    if (!order) {
+      order = await Order.findOne({ orderNumber: req.params.id.toUpperCase() });
+    }
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (['Shipped', 'Delivered'].includes(order.orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: `Order cannot be cancelled because it is already ${order.orderStatus}.`,
+      });
+    }
+
+    if (order.orderStatus === 'Cancelled') {
+      return res.status(400).json({
+        success: false,
+        message: 'Order is already cancelled.',
+      });
+    }
+
+    const reason = String(req.body?.reason || '').trim();
+    order.orderStatus = 'Cancelled';
+    if (order.paymentStatus === 'Paid') {
+      order.paymentStatus = 'Refunded';
+    }
+    if (reason) {
+      order.notes = order.notes
+        ? `${order.notes} | Cancelled: ${reason}`
+        : `Cancelled: ${reason}`;
+    }
+
+    // Restore product stock if product ObjectIds were stored
+    for (const item of order.items || []) {
+      if (item.product) {
+        await Product.findByIdAndUpdate(item.product, {
+          $inc: { stockCount: item.qty || 1 },
+        });
+      }
+    }
+
+    const updatedOrder = await order.save();
+
+    res.json({
+      success: true,
+      data: updatedOrder,
+      message: 'Order cancelled successfully',
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Get logged in user orders
 // @route   GET /api/orders/myorders
 // @access  Private
@@ -158,5 +229,6 @@ module.exports = {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  cancelOrder,
   getMyOrders,
 };

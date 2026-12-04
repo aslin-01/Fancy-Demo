@@ -12,45 +12,29 @@ const slugify = (text) =>
     .replace(/\-\-+/g, '-');
 
 const DEFAULT_CATEGORIES = [
-  'Kanchipuram Silk',
-  'Banarasi Silk',
-  'Tussar Silk',
-  'Chanderi Silk',
-  'Organza Silk',
-  'Georgette Saree',
-  'Linen Saree',
-  'Cotton Silk',
-  'Designer Sarees',
-  'Bridal Silk',
-  'Party Wear',
+  'Bridal Sets',
+  'Harams & Long Chains',
+  'Necklaces & Chokers',
+  'Bangles & Kadas',
+  'Earrings & Jhumkas',
+  'Hip Belts & Hair Ornaments',
 ];
 
 const DEFAULT_FABRICS = [
-  'Pure Mulberry Silk',
-  'Kanchipuram Silk',
-  'Banarasi Silk',
-  'Tussar Silk',
-  'Chanderi Silk',
-  'Organza Silk',
-  'Georgette',
-  'Linen Silk',
-  'Raw Silk',
-  'Cotton Silk',
-  'Crepe Silk',
+  '1-Gram Micro Gold Plated',
+  'Antique Matte Finish',
+  'Kemp Ruby & Emerald',
+  'American Diamond (AD)',
+  'High-Gold Polish',
+  'Copper Base Alloy',
 ];
 
 const DEFAULT_OCCASIONS = [
-  'Festive',
-  'Wedding',
-  'Bridal',
-  'Party Wear',
-  'Reception',
-  'Pooja / Traditional',
-  'Casual Wear',
-  'Cocktail',
-  'Formal Event',
-  'Engagement',
-  'Temple Visit',
+  'Bridal & Wedding',
+  'Temple & Festive',
+  'Reception & Party',
+  'Daily & Office Wear',
+  'Bharatanatyam / Classical',
 ];
 
 // ----------------- CATEGORIES -----------------
@@ -61,7 +45,7 @@ const getCategories = async (req, res) => {
       const seedData = DEFAULT_CATEGORIES.map((name) => ({
         name,
         slug: slugify(name),
-        description: `CF Handlooms collection of ${name} sarees`,
+        description: `Madha Fancy collection of ${name} jewellery`,
       }));
       await Category.insertMany(seedData).catch(() => {});
       dbCategories = await Category.find().sort({ name: 1 });
