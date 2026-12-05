@@ -482,10 +482,10 @@ export function ReturnsPage({ onNotify }) {
   const {
     currentPage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     paginatedItems: paginatedRequests,
-    startItem,
-    endItem,
   } = usePagination(filtered, 10);
 
   const handleUpdateStatus = async (id, status, adminNotes = '', extraFields = {}) => {
@@ -716,25 +716,18 @@ export function ReturnsPage({ onNotify }) {
               </tbody>
             </table>
           </div>
-
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filtered.length}
-          startItem={startItem}
-          endItem={endItem}
-          onPageChange={setCurrentPage}
-          itemLabel="exchange requests"
-          rightMeta={
-            pending > 0 ? (
-              <span className="text-xs text-amber-700 font-semibold">
-                • {pending} pending review
-              </span>
-            ) : null
-          }
-        />
         </div>
       </div>
+
+      {/* External Pagination */}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filtered.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

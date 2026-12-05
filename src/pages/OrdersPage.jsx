@@ -49,10 +49,10 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
   const {
     currentPage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     paginatedItems: paginatedOrders,
-    startItem,
-    endItem,
   } = usePagination(filteredOrders, 10);
 
   const handleStatusChange = async (orderId, newStatus) => {
@@ -254,25 +254,18 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
               </tbody>
             </table>
           </div>
-
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredOrders.length}
-            startItem={startItem}
-            endItem={endItem}
-            onPageChange={setCurrentPage}
-            itemLabel="orders"
-            rightMeta={
-              pendingCount > 0 ? (
-                <span className="text-xs font-semibold text-amber-700">
-                  • {pendingCount} awaiting fulfillment
-                </span>
-              ) : null
-            }
-          />
         </div>
       </div>
+
+      {/* External Pagination */}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filteredOrders.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 };

@@ -1,25 +1,48 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../services/api';
 
 const AuthContext = createContext(null);
 
+const clearSessionAuth = () => {
+  sessionStorage.removeItem('cf_admin_token');
+  sessionStorage.removeItem('cf_admin_user');
+  sessionStorage.removeItem('cf_admin_tab_id');
+  localStorage.clear();
+};
+
+const isDuplicateTabSession = () => {
+  const tabId = sessionStorage.getItem('cf_admin_tab_id');
+  return !tabId || window.name !== `cf_tab:${tabId}`;
+};
+
 export const AuthProvider = ({ children }) => {
+  const instanceIdRef = useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('vk_admin_user');
+      // Ensure localStorage stays completely empty
+      localStorage.clear();
+      if (isDuplicateTabSession()) {
+        clearSessionAuth();
+        return null;
+      }
+      const saved = sessionStorage.getItem('cf_admin_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('vk_admin_token') || '');
+  const [token, setToken] = useState(() => {
+    if (isDuplicateTabSession()) return '';
+    return sessionStorage.getItem('cf_admin_token') || '';
+  });
   const [backendOnline, setBackendOnline] = useState(true);
 
   const logout = useCallback(() => {
     setUser(null);
     setToken('');
-    localStorage.removeItem('vk_admin_token');
-    localStorage.removeItem('vk_admin_user');
+    clearSessionAuth();
+    window.name = '';
   }, []);
 
   useEffect(() => {
@@ -48,26 +71,78 @@ export const AuthProvider = ({ children }) => {
     };
     window.addEventListener('auth:unauthorized', handleUnauthorized);
 
+    // Block duplicated tabs: if another live tab already owns this tabId, force login page
+    let channel = null;
+    const currentTabId = sessionStorage.getItem('cf_admin_tab_id');
+    if (token && currentTabId && typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('cf_admin_tab_guard');
+      channel.onmessage = (event) => {
+        const msg = event.data || {};
+        if (
+          msg.type === 'TAB_PING' &&
+          msg.tabId === currentTabId &&
+          msg.instanceId !== instanceIdRef.current
+        ) {
+          channel.postMessage({
+            type: 'TAB_EXISTS',
+            tabId: currentTabId,
+            targetInstanceId: msg.instanceId,
+          });
+        } else if (
+          msg.type === 'TAB_EXISTS' &&
+          msg.tabId === currentTabId &&
+          msg.targetInstanceId === instanceIdRef.current
+        ) {
+          logout();
+        }
+      };
+      channel.postMessage({
+        type: 'TAB_PING',
+        tabId: currentTabId,
+        instanceId: instanceIdRef.current,
+      });
+    }
+
     return () => {
       clearInterval(interval);
       window.removeEventListener('auth:unauthorized', handleUnauthorized);
+      if (channel) channel.close();
     };
   }, [token, logout]);
+
+  const completeAuth = useCallback((userData) => {
+    const tabId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.name = `cf_tab:${tabId}`;
+    sessionStorage.setItem('cf_admin_tab_id', tabId);
+    sessionStorage.setItem('cf_admin_token', userData.token);
+    sessionStorage.setItem('cf_admin_user', JSON.stringify(userData));
+    setUser(userData);
+    setToken(userData.token);
+    return userData;
+  }, []);
 
   const login = async (email, password) => {
     const res = await api.login(email, password);
     if (res.success && res.data) {
-      setUser(res.data);
-      setToken(res.data.token);
-      localStorage.setItem('vk_admin_token', res.data.token);
-      localStorage.setItem('vk_admin_user', JSON.stringify(res.data));
-      return res.data;
+      return completeAuth(res.data);
     }
     throw new Error('Invalid response from server');
   };
 
-  const quickAdminLogin = async () => {
-    return await login('admin@cfhandlooms.com', 'admin123');
+  const otpLogin = async (email, otp) => {
+    const res = await api.adminOtpLogin(email, otp);
+    if (res.success && res.data) {
+      return completeAuth(res.data);
+    }
+    throw new Error('OTP login failed');
+  };
+
+  const verifyOtpAndSetPassword = async (email, otp, password) => {
+    const res = await api.adminVerifyOtpAndSetPassword({ email, otp, password });
+    if (res.success && res.data) {
+      return completeAuth(res.data);
+    }
+    throw new Error('Verification failed');
   };
 
   return (
@@ -78,7 +153,8 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!token && !!user,
         backendOnline,
         login,
-        quickAdminLogin,
+        otpLogin,
+        verifyOtpAndSetPassword,
         logout,
       }}
     >

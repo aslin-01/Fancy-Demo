@@ -201,6 +201,10 @@ export const theme = {
       "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E6D5B8] bg-white hover:border-[#B87D14] hover:bg-[#FAF7F2] text-[#6E5D47] hover:text-[#8B5E0B] transition-colors cursor-pointer",
     iconCircle:
       "inline-flex items-center justify-center w-7 h-7 rounded-full border border-[#E6D5B8] bg-white hover:border-[#B87D14] hover:bg-[#FAF7F2] text-[#6E5D47] hover:text-[#8B5E0B] transition-colors cursor-pointer",
+    iconCircleToggleActive:
+      "inline-flex items-center justify-center w-7 h-7 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-100 transition-colors cursor-pointer",
+    iconCircleDanger:
+      "inline-flex items-center justify-center w-7 h-7 rounded-full border border-red-300 bg-red-50 hover:border-red-500 hover:bg-red-100 text-red-800 hover:text-red-900 transition-colors cursor-pointer",
     iconDanger:
       "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E6D5B8] bg-white hover:border-rose-400 hover:bg-rose-50 text-[#6E5D47] hover:text-rose-600 transition-colors cursor-pointer",
     outlineGoldMd:
@@ -398,14 +402,14 @@ export const theme = {
   sidebar: {
     container:
       "w-64 shrink-0 bg-[#FFFFFF] text-[#12100D] flex flex-col justify-between border-r border-[#E6D5B8] select-none h-screen sticky top-0 z-30",
-    brandBox: "p-3 border-b border-[#E6D5B8] bg-[#F5EEDB]",
-    brandRow: "flex items-center gap-3",
+    brandBox: "h-14 px-3 flex items-center border-b border-[#E6D5B8] bg-[#F5EEDB]",
+    brandRow: "flex items-center gap-2.5 w-full",
     brandLogo:
-      "h-10 w-10 object-contain rounded-lg bg-[#12100D] border border-[#B87D14]/40 shrink-0",
+      "h-9 w-9 object-contain rounded-lg bg-[#12100D] border border-[#B87D14]/40 shrink-0",
     brandTextWrap: "min-w-0 flex-1 overflow-visible",
     brandTitleRow: "flex items-center gap-2 overflow-visible",
     brandTitle:
-      "font-display font-semibold text-2xl leading-normal text-[#8B5E0B] tracking-wide whitespace-nowrap overflow-visible",
+      "font-['Cormorant_Garamond',serif] font-bold text-[22px] leading-none bg-gradient-to-r from-[#6E4907] via-[#B87D14] to-[#8B5E0B] bg-clip-text text-transparent tracking-[0.05em] whitespace-nowrap overflow-visible",
     nav: "px-3 py-2 space-y-1.5",
     menuHeading:
       "px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6E5D47]",
@@ -421,8 +425,8 @@ export const theme = {
     badgeBase: "text-[10px] px-2 py-0.5 rounded-full font-bold transition-colors",
     badgeActive: "bg-[#F7F1E5] text-[#8B5E0B] border border-[#E6D5B8]",
     badgeIdle: "bg-[#F5EEDB] text-[#8B5E0B] border border-[#E6D5B8]",
-    footer: "p-4 border-t border-[#E6D5B8] bg-[#F5EEDB]",
-    profileRow: "flex items-center gap-3 pt-1 px-1",
+    footer: "h-14 px-3 flex items-center border-t border-[#E6D5B8] bg-[#F5EEDB]",
+    profileRow: "flex items-center gap-2.5 w-full",
     avatar:
       "w-8 h-8 rounded-full bg-white border border-[#8B5E0B] flex items-center justify-center text-xs font-bold text-[#8B5E0B]",
     profileInfo: "flex-1 min-w-0",

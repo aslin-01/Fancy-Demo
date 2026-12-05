@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -6,11 +7,16 @@ import {
   RotateCcw,
   AlertTriangle,
   Tv,
-  Tag
+  Tag,
+  LogOut,
+  Users,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { theme } from '../theme';
 
-export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, returnsCount, lowStockCount, allowedPages }) {
+export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, returnsCount, lowStockCount, allowedPages, user, onLogout }) {
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const navItems = [
     {
       id: 'dashboard',
@@ -55,6 +61,12 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       badge: 'Deals',
     },
     {
+      id: 'users',
+      label: 'Users',
+      icon: Users,
+      badge: null,
+    },
+    {
       id: 'user-access',
       label: 'User Access',
       icon: ShieldCheck,
@@ -67,31 +79,54 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
     : navItems;
 
   return (
-    <aside className={theme.sidebar.container}>
+    <aside
+      className={`${theme.sidebar.container} relative transition-all duration-200 ${
+        isCollapsed ? '!w-[72px]' : 'w-64'
+      }`}
+    >
+      {/* Collapse / Expand Toggle Button on border, aligned with Main Menu */}
+      <button
+        type="button"
+        onClick={() => setIsCollapsed((prev) => !prev)}
+        title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        className="absolute -right-3 top-[68px] z-40 w-6 h-6 rounded-full bg-white border border-[#E6D5B8] shadow-sm text-[#8B5E0B] hover:bg-[#FAF7F2] hover:border-[#B87D14] flex items-center justify-center transition-colors cursor-pointer"
+      >
+        {isCollapsed ? (
+          <ChevronRight className="w-3.5 h-3.5" />
+        ) : (
+          <ChevronLeft className="w-3.5 h-3.5" />
+        )}
+      </button>
+
       {/* Brand Header */}
       <div>
-        <div className={theme.sidebar.brandBox}>
-          <div className={theme.sidebar.brandRow}>
+        <div className={`${theme.sidebar.brandBox} ${isCollapsed ? 'justify-center px-2' : ''}`}>
+          <div className={`${theme.sidebar.brandRow} ${isCollapsed ? 'justify-center' : ''}`}>
             <img
               src="/brand-logo-1.jpg"
               alt="CF Handlooms Official Logo"
               className={theme.sidebar.brandLogo}
             />
-            <div className={theme.sidebar.brandTextWrap}>
-              <div className={theme.sidebar.brandTitleRow}>
-                <span className={theme.sidebar.brandTitle}>
-                  CF Handlooms
-                </span>
+            {!isCollapsed && (
+              <div className={theme.sidebar.brandTextWrap}>
+                <div className={theme.sidebar.brandTitleRow}>
+                  <span className={theme.sidebar.brandTitle}>
+                    CF Handlooms
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
         {/* Navigation Items */}
         <nav className={theme.sidebar.nav}>
-          <div className={theme.sidebar.menuHeading}>
-            Main Menu
-          </div>
+          {!isCollapsed && (
+            <div className={theme.sidebar.menuHeading}>
+              Main Menu
+            </div>
+          )}
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id || (item.id === 'products' && activeTab === 'add-product');
@@ -99,9 +134,10 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
+                title={isCollapsed ? item.label : undefined}
                 className={`${theme.sidebar.itemBase} ${
                   isActive ? theme.sidebar.itemActive : theme.sidebar.itemIdle
-                }`}
+                } ${isCollapsed ? 'justify-center !px-0' : ''}`}
               >
                 <div className={theme.sidebar.itemLabelGroup}>
                   <Icon
@@ -109,9 +145,9 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
                       isActive ? theme.sidebar.iconActive : theme.sidebar.iconIdle
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {!isCollapsed && <span>{item.label}</span>}
                 </div>
-                {item.badge && (
+                {!isCollapsed && item.badge !== null && item.badge !== undefined && item.badge !== '' && (
                   <span
                     className={`${theme.sidebar.badgeBase} ${
                       isActive ? theme.sidebar.badgeActive : theme.sidebar.badgeIdle
@@ -127,16 +163,30 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       </div>
 
       {/* Bottom Footer Section: User Profile */}
-      <div className={theme.sidebar.footer}>
+      <div className={`${theme.sidebar.footer} ${isCollapsed ? 'justify-center px-2' : ''}`}>
         {/* User Access Identity Badge */}
-        <div className={theme.sidebar.profileRow}>
-          <div className={theme.sidebar.avatar}>
-            SA
+        <div className={`${theme.sidebar.profileRow} ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
+            <div className={`${theme.sidebar.avatar} shrink-0`} title={isCollapsed ? user?.name || 'Admin' : undefined}>
+              {(user?.name || 'CF').substring(0, 2).toUpperCase()}
+            </div>
+            {!isCollapsed && (
+              <div className={theme.sidebar.profileInfo}>
+                <p className={theme.sidebar.profileName}>{user?.name || 'Admin'}</p>
+                <p className={theme.sidebar.profileRole}>{user?.role || 'CF Handlooms'}</p>
+              </div>
+            )}
           </div>
-          <div className={theme.sidebar.profileInfo}>
-            <p className={theme.sidebar.profileName}>Super Admin</p>
-            <p className={theme.sidebar.profileRole}>CF Handlooms</p>
-          </div>
+          {!isCollapsed && onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="p-1.5 rounded-lg border border-[#E6D5B8] bg-white hover:border-rose-300 hover:bg-rose-50 text-[#6E5D47] hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+              title="Sign Out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
     </aside>

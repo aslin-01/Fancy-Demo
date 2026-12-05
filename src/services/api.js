@@ -2,7 +2,7 @@ export const API_BASE = 'http://localhost:5000/api';
 export const STORE_URL = 'http://localhost:3000';
 
 const getHeaders = () => {
-  const token = localStorage.getItem('mf_admin_token') || localStorage.getItem('vk_admin_token') || localStorage.getItem('cf_admin_token');
+  const token = sessionStorage.getItem('cf_admin_token');
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -442,5 +442,67 @@ export const api = {
       headers: getHeaders(),
     });
     return handleResponse(res, 'Failed to reset offers');
+  },
+
+  // ── Admin Login, Gmail OTP & Password Setup ────────────────────────────────
+  async login(email, password) {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ email, password }),
+    });
+    return handleResponse(res, 'Invalid email or password');
+  },
+
+  async getProfile() {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(res, 'Session expired');
+  },
+
+  async adminCheckEmail(email) {
+    const res = await fetch(`${API_BASE}/auth/admin-check-email`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(res, 'Email not registered in User Access');
+  },
+
+  async adminSendOtp(email) {
+    const res = await fetch(`${API_BASE}/auth/admin-send-otp`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(res, 'Failed to send OTP');
+  },
+
+  async adminOtpLogin(email, otp) {
+    const res = await fetch(`${API_BASE}/auth/admin-otp-login`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ email, otp }),
+    });
+    return handleResponse(res, 'Invalid or expired OTP');
+  },
+
+  async adminVerifyOtp(email, otp) {
+    const res = await fetch(`${API_BASE}/auth/admin-verify-otp`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ email, otp }),
+    });
+    return handleResponse(res, 'Invalid or expired OTP');
+  },
+
+  async adminVerifyOtpAndSetPassword(payload) {
+    const res = await fetch(`${API_BASE}/auth/admin-verify-otp-set-password`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return handleResponse(res, 'Failed to verify OTP and set password');
   },
 };

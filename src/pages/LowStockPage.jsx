@@ -111,10 +111,10 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh }) {
   const {
     currentPage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     paginatedItems: paginatedAlerts,
-    startItem,
-    endItem,
   } = usePagination(filtered, 10);
 
   return (
@@ -323,20 +323,21 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh }) {
                 </tbody>
               </table>
             </div>
-
-            {/* Table Footer */}
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={filtered.length}
-              startItem={startItem}
-              endItem={endItem}
-              onPageChange={setCurrentPage}
-              itemLabel="low-stock alerts"
-            />
           </div>
         )}
       </div>
+
+      {/* External Pagination */}
+      {filtered.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
 
       {/* Product Full Details Modal */}
       {viewingProduct && (

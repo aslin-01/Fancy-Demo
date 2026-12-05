@@ -7,8 +7,10 @@ import {
   Mail,
   Check,
   X,
-  Edit3,
+  SquarePen,
   Trash2,
+  ToggleLeft,
+  ToggleRight,
   ShieldAlert,
   Search,
   CheckCircle2,
@@ -28,6 +30,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
+import { CustomDropdown } from './CustomDropdown';
 import { Pagination, usePagination } from './Pagination';
 import { theme } from '../theme';
 
@@ -39,64 +42,46 @@ export const SIDEBAR_MODULES = [
   { id: 'orders',      label: 'Orders',      icon: PackageCheck,    desc: 'Customer orders tracking & fulfillment' },
   { id: 'returns',     label: 'Exchange',    icon: RotateCcw,       desc: 'Customer replacement & exchange requests' },
   { id: 'hero-banner', label: 'Hero Banner', icon: Tv,              desc: 'Homepage hero slider & advertisements' },
-  { id: 'offers',      label: 'Offers',      icon: Tag,             desc: 'Storefront promotional deals & coupons' },
+  { id: 'offers',      label: 'Offers',      icon: Tag,             desc: 'Storefront promotional deals & clearance' },
+  { id: 'users',       label: 'Users',       icon: Users,           desc: 'Registered customers & order history' },
   { id: 'user-access', label: 'User Access', icon: ShieldCheck,     desc: 'User management, roles & permissions' },
 ];
 
 const ALL_MODULE_IDS = SIDEBAR_MODULES.map((m) => m.id);
 
-// Base standard role options
-const INITIAL_ROLES = ['Store Admin', 'Store Manager', 'Catalog Editor', 'Support Staff', 'Authorized Customer'];
-
 export function UserAccessView() {
-  // ── 1. Users state: Loaded from localStorage or API (NO hardcoded fake users) ──
-  const [users, setUsers] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mf_user_access_list') || localStorage.getItem('cf_user_access_list');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // ── 1. Users state: Loaded strictly from backend API (NO localStorage) ──
+  const [users, setUsers] = useState([]);
 
-  // ── 2. Roles state: Dynamic with user generation ──
-  const [roles, setRoles] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mf_user_roles') || localStorage.getItem('cf_user_roles');
-      return saved ? JSON.parse(saved) : INITIAL_ROLES;
-    } catch {
-      return INITIAL_ROLES;
-    }
-  });
+  // ── 2. Roles state: Strictly user-generated custom roles in memory ──
+  const [roles, setRoles] = useState([]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [roleFilter, setRoleFilter] = useState('All');
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'form'
   const [editingUser, setEditingUser] = useState(null);
 
-  // Inline role generator state inside modal
+  // Inline role generator state
   const [isGeneratingRole, setIsGeneratingRole] = useState(false);
   const [newRoleInput, setNewRoleInput] = useState('');
 
-  // Save users to state and localStorage
+  // Save users to React state (no localStorage)
   const saveUsers = (newUsers) => {
     setUsers(newUsers);
-    localStorage.setItem('mf_user_access_list', JSON.stringify(newUsers));
-
-    // Save allowed emails list for storefront validation
-    const allowedEmails = newUsers
-      .filter((u) => u.status === 'Active' && u.canAccessWebsite !== false)
-      .map((u) => u.email.toLowerCase().trim());
-    localStorage.setItem('mf_allowed_emails', JSON.stringify(allowedEmails));
+    const derivedRoles = Array.from(
+      new Set(newUsers.map((u) => u.role).filter(Boolean))
+    );
+    if (derivedRoles.length > 0) {
+      setRoles((prev) => Array.from(new Set([...prev, ...derivedRoles])));
+    }
     window.dispatchEvent(new Event('mf_user_access_updated'));
     window.dispatchEvent(new Event('cf_user_access_updated'));
   };
 
-  // Save roles
+  // Save custom roles in React state (no localStorage)
   const saveRoles = (newRoles) => {
     setRoles(newRoles);
-    localStorage.setItem('mf_user_roles', JSON.stringify(newRoles));
   };
 
   // Sync users from backend API if online
@@ -104,7 +89,7 @@ export function UserAccessView() {
     async function fetchUsers() {
       try {
         const res = await api.getAuthorizedUsers();
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        if (res.success && Array.isArray(res.data)) {
           saveUsers(res.data);
         }
       } catch {
@@ -115,27 +100,28 @@ export function UserAccessView() {
   }, []);
 
   // Form State
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    role: 'Store Manager',
+    role: '',
     allowedPages: ALL_MODULE_IDS,
     canAccessWebsite: true,
     status: 'Active',
   });
 
   const openAddModal = (user = null) => {
-    setIsGeneratingRole(false);
     setNewRoleInput('');
 
     if (user) {
       setEditingUser(user);
+      setIsGeneratingRole(false);
       setFormData({
         name: user.name,
         email: user.email,
         phone: user.phone || '',
-        role: user.role || roles[0] || 'Store Manager',
+        role: user.role || roles[0] || '',
         allowedPages: Array.isArray(user.allowedPages) && user.allowedPages.length > 0
           ? user.allowedPages
           : ALL_MODULE_IDS,
@@ -144,17 +130,19 @@ export function UserAccessView() {
       });
     } else {
       setEditingUser(null);
+      setIsGeneratingRole(roles.length === 0);
       setFormData({
         name: '',
         email: '',
         phone: '',
-        role: roles[0] || 'Store Manager',
+        role: roles[0] || '',
         allowedPages: ALL_MODULE_IDS,
         canAccessWebsite: true,
         status: 'Active',
       });
     }
-    setIsAddModalOpen(true);
+    setViewMode('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Handle generating a new role on the fly
@@ -202,6 +190,11 @@ export function UserAccessView() {
 
     if (!cleanName || !cleanEmail) {
       alert('Please provide both Full Name and Email Address.');
+      return;
+    }
+
+    if (!formData.role || !formData.role.trim()) {
+      alert('Please generate or select a role for this user.');
       return;
     }
 
@@ -255,7 +248,8 @@ export function UserAccessView() {
       api.createAuthorizedUser(newUser).catch(() => {});
     }
 
-    setIsAddModalOpen(false);
+    setViewMode('list');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Toggle user status (Active / Suspended)
@@ -284,16 +278,20 @@ export function UserAccessView() {
     }
   };
 
-  // Delete user
+  // Delete user (opens confirmation modal)
   const handleDeleteUser = (user) => {
-    if (confirm(`Are you sure you want to delete user "${user.name}" (${user.email})?`)) {
-      const updated = users.filter((u) => u.id !== user.id && u.email !== user.email);
-      saveUsers(updated);
+    setDeleteTarget(user);
+  };
 
-      if (user.id && !user.id.startsWith('auth-')) {
-        api.deleteAuthorizedUser(user.id).catch(() => {});
-      }
+  const handleConfirmDeleteUser = () => {
+    if (!deleteTarget) return;
+    const updated = users.filter((u) => u.id !== deleteTarget.id && u.email !== deleteTarget.email);
+    saveUsers(updated);
+
+    if (deleteTarget.id && !deleteTarget.id.startsWith('auth-')) {
+      api.deleteAuthorizedUser(deleteTarget.id).catch(() => {});
     }
+    setDeleteTarget(null);
   };
 
   // Filtered users
@@ -322,78 +320,282 @@ export function UserAccessView() {
   const {
     currentPage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     paginatedItems: paginatedUsers,
-    startItem,
-    endItem,
   } = usePagination(filteredUsers, 10);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // VIEW 1: FULL-PAGE CREATE / EDIT AUTHORIZED USER FORM
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (viewMode === 'form') {
+    return (
+      <div className={theme.cards.unified}>
+        {/* Top Formal Header */}
+        <div className={`${theme.cards.detailHeaderRow} rounded-t-xl`}>
+          <div>
+            <h1 className={theme.typography.pageTitle}>
+              {editingUser ? `Edit "${editingUser.name}"` : 'Create New Authorized User'}
+            </h1>
+            <p className={theme.typography.pageSubtitle}>
+              Generate a custom role and configure which sidebar pages this user is permitted to access.
+            </p>
+          </div>
+        </div>
+
+        {/* Full-Page Form Sections */}
+        <form onSubmit={handleSaveUser} className="divide-y divide-[#E6D5B8]/70">
+          {/* Section 1: User Details */}
+          <div className="p-6 space-y-5">
+            <div className={theme.cards.formSectionBar}>
+              <KeyRound className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
+                1. User Account Details
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label className={theme.forms.fieldLabel}>
+                  Full Name <span className="text-[#8B5E0B]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                  placeholder="e.g. Ramesh Kumar"
+                  className={theme.forms.fieldInput}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={theme.forms.fieldLabel}>
+                  Email Address <span className="text-[#8B5E0B]">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+                  placeholder="e.g. ramesh@example.com"
+                  className={theme.forms.fieldInput}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={theme.forms.fieldLabel}>
+                  Phone Number
+                </label>
+                <input
+                  type="text"
+                  value={formData.phone}
+                  onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
+                  placeholder="+91 98401 ..."
+                  className={theme.forms.fieldInput}
+                />
+              </div>
+
+              <div>
+                <label className={theme.forms.fieldLabel}>
+                  Account Status
+                </label>
+                <CustomDropdown
+                  value={formData.status}
+                  options={['Active', 'Suspended']}
+                  onChange={(val) => setFormData((p) => ({ ...p, status: val }))}
+                  placeholder="Select Status"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Custom Role Generator & Selection */}
+          <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E6D5B8] flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#8B5E0B]" />
+                <h2 className={theme.typography.formSection}>
+                  2. Custom Role Setup <span className="text-[#8B5E0B]">*</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsGeneratingRole((prev) => !prev)}
+                className={theme.buttons.badgeAdd}
+              >
+                <Plus className="w-3 h-3 stroke-[2.5]" />
+                <span>{isGeneratingRole ? 'Close Generator' : 'Generate Role'}</span>
+              </button>
+            </div>
+
+            {isGeneratingRole && (
+              <div className="p-4 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2] space-y-2.5">
+                <p className="text-xs font-semibold text-[#8B5E0B]">
+                  Enter a custom role name to add it to your Role dropdown:
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="text"
+                    value={newRoleInput}
+                    onChange={(e) => setNewRoleInput(e.target.value)}
+                    placeholder="e.g. Inventory Manager, Sales Executive, Packing Staff..."
+                    className={`${theme.forms.fieldInput} flex-1`}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handleGenerateRole}
+                    disabled={!newRoleInput.trim()}
+                    className={theme.buttons.solidGoldLg}
+                  >
+                    Generate Role
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="max-w-md space-y-1.5">
+              <label className={theme.forms.fieldLabel}>
+                Assigned Role <span className="text-[#8B5E0B]">*</span>
+              </label>
+              <CustomDropdown
+                value={formData.role}
+                options={roles}
+                onChange={(val) => setFormData((p) => ({ ...p, role: val }))}
+                placeholder={
+                  roles.length === 0
+                    ? 'No roles yet — generate a role above'
+                    : 'Select a generated role'
+                }
+              />
+            </div>
+          </div>
+
+          {/* Section 3: Sidebar Page Access Permissions */}
+          <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E6D5B8] flex-wrap gap-2">
+              <div>
+                <h2 className={theme.typography.formSection}>
+                  3. Sidebar Page Access Permissions <span className="text-[#8B5E0B]">*</span>
+                </h2>
+                <p className="text-xs text-[#6E5D47] mt-0.5">
+                  Select which sidebar modules this user is permitted to view and manage.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSelectAllPages}
+                  className={theme.buttons.badgeAdd}
+                >
+                  Select All
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearAllPages}
+                  className="inline-flex items-center rounded-full border border-[#E6D5B8] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#6E5D47] hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {SIDEBAR_MODULES.map((module) => {
+                const Icon = module.icon;
+                const isChecked = formData.allowedPages.includes(module.id);
+
+                return (
+                  <div
+                    key={module.id}
+                    onClick={() => handleTogglePageCheckbox(module.id)}
+                    className={`p-3.5 rounded-lg border transition-colors cursor-pointer flex items-start gap-3 select-none ${
+                      isChecked
+                        ? 'bg-[#FAF7F2] border-[#B87D14]'
+                        : 'bg-white border-[#E6D5B8] hover:border-[#B87D14]/60'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => {}}
+                      className="mt-0.5 shrink-0 pointer-events-none"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <Icon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isChecked ? 'text-[#8B5E0B]' : 'text-[#6E5D47]'
+                          }`}
+                        />
+                        <p className="text-xs font-semibold text-[#12100D] truncate">
+                          {module.label}
+                        </p>
+                      </div>
+                      <p className="text-[11px] text-[#6E5D47] leading-snug mt-1">
+                        {module.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Formal Actions Bar */}
+          <div className="bg-[#FAF7F2] rounded-b-xl px-6 py-4 flex flex-wrap items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`${theme.buttons.neutral} h-10 px-4 uppercase tracking-wider`}
+            >
+              Cancel
+            </button>
+            <button type="submit" className={theme.buttons.solidGoldLg}>
+              <Check className="w-4 h-4 stroke-[2.5]" />
+              <span>{editingUser ? 'Save Changes' : 'Create User & Assign Access'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-
-      {/* ── Top Header Banner ── */}
-      <div className={`${theme.cards.section} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className={theme.typography.pageTitle}>
-              User Access &amp; Role Permissions
-            </h1>
-            <span className={theme.badges.tagGold}>
-              {activeCount} Active Users
-            </span>
-          </div>
-          <p className={theme.typography.pageSubtitle}>
-            Create users, generate custom roles, and configure exactly which sidebar pages and modules each user is allowed to access.
-          </p>
-        </div>
-
-        <button
-          onClick={() => openAddModal()}
-          className={theme.buttons.solidGoldLg}
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>Create Authorized User</span>
-        </button>
-      </div>
-
-      {/* ── User Directory Table ── */}
+      {/* ── Unified User Access Card (Matched to Orders / Products / Offers) ── */}
       <div className={theme.cards.unified}>
-        {/* Table Filters */}
+        {/* Single-Row Header & Controls (Matched to Orders / Products) */}
         <div className={theme.cards.headerRow}>
-          <div className={`${theme.forms.searchWrap} sm:!w-72`}>
-            <Search className={theme.forms.searchIcon} />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by name, email, or phone…"
-              className={theme.forms.searchInput}
-            />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className={theme.typography.pageTitle}>
+                User Access
+              </h1>
+              <span className={theme.badges.pill}>
+                <Users className="w-3 h-3 text-[#8B5E0B]" />
+                {totalCount} {totalCount === 1 ? 'User' : 'Users'}
+              </span>
+              <span className={theme.badges.activePill}>
+                {activeCount} Active
+              </span>
+            </div>
+            <p className={theme.typography.pageSubtitle}>
+              Manage authorized staff accounts, roles, and module access permissions.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className={`${theme.forms.fieldSelect} !w-auto !h-10 !py-0 !text-xs`}
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => openAddModal()}
+              className={theme.buttons.solidGoldLg}
             >
-              <option value="All">All Access Status</option>
-              <option value="Active">Active Only</option>
-              <option value="Suspended">Suspended Only</option>
-            </select>
-
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className={`${theme.forms.fieldSelect} !w-auto !h-10 !py-0 !text-xs`}
-            >
-              <option value="All">All Roles</option>
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              <UserPlus className="w-4 h-4" />
+              <span>Add User</span>
+            </button>
           </div>
         </div>
 
@@ -403,7 +605,8 @@ export function UserAccessView() {
             <table className={theme.table.cleanTable}>
               <thead>
                 <tr className={theme.table.headRow}>
-                  <th className={theme.table.headCellFirst}>User Details</th>
+                  <th className={theme.table.headCellFirst}>User Name</th>
+                  <th className={theme.table.headCell}>Email</th>
                   <th className={theme.table.headCell}>Phone</th>
                   <th className={theme.table.headCell}>Assigned Role</th>
                   <th className={theme.table.headCell}>Allowed Sidebar Pages</th>
@@ -415,7 +618,7 @@ export function UserAccessView() {
               <tbody className={theme.table.body}>
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-20 text-center text-[#6E5D47] text-sm">
+                    <td colSpan={8} className="py-20 text-center text-[#6E5D47] text-sm">
                       <Users className="w-10 h-10 mx-auto mb-3 opacity-30 text-[#8B5E0B]" />
                       <p className={theme.typography.emptyTitle}>No Users Configured Yet</p>
                       <p className="text-xs text-[#6E5D47] max-w-md mx-auto mb-4">
@@ -438,20 +641,24 @@ export function UserAccessView() {
 
                     return (
                       <tr key={u.id || u.email} className={theme.table.rowHover}>
-                        {/* User Info */}
+                        {/* User Name */}
                         <td className={theme.table.cellFirst}>
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-full bg-[#B87D14] text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-[#B87D14] text-white font-semibold flex items-center justify-center text-xs shrink-0">
                               {u.name?.substring(0, 2).toUpperCase() || 'U'}
                             </div>
-                            <div>
-                              <p className="font-display font-semibold text-sm text-[#12100D]">{u.name}</p>
-                              <p className="text-xs text-[#8B5E0B] font-medium flex items-center gap-1 mt-0.5">
-                                <Mail className="w-3 h-3 text-[#8B5E0B]" />
-                                <span>{u.email}</span>
-                              </p>
-                            </div>
+                            <p className="font-display font-semibold text-sm text-[#12100D] whitespace-nowrap">
+                              {u.name}
+                            </p>
                           </div>
+                        </td>
+
+                        {/* Email */}
+                        <td className={theme.table.cell}>
+                          <span className="text-xs text-[#8B5E0B] font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <Mail className="w-3.5 h-3.5 text-[#8B5E0B] shrink-0" />
+                            <span>{u.email}</span>
+                          </span>
                         </td>
 
                         {/* Phone */}
@@ -472,24 +679,31 @@ export function UserAccessView() {
                             {isAllPages ? (
                               <span className={theme.badges.pillEmerald}>
                                 <Check className="w-3 h-3 stroke-[3]" />
-                                All Sidebar Pages (6)
+                                All Pages ({SIDEBAR_MODULES.length})
                               </span>
                             ) : userPages.length === 0 ? (
                               <span className={theme.badges.mutedPill}>
-                                No Pages Assigned
+                                No Pages
                               </span>
                             ) : (
-                              userPages.map((pageId) => {
-                                const module = SIDEBAR_MODULES.find((m) => m.id === pageId);
-                                return (
-                                  <span
-                                    key={pageId}
-                                    className={theme.badges.tagGold}
-                                  >
-                                    {module?.label || pageId}
+                              <>
+                                {userPages.slice(0, 2).map((pageId) => {
+                                  const module = SIDEBAR_MODULES.find((m) => m.id === pageId);
+                                  return (
+                                    <span
+                                      key={pageId}
+                                      className={theme.badges.tagGold}
+                                    >
+                                      {module?.label || pageId}
+                                    </span>
+                                  );
+                                })}
+                                {userPages.length > 2 && (
+                                  <span className={theme.badges.pill}>
+                                    +{userPages.length - 2} more
                                   </span>
-                                );
-                              })
+                                )}
+                              </>
                             )}
                           </div>
                         </td>
@@ -509,35 +723,49 @@ export function UserAccessView() {
 
                         {/* Date Created */}
                         <td className={`${theme.table.cell} text-xs text-[#6E5D47] whitespace-nowrap`}>
-                          {u.joinedDate || '—'}
+                          {(() => {
+                            const raw = u.joinedDate || u.createdAt;
+                            if (!raw) return '—';
+                            const d = new Date(raw);
+                            return Number.isNaN(d.getTime())
+                              ? raw
+                              : d.toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                });
+                          })()}
                         </td>
 
                         {/* Actions */}
                         <td className={theme.table.cellLast}>
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
+                              type="button"
                               onClick={() => handleToggleAccess(u)}
-                              className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                              className={
                                 isActive
-                                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                              }`}
-                              title={isActive ? 'Suspend User Access' : 'Activate User Access'}
+                                  ? theme.buttons.iconCircleToggleActive
+                                  : theme.buttons.iconCircle
+                              }
+                              title={isActive ? 'Active — Click to suspend user' : 'Suspended — Click to activate user'}
                             >
-                              {isActive ? 'Suspend' : 'Activate'}
+                              {isActive ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
                             </button>
 
                             <button
+                              type="button"
                               onClick={() => openAddModal(u)}
-                              className={theme.buttons.iconSquare}
+                              className={theme.buttons.iconCircle}
                               title="Edit User & Permissions"
                             >
-                              <Edit3 className="w-3.5 h-3.5" />
+                              <SquarePen className="w-3.5 h-3.5" />
                             </button>
 
                             <button
+                              type="button"
                               onClick={() => handleDeleteUser(u)}
-                              className={theme.buttons.iconDanger}
+                              className={theme.buttons.iconCircleDanger}
                               title="Delete User"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -551,282 +779,73 @@ export function UserAccessView() {
               </tbody>
             </table>
           </div>
-
-          {/* Table Footer */}
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredUsers.length}
-            startItem={startItem}
-            endItem={endItem}
-            onPageChange={setCurrentPage}
-            itemLabel="users"
-            rightMeta={
-              <span className="text-xs text-emerald-700 font-semibold">
-                • {activeCount} active users
-              </span>
-            }
-          />
         </div>
+
+        {/* External Pagination */}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredUsers.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
-      {/* ── Create / Edit Authorized User Modal ── */}
-      {isAddModalOpen && (
-        <>
-          <div className={theme.modal.backdrop} onClick={() => setIsAddModalOpen(false)} />
-          <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card p-6 overflow-hidden max-h-[92vh] flex flex-col">
-            
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-border pb-3 mb-4 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-md bg-[#FAF7F2] border border-border flex items-center justify-center text-[#8B5E0B]">
-                  <KeyRound className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className={theme.modal.title}>
-                    {editingUser ? 'Edit User Access & Permissions' : 'Create New Authorized User'}
-                  </h3>
-                  <p className={theme.modal.description}>
-                    Generate a role and check which sidebar pages this user can access
-                  </p>
-                </div>
+      {/* ── Delete User Confirmation Modal ── */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-[#12100D]/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-[#E6D5B8] bg-white overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#E6D5B8]/80 bg-[#FAF7F2] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                <AlertTriangle className="w-4 h-4" />
               </div>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground p-1 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div>
+                <h3 className="font-display text-base font-semibold text-[#12100D]">
+                  Delete Authorized User
+                </h3>
+                <p className="text-xs text-[#6E5D47]">
+                  This action cannot be undone.
+                </p>
+              </div>
             </div>
 
-            {/* Modal Scrollable Body */}
-            <form onSubmit={handleSaveUser} className="space-y-4 text-xs font-body overflow-y-auto pr-1 flex-1">
-              
-              {/* User Basic Info: Name & Email */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={theme.forms.label}>Full Name <span className="text-rose-600">*</span></label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="e.g. Ramesh Kumar"
-                    className={theme.forms.input}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={theme.forms.label}>Email Address <span className="text-rose-600">*</span></label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
-                    placeholder="e.g. ramesh@example.com"
-                    className={theme.forms.input}
-                    required
-                  />
-                </div>
+            <div className="p-5 space-y-3">
+              <div className="rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/60 p-3">
+                <p className="text-sm font-semibold text-[#12100D]">{deleteTarget.name}</p>
+                <p className="text-xs text-[#6E5D47] mt-0.5">{deleteTarget.email}</p>
               </div>
+              <p className="text-xs text-[#4A3E2D] leading-relaxed">
+                Are you sure you want to remove this user's access from the admin portal?
+              </p>
+            </div>
 
-              {/* Phone & Status */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={theme.forms.label}>Phone Number</label>
-                  <input
-                    type="text"
-                    value={formData.phone}
-                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
-                    placeholder="+91 98401 ..."
-                    className={theme.forms.input}
-                  />
-                </div>
-                <div>
-                  <label className={theme.forms.label}>Account Status</label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
-                    className={theme.forms.select}
-                  >
-                    <option value="Active">Active (Granted Access)</option>
-                    <option value="Suspended">Suspended (Access Blocked)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* ── Role Generator & Dropdown ── */}
-              <div className="p-3.5 rounded-lg border border-border bg-[#FAF7F2] space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-foreground font-display flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#8B5E0B]" />
-                    <span>Select or Generate User Role</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsGeneratingRole(!isGeneratingRole)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B5E0B] hover:underline cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                    <span>{isGeneratingRole ? 'Cancel' : '+ Generate New Role'}</span>
-                  </button>
-                </div>
-
-                {/* Inline Role Generator Input */}
-                {isGeneratingRole && (
-                  <div className="p-2.5 rounded-md border border-[#8B5E0B]/40 bg-white space-y-2 animate-in fade-in">
-                    <p className="text-[11px] font-semibold text-[#8B5E0B]">
-                      Create a new role title (it will be added to the dropdown immediately):
-                    </p>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={newRoleInput}
-                        onChange={(e) => setNewRoleInput(e.target.value)}
-                        placeholder="e.g. Inventory Manager, Sales Lead..."
-                        className="flex-1 px-3 py-1.5 rounded-md border border-border text-xs outline-none focus:border-[#B87D14]"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onClick={handleGenerateRole}
-                        disabled={!newRoleInput.trim()}
-                        className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold hover:bg-[#8B5E0B] transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        Generate Role
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Role Select Dropdown */}
-                <div>
-                  <select
-                    value={formData.role}
-                    onChange={(e) => setFormData((p) => ({ ...p, role: e.target.value }))}
-                    className="w-full rounded-lg border border-[#E6D5B8] bg-white py-2 px-3 text-xs text-[#12100D] font-body outline-none focus:border-[#B87D14] cursor-pointer"
-                  >
-                    {roles.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[10px] text-muted-foreground mt-1">
-                    Select a role from the list or generate a new custom role above.
-                  </p>
-                </div>
-              </div>
-
-              {/* ── Sidebar Pages Allowed Access (Checkboxes) ── */}
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label className={theme.forms.label}>
-                      Sidebar Page Access Permissions <span className="text-rose-600">*</span>
-                    </label>
-                    <p className="text-[11px] text-muted-foreground">
-                      Check which sidebar modules this user is permitted to view and navigate:
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSelectAllPages}
-                      className="text-[11px] text-[#8B5E0B] font-semibold hover:underline cursor-pointer"
-                    >
-                      Select All
-                    </button>
-                    <span className="text-border">·</span>
-                    <button
-                      type="button"
-                      onClick={handleClearAllPages}
-                      className="text-[11px] text-muted-foreground hover:text-rose-600 cursor-pointer"
-                    >
-                      Clear All
-                    </button>
-                  </div>
-                </div>
-
-                {/* Checkboxes Grid matching Sidebar Pages */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  {SIDEBAR_MODULES.map((module) => {
-                    const Icon = module.icon;
-                    const isChecked = formData.allowedPages.includes(module.id);
-
-                    return (
-                      <div
-                        key={module.id}
-                        onClick={() => handleTogglePageCheckbox(module.id)}
-                        className={`p-3 rounded-lg border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                          isChecked
-                            ? 'bg-[#FAF7F2] border-[#8B5E0B] ring-1 ring-[#B87D14]/30'
-                            : 'bg-card border-border hover:border-[#8B5E0B]/50'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => {}} // handled by parent onClick
-                          className="accent-[#8B5E0B] w-4 h-4 rounded cursor-pointer mt-0.5 shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <Icon
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                isChecked ? 'text-[#8B5E0B]' : 'text-muted-foreground'
-                              }`}
-                            />
-                            <p
-                              className={`text-xs font-semibold ${
-                                isChecked ? 'text-foreground' : 'text-muted-foreground'
-                              }`}
-                            >
-                              {module.label}
-                            </p>
-                          </div>
-                          <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
-                            {module.desc}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Website Entrance Toggle */}
-              <div className="p-3 rounded-lg border border-border bg-[#FAF7F2] flex items-center justify-between cursor-pointer">
-                <div>
-                  <p className="text-xs font-bold text-foreground">Grant Storefront Website Access</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Allow this user email to enter the storefront
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={formData.canAccessWebsite}
-                  onChange={(e) => setFormData((p) => ({ ...p, canAccessWebsite: e.target.checked }))}
-                  className="accent-[#8B5E0B] w-4 h-4 cursor-pointer"
-                />
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-[#E6D5B8] flex items-center justify-between shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className={theme.buttons.neutral}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className={theme.buttons.solidGold}>
-                  {editingUser ? 'Save Changes' : 'Create User & Assign Access'}
-                </button>
-              </div>
-            </form>
+            <div className="px-5 py-3.5 border-t border-[#E6D5B8]/80 bg-[#FAF7F2] flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className={theme.buttons.neutral}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteUser}
+                className="inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 px-4 text-xs font-semibold text-white transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete User</span>
+              </button>
+            </div>
           </div>
-        </>
+        </div>
       )}
-
     </div>
   );
 }

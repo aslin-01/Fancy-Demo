@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   Plus,
-  Edit2,
+  SquarePen,
   Trash2,
   RefreshCw,
   ExternalLink,
@@ -17,7 +17,8 @@ import {
   ToggleRight,
   Tv,
   ArrowLeft,
-  ChevronRight
+  ChevronRight,
+  AlertTriangle
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
 import { theme } from '../theme';
@@ -51,7 +52,11 @@ export function HeroBannerView({ onNotify }) {
   const [saving, setSaving] = useState(false);
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'form'
   const [editingBanner, setEditingBanner] = useState(null);
-  const [previewBanner, setPreviewBanner] = useState(null);
+  const [modalBanner, setModalBanner] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [imageDims, setImageDims] = useState({});
+  const [formImageDims, setFormImageDims] = useState(null);
   const [fileName, setFileName] = useState('');
   const fileInputRef = useRef(null);
 
@@ -75,9 +80,6 @@ export function HeroBannerView({ onNotify }) {
       const res = await api.getBanners({ all: true });
       if (res && res.data) {
         setBanners(res.data);
-        if (res.data.length > 0 && !previewBanner) {
-          setPreviewBanner(res.data[0]);
-        }
       }
     } catch (err) {
       console.error('Error fetching banners:', err);
@@ -197,14 +199,22 @@ export function HeroBannerView({ onNotify }) {
     }
   };
 
-  const handleDelete = async (banner) => {
-    if (!confirm(`Are you sure you want to remove banner slide "${banner.title}"?`)) return;
+  const handleDelete = (banner) => {
+    setDeleteTarget(banner);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await api.deleteBanner(banner._id || banner.id);
-      if (onNotify) onNotify(`Banner "${banner.title}" removed`, 'info');
+      setIsDeleting(true);
+      await api.deleteBanner(deleteTarget._id || deleteTarget.id);
+      if (onNotify) onNotify(`Banner "${deleteTarget.title}" removed`, 'info');
+      setDeleteTarget(null);
       await loadBanners();
     } catch (err) {
-      alert(err.message || 'Failed to delete banner');
+      if (onNotify) onNotify(err.message || 'Failed to delete banner', 'error');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -409,12 +419,111 @@ export function HeroBannerView({ onNotify }) {
             </div>
           </div>
 
-          {/* Section 2: Banner Background Photo */}
+          {/* Section 2: Call-to-Action Buttons */}
+          <div className="space-y-4 pt-2">
+            <div className={theme.cards.formSectionBar}>
+              <Tv className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
+                2. Call-to-Action Buttons
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Primary CTA Button */}
+              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
+                <span className="text-xs font-bold text-[#8B5E0B] uppercase tracking-wider block">
+                  Primary Button (Gold Filled)
+                </span>
+                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
+                  Button Label
+                </label>
+                <input
+                  type="text"
+                  value={formData.primaryCtaLabel}
+                  onChange={(e) => setFormData((p) => ({ ...p, primaryCtaLabel: e.target.value }))}
+                  placeholder="e.g. Shop Now"
+                  className={theme.forms.fieldInput}
+                />
+              </div>
+
+              {/* Secondary CTA Button */}
+              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
+                <span className="text-xs font-bold text-[#4A3E2D] uppercase tracking-wider block">
+                  Secondary Button (Outlined)
+                </span>
+                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
+                  Button Label
+                </label>
+                <input
+                  type="text"
+                  value={formData.secondaryCtaLabel}
+                  onChange={(e) => setFormData((p) => ({ ...p, secondaryCtaLabel: e.target.value }))}
+                  placeholder="e.g. Explore Silks"
+                  className={theme.forms.fieldInput}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Display Order & Storefront Status */}
+          <div className="space-y-4 pt-2">
+            <div className={theme.cards.formSectionBar}>
+              <Tv className="w-4 h-4 text-[#8B5E0B]" />
+              <h2 className={theme.typography.formSection}>
+                3. Display Order & Status
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <div>
+                <label className={theme.forms.fieldLabel}>
+                  Slide Sequence Number (Order #)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={formData.order}
+                  onChange={(e) => setFormData((p) => ({ ...p, order: e.target.value }))}
+                  className={theme.forms.fieldInput}
+                />
+              </div>
+
+              <div className="pt-2 sm:pt-6">
+                <label
+                  className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors ${
+                    formData.isActive
+                      ? 'border-[#B87D14] bg-[#FAF7F2]'
+                      : 'border-[#E6D5B8] bg-white hover:border-[#B87D14]/60'
+                  }`}
+                >
+                  <div>
+                    <span className="text-xs font-bold text-[#12100D] uppercase tracking-wider block">
+                      Active on Storefront
+                    </span>
+                    <span className="text-[11px] text-[#6E5D47]">
+                      Slide will be displayed on the storefront homepage
+                    </span>
+                  </div>
+                  <div className="relative inline-flex items-center shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={formData.isActive}
+                      onChange={(e) => setFormData((p) => ({ ...p, isActive: e.target.checked }))}
+                      className="sr-only peer"
+                    />
+                    <div className="w-10 h-5 rounded-full border border-[#D4BC94] bg-[#F5EEDB] peer-checked:bg-[#8B5E0B] peer-checked:border-[#8B5E0B] transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3.5 after:h-3.5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 4: Banner Background Photo */}
           <div className="space-y-4 pt-2">
             <div className={theme.cards.formSectionBar}>
               <ImageIcon className="w-4 h-4 text-[#8B5E0B]" />
               <h2 className={theme.typography.formSection}>
-                2. Banner Background Photo (Select from Desktop)
+                4. Banner Background Photo (Select from Desktop)
               </h2>
             </div>
 
@@ -465,119 +574,44 @@ export function HeroBannerView({ onNotify }) {
 
               {/* Live Image Preview Banner */}
               {formData.image && (
-                <div className="relative h-48 sm:h-56 rounded-lg overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] mt-3 shadow-inner">
+                <div className="relative h-48 sm:h-56 rounded-lg overflow-hidden border border-[#E6D5B8] bg-[#0C0A07] mt-3">
                   <img
                     src={formData.image}
                     alt="Preview"
-                    className="w-full h-full object-cover object-top"
+                    onLoad={(e) => {
+                      const { naturalWidth, naturalHeight } = e.currentTarget;
+                      if (naturalWidth && naturalHeight) {
+                        setFormImageDims({ width: naturalWidth, height: naturalHeight });
+                      }
+                    }}
+                    className="w-full h-full object-cover object-right sm:object-center md:object-right"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#8B5E0B]/85 via-[#8B5E0B]/50 to-transparent p-6 flex flex-col justify-end">
+                  {formImageDims && (
+                    <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-black/65 border border-[#E5A922]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#F2C94C] backdrop-blur-md tabular-nums">
+                      <ImageIcon className="w-3 h-3" />
+                      <span>{formImageDims.width} × {formImageDims.height} px</span>
+                    </span>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                  <div className="absolute inset-0 p-6 flex flex-col justify-end">
                     {formData.tag && (
-                      <span className="text-[10px] font-bold tracking-widest text-[#B87D14] uppercase mb-1">
-                        {formData.tag}
-                      </span>
+                      <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#E5A922]/50 bg-[#8B5E0B]/70 px-3 py-0.5 text-[10px] tracking-widest text-white backdrop-blur-md mb-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#E5A922]" />
+                        <span>{formData.tag}</span>
+                      </div>
                     )}
                     {formData.cursive && (
-                      <p className="font-serif italic text-[#B87D14] text-base mb-0.5">
+                      <p className="font-cursive text-[#F2C94C] text-lg mb-0.5">
                         {formData.cursive}
                       </p>
                     )}
-                    <h3 className={`${theme.fonts.display} text-lg sm:text-xl font-bold text-white truncate`}>
+                    <h3 className={`${theme.fonts.display} text-lg sm:text-xl font-semibold text-white truncate`}>
                       {formData.title || 'Slide Title Preview'}
                     </h3>
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Section 3: Call-to-Action Buttons */}
-          <div className="space-y-4 pt-2">
-            <div className={theme.cards.formSectionBar}>
-              <Tv className="w-4 h-4 text-[#8B5E0B]" />
-              <h2 className={theme.typography.formSection}>
-                3. Call-to-Action Buttons
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Primary CTA Button */}
-              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
-                <span className="text-xs font-bold text-[#8B5E0B] uppercase tracking-wider block">
-                  Primary Button (Gold Filled)
-                </span>
-                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
-                  Button Label
-                </label>
-                <input
-                  type="text"
-                  value={formData.primaryCtaLabel}
-                  onChange={(e) => setFormData((p) => ({ ...p, primaryCtaLabel: e.target.value }))}
-                  placeholder="e.g. Shop Now"
-                  className={theme.forms.fieldInput}
-                />
-              </div>
-
-              {/* Secondary CTA Button */}
-              <div className={`${theme.cards.softTile} !p-4 space-y-2`}>
-                <span className="text-xs font-bold text-[#4A3E2D] uppercase tracking-wider block">
-                  Secondary Button (Outlined)
-                </span>
-                <label className="block text-[11px] text-[#6E5D47] font-semibold uppercase">
-                  Button Label
-                </label>
-                <input
-                  type="text"
-                  value={formData.secondaryCtaLabel}
-                  onChange={(e) => setFormData((p) => ({ ...p, secondaryCtaLabel: e.target.value }))}
-                  placeholder="e.g. Explore Silks"
-                  className={theme.forms.fieldInput}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Section 4: Display Order & Storefront Status */}
-          <div className="space-y-4 pt-2">
-            <div className={theme.cards.formSectionBar}>
-              <Tv className="w-4 h-4 text-[#8B5E0B]" />
-              <h2 className={theme.typography.formSection}>
-                4. Display Order & Status
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              <div>
-                <label className={theme.forms.fieldLabel}>
-                  Slide Sequence Number (Order #)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={formData.order}
-                  onChange={(e) => setFormData((p) => ({ ...p, order: e.target.value }))}
-                  className={theme.forms.fieldInput}
-                />
-              </div>
-
-              <div className="pt-2 sm:pt-6">
-                <label className={`flex items-center gap-3 ${theme.cards.softTile} cursor-pointer hover:bg-white transition-colors`}>
-                  <input
-                    type="checkbox"
-                    checked={formData.isActive}
-                    onChange={(e) => setFormData((p) => ({ ...p, isActive: e.target.checked }))}
-                    className="w-4 h-4 text-[#8B5E0B] rounded border-gray-300 focus:ring-[#B87D14]"
-                  />
-                  <div>
-                    <span className="text-xs font-bold text-[#12100D] uppercase tracking-wider block">
-                      Active on Storefront
-                    </span>
-                    <span className="text-[11px] text-[#6E5D47]">
-                      Slide will be displayed on the storefront homepage
-                    </span>
-                  </div>
-                </label>
-              </div>
             </div>
           </div>
 
@@ -618,68 +652,6 @@ export function HeroBannerView({ onNotify }) {
   // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6">
-      {/* Live Visual Preview Card */}
-      {previewBanner && (
-        <div className="bg-[#8B5E0B] rounded-xl border border-[#B87D14]/70 overflow-hidden shadow-xl text-white relative">
-          <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-[#8B5E0B]/85 text-[#B87D14] border border-[#B87D14]/50 backdrop-blur-md">
-              Live Preview
-            </span>
-            <button
-              onClick={() => openEditForm(previewBanner)}
-              className="p-1.5 rounded-md bg-white/15 hover:bg-[#B87D14] text-white transition-colors cursor-pointer"
-              title="Edit this slide"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="relative h-72 sm:h-80 w-full overflow-hidden">
-            <img
-              src={previewBanner.image}
-              alt={previewBanner.alt || previewBanner.title}
-              className="w-full h-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#8B5E0B]/85 via-[#8B5E0B]/55 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#8B5E0B]/80 via-transparent to-transparent" />
-
-            <div className="absolute inset-0 flex items-center p-6 sm:p-10">
-              <div className="max-w-xl space-y-2">
-                {previewBanner.tag && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#B87D14]/60 bg-[#8B5E0B]/75 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#B87D14] backdrop-blur-md">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#B87D14] animate-pulse" />
-                    <span>{previewBanner.tag}</span>
-                  </div>
-                )}
-                {previewBanner.cursive && (
-                  <p className="font-serif italic text-[#B87D14] text-lg sm:text-xl">
-                    {previewBanner.cursive}
-                  </p>
-                )}
-                <h2 className={`${theme.fonts.display} text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight`}>
-                  {previewBanner.title}
-                </h2>
-                {previewBanner.description && (
-                  <p className="text-xs sm:text-sm text-gray-300 line-clamp-2">
-                    {previewBanner.description}
-                  </p>
-                )}
-                <div className="pt-2 flex items-center gap-3">
-                  <span className="px-4 py-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white text-xs font-semibold uppercase tracking-wider">
-                    {previewBanner.primaryCta?.label || 'Shop Now'}
-                  </span>
-                  {previewBanner.secondaryCta?.label && (
-                    <span className="px-4 py-2 rounded-md border border-white/40 text-white text-xs font-semibold uppercase tracking-wider">
-                      {previewBanner.secondaryCta.label}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Banner Slides List Card */}
       <div className={theme.cards.unifiedClipped}>
         <div className={theme.cards.detailHeaderRow}>
@@ -690,6 +662,19 @@ export function HeroBannerView({ onNotify }) {
             <span className={theme.badges.pill}>
               {banners.length} Slides
             </span>
+            {(() => {
+              const firstSlide = banners.find((b) => b.isActive) || banners[0];
+              const firstKey = firstSlide ? (firstSlide._id || firstSlide.id || 0) : null;
+              const topDims = firstKey !== null ? imageDims[firstKey] : null;
+              return (
+                <span className={theme.badges.tagGold}>
+                  <ImageIcon className="w-3 h-3 mr-1" />
+                  {topDims
+                    ? `Current: ${topDims.width} × ${topDims.height} px`
+                    : 'Recommended: 1920 × 1080 px'}
+                </span>
+              );
+            })()}
           </div>
 
           <button
@@ -724,7 +709,7 @@ export function HeroBannerView({ onNotify }) {
         ) : (
           <div className="divide-y divide-[#E6D5B8]/60">
             {banners.map((b, idx) => {
-              const isSelected = previewBanner && (previewBanner._id || previewBanner.id) === (b._id || b.id);
+              const isSelected = modalBanner && (modalBanner._id || modalBanner.id) === (b._id || b.id);
               return (
                 <div
                   key={b._id || b.id || idx}
@@ -761,13 +746,24 @@ export function HeroBannerView({ onNotify }) {
 
                     {/* Thumbnail */}
                     <div
-                      onClick={() => setPreviewBanner(b)}
+                      onClick={() => setModalBanner(b)}
                       className="w-24 h-16 sm:w-28 sm:h-20 rounded-md overflow-hidden border border-[#E6D5B8] bg-[#F5EEDB] shrink-0 cursor-pointer relative group"
-                      title="Click to preview slide"
+                      title="Click to preview storefront view"
                     >
                       <img
                         src={b.image}
                         alt={b.title}
+                        onLoad={(e) => {
+                          const { naturalWidth, naturalHeight } = e.currentTarget;
+                          const slideKey = b._id || b.id || idx;
+                          if (naturalWidth && naturalHeight) {
+                            setImageDims((prev) =>
+                              prev[slideKey]?.width === naturalWidth && prev[slideKey]?.height === naturalHeight
+                                ? prev
+                                : { ...prev, [slideKey]: { width: naturalWidth, height: naturalHeight } }
+                            );
+                          }
+                        }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       />
                       <div className="absolute inset-0 bg-[#4A3E2D]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
@@ -790,6 +786,12 @@ export function HeroBannerView({ onNotify }) {
                         >
                           {b.isActive ? 'Active on Store' : 'Hidden'}
                         </span>
+                        {imageDims[b._id || b.id || idx] && (
+                          <span className={`${theme.badges.pill} tabular-nums`}>
+                            <ImageIcon className="w-3 h-3 text-[#8B5E0B]" />
+                            {imageDims[b._id || b.id || idx].width} × {imageDims[b._id || b.id || idx].height} px
+                          </span>
+                        )}
                       </div>
 
                       <h3 className={`${theme.typography.cardTitle} truncate`}>
@@ -816,49 +818,45 @@ export function HeroBannerView({ onNotify }) {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-[#E6D5B8]/50">
+                  <div className="flex items-center justify-end gap-1.5 shrink-0 border-t md:border-t-0 pt-2.5 md:pt-0 border-[#E6D5B8]/50">
                     <button
                       type="button"
-                      onClick={() => setPreviewBanner(b)}
-                      className={`p-2 rounded-md border text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border-[#8B5E0B]'
-                          : 'border-[#E6D5B8] text-[#4A3E2D] hover:bg-[#FAF7F2] hover:text-[#8B5E0B]'
+                      onClick={() => setModalBanner(b)}
+                      className={`${theme.buttons.iconCircle} ${
+                        isSelected ? '!border-[#B87D14] !bg-[#FAF7F2] !text-[#8B5E0B]' : ''
                       }`}
-                      title="Preview this slide in card above"
+                      title="Preview Storefront View"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Preview</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleToggleActive(b)}
-                      className={`p-2 rounded-md border text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
+                      className={
                         b.isActive
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                          : 'border-neutral-300 bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                      }`}
-                      title={b.isActive ? 'Hide slide from store' : 'Publish slide on store'}
+                          ? theme.buttons.iconCircleToggleActive
+                          : theme.buttons.iconCircle
+                      }
+                      title={b.isActive ? 'Enabled — Click to hide slide from store' : 'Disabled — Click to publish slide on store'}
                     >
-                      {b.isActive ? <ToggleRight className="w-4 h-4 text-emerald-600" /> : <ToggleLeft className="w-4 h-4 text-neutral-400" />}
-                      <span className="hidden sm:inline">{b.isActive ? 'Enabled' : 'Disabled'}</span>
+                      {b.isActive ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => openEditForm(b)}
-                      className={theme.buttons.iconSquare}
-                      title="Edit slide"
+                      className={theme.buttons.iconCircle}
+                      title="Edit Slide"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <SquarePen className="w-3.5 h-3.5" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleDelete(b)}
-                      className={theme.buttons.iconDanger}
-                      title="Delete slide"
+                      className={theme.buttons.iconCircleDanger}
+                      title="Delete Slide"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -869,6 +867,195 @@ export function HeroBannerView({ onNotify }) {
           </div>
         )}
       </div>
+
+      {/* ── Storefront Hero Preview Modal (Full-Width 1:1 User Front Page) ── */}
+      {modalBanner && (
+        <div
+          className="fixed inset-0 z-50 bg-[#12100D]/75 backdrop-blur-[2px] flex items-center justify-center p-0"
+          onClick={() => setModalBanner(null)}
+        >
+          <div
+            className="w-full max-w-none border-y border-[#E6D5B8] bg-white overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Slim Modal Header */}
+            <div className="px-5 py-3 border-b border-[#E6D5B8] bg-[#FAF7F2] flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={theme.badges.tagGold}>Storefront View</span>
+                <p className="text-xs sm:text-sm font-semibold text-[#12100D] truncate">
+                  {modalBanner.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalBanner(null)}
+                className={theme.buttons.iconSquare}
+                title="Close preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Exact Storefront HeroBanner Section */}
+            <section
+              className="relative overflow-hidden bg-[#0C0A07] select-none"
+              style={{ fontFamily: '"Jost", ui-sans-serif, system-ui, sans-serif' }}
+            >
+              <div className="relative h-[72vh] min-h-[520px] w-full overflow-hidden">
+                <img
+                  src={modalBanner.image}
+                  alt={modalBanner.alt || modalBanner.title}
+                  className="h-full w-full object-cover object-right sm:object-center md:object-right scale-105"
+                />
+
+                {/* Storefront Gradient Overlays */}
+                <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+
+                {/* Text & CTAs Content Overlay (Exact max-w-7xl px-6 sm:px-12 Spacing) */}
+                <div className="absolute inset-0 flex items-center">
+                  <div className="mx-auto w-full max-w-7xl px-6 sm:px-12">
+                    <div className="max-w-xl">
+                      {modalBanner.tag && (
+                        <div className="inline-flex items-center gap-2 rounded-full border border-[#E5A922]/50 bg-[#8B5E0B]/70 px-3.5 py-1 text-xs tracking-widest text-white backdrop-blur-md mb-3 shadow-md">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#E5A922] animate-pulse" />
+                          <span>{modalBanner.tag}</span>
+                        </div>
+                      )}
+
+                      {modalBanner.cursive && (
+                        <p
+                          className="text-3xl sm:text-4xl text-[#F2C94C]"
+                          style={{ fontFamily: '"Great Vibes", cursive' }}
+                        >
+                          {modalBanner.cursive}
+                        </p>
+                      )}
+
+                      <h1
+                        className="mt-2 text-4xl leading-tight font-semibold text-white sm:text-6xl"
+                        style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                      >
+                        {modalBanner.title}
+                      </h1>
+
+                      {modalBanner.description && (
+                        <p className="mt-4 text-base leading-relaxed text-white/90 sm:text-lg">
+                          {modalBanner.description}
+                        </p>
+                      )}
+
+                      <div className="mt-8 flex flex-wrap gap-4">
+                        <span className="inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase shadow-md">
+                          {modalBanner.primaryCta?.label || 'Shop Now'}
+                        </span>
+                        {modalBanner.secondaryCta?.label && (
+                          <span className="inline-flex items-center justify-center gap-2 rounded-md border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white">
+                            {modalBanner.secondaryCta.label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Dots Indicator (Exact Storefront Placement) */}
+                {banners.length > 1 && (
+                  <div className="absolute bottom-10 sm:bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                    {banners.map((slide, dotIdx) => {
+                      const isCurrentDot = (slide._id || slide.id) === (modalBanner._id || modalBanner.id);
+                      return (
+                        <button
+                          key={slide._id || slide.id || dotIdx}
+                          type="button"
+                          onClick={() => setModalBanner(slide)}
+                          className={`transition-all duration-300 rounded-full cursor-pointer ${
+                            isCurrentDot
+                              ? 'w-8 h-2 bg-[#E5A922]'
+                              : 'w-2 h-2 bg-white/40 hover:bg-white/70'
+                          }`}
+                          aria-label={`Preview slide ${dotIdx + 1}`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Slide Confirmation Modal ── */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-[#12100D]/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => !isDeleting && setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-[#E6D5B8] bg-white overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#E6D5B8]/80 bg-[#FAF7F2] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-display text-base font-semibold text-[#12100D]">
+                  Delete Hero Slide
+                </h3>
+                <p className="text-xs text-[#6E5D47]">
+                  This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center gap-3 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/60 p-3">
+                {deleteTarget.image && (
+                  <img
+                    src={deleteTarget.image}
+                    alt={deleteTarget.title}
+                    className="w-16 h-11 rounded-md object-cover border border-[#E6D5B8] bg-white shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#12100D] truncate">
+                    {deleteTarget.title}
+                  </p>
+                  <p className="text-xs text-[#6E5D47] truncate mt-0.5">
+                    {deleteTarget.tag || `Slide #${deleteTarget.order || 1}`}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#4A3E2D] leading-relaxed">
+                Are you sure you want to permanently remove this hero banner slide from your storefront?
+              </p>
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-[#E6D5B8]/80 bg-[#FAF7F2] flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={isDeleting}
+                className={theme.buttons.neutral}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+                className="inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 px-4 text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeleting ? 'Deleting...' : 'Delete Slide'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

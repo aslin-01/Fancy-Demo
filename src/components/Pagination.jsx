@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { theme } from '../theme';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 
 /**
- * Reusable pagination state hook for table & list views.
+ * Reusable pagination state hook for table views.
  */
-export function usePagination(items = [], pageSize = 10) {
+export function usePagination(items = [], initialPageSize = 10) {
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(initialPageSize);
 
   const totalItems = items.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
@@ -14,6 +14,13 @@ export function usePagination(items = [], pageSize = 10) {
   useEffect(() => {
     setCurrentPage((prev) => (prev > totalPages ? 1 : prev));
   }, [totalItems, totalPages]);
+
+  const setPageSize = (nextSize) => {
+    const parsed = Number(nextSize);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    setPageSizeState(parsed);
+    setCurrentPage(1);
+  };
 
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
 
@@ -28,6 +35,8 @@ export function usePagination(items = [], pageSize = 10) {
   return {
     currentPage: safePage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     totalItems,
     paginatedItems,
@@ -58,35 +67,96 @@ function getPageNumbers(currentPage, totalPages) {
 }
 
 /**
- * Shared flat Heritage Gold pagination footer bar for all table pages.
+ * Shared external 3-part pagination bar (No. of Rows | Page Numbers | Jump to Page).
  */
 export function Pagination({
   currentPage,
   totalPages,
   totalItems,
-  startItem,
-  endItem,
+  pageSize = 10,
   onPageChange,
-  itemLabel = 'items',
-  rightMeta = null,
+  onPageSizeChange,
 }) {
-  if (!totalItems) return null;
+  const [rowsInput, setRowsInput] = useState(String(pageSize));
+  const [jumpValue, setJumpValue] = useState('');
+
+  useEffect(() => {
+    setRowsInput(String(pageSize));
+  }, [pageSize]);
+
+  if (!totalItems || totalItems <= 10) return null;
 
   const pages = getPageNumbers(currentPage, totalPages);
 
+  const commitRows = () => {
+    const trimmed = rowsInput.trim();
+    const parsed = Number(trimmed);
+    if (trimmed && !Number.isNaN(parsed) && parsed >= 1) {
+      const clamped = Math.min(Math.floor(parsed), 500);
+      onPageSizeChange?.(clamped);
+      setRowsInput(String(clamped));
+    } else {
+      setRowsInput(String(pageSize));
+    }
+  };
+
+  const handleRowsSubmit = (e) => {
+    e.preventDefault();
+    commitRows();
+  };
+
+  const commitJump = () => {
+    const trimmed = jumpValue.trim();
+    if (!trimmed) return;
+    const parsed = Number(trimmed);
+    if (!Number.isNaN(parsed)) {
+      const clamped = Math.min(Math.max(1, Math.floor(parsed)), totalPages);
+      onPageChange(clamped);
+    }
+    setJumpValue('');
+  };
+
+  const handleJumpSubmit = (e) => {
+    e.preventDefault();
+    commitJump();
+  };
+
   const navBtnClass =
-    'inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#E6D5B8] bg-white text-[#4A3E2D] hover:border-[#B87D14] hover:bg-[#FAF7F2] hover:text-[#8B5E0B] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E6D5B8] disabled:hover:bg-white disabled:hover:text-[#4A3E2D]';
+    'inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E6D5B8] bg-white text-[#4A3E2D] hover:border-[#B87D14] hover:bg-[#FAF7F2] hover:text-[#8B5E0B] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E6D5B8] disabled:hover:bg-white disabled:hover:text-[#4A3E2D]';
 
   return (
-    <div className={`${theme.cards.footerBar} flex-wrap gap-3`}>
-      <div className="flex items-center gap-3 flex-wrap">
-        <p className="text-xs text-[#6E5D47] tabular-nums">
-          Showing <span className="font-semibold text-[#12100D]">{startItem}–{endItem}</span> of{' '}
-          <span className="font-semibold text-[#12100D]">{totalItems}</span> {itemLabel}
-        </p>
-        {rightMeta}
-      </div>
+    <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      {/* Left: No. of Rows */}
+      <form
+        onSubmit={handleRowsSubmit}
+        className="inline-flex items-center gap-2.5 rounded-xl border border-[#E6D5B8] bg-white px-3.5 py-2"
+      >
+        <span className="text-xs font-medium text-[#6E5D47] whitespace-nowrap">
+          No. of Rows
+        </span>
+        <div className="relative flex items-center">
+          <input
+            type="number"
+            min={1}
+            max={500}
+            value={rowsInput}
+            onChange={(e) => setRowsInput(e.target.value)}
+            onBlur={commitRows}
+            aria-label="Number of rows per page"
+            className="h-7 w-16 rounded-md border border-[#E6D5B8] bg-white pl-2.5 pr-7 text-xs font-semibold text-[#12100D] outline-none focus:border-[#B87D14] tabular-nums"
+          />
+          <button
+            type="submit"
+            className="absolute right-1.5 text-[#8B5E0B] hover:text-[#B87D14] cursor-pointer flex items-center justify-center"
+            title="Apply rows per page"
+            aria-label="Apply rows per page"
+          >
+            <Search className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </form>
 
+      {/* Center: Prev / Page Numbers / Next */}
       <div className="flex items-center gap-1.5">
         <button
           type="button"
@@ -115,7 +185,7 @@ export function Pagination({
               className={`inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
                 page === currentPage
                   ? 'bg-[#8B5E0B] border-[#8B5E0B] text-white'
-                  : 'bg-white border-[#E6D5B8] text-[#4A3E2D] hover:border-[#B87D14] hover:bg-[#FAF7F2] hover:text-[#8B5E0B]'
+                  : 'bg-transparent border-transparent text-[#4A3E2D] hover:bg-white hover:border-[#E6D5B8] hover:text-[#8B5E0B]'
               }`}
               aria-current={page === currentPage ? 'page' : undefined}
             >
@@ -135,6 +205,27 @@ export function Pagination({
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
+
+      {/* Right: Jump to Page */}
+      <form
+        onSubmit={handleJumpSubmit}
+        className="inline-flex items-center gap-2.5 rounded-xl border border-[#E6D5B8] bg-white px-3.5 py-2"
+      >
+        <span className="text-xs font-medium text-[#6E5D47] whitespace-nowrap">
+          Jump to Page
+        </span>
+        <input
+          type="number"
+          min={1}
+          max={totalPages}
+          value={jumpValue}
+          onChange={(e) => setJumpValue(e.target.value)}
+          onBlur={commitJump}
+          placeholder={`1-${totalPages}`}
+          aria-label="Jump to page"
+          className="h-7 w-14 rounded-md border border-[#E6D5B8] bg-white px-2 text-center text-xs font-semibold text-[#12100D] placeholder:text-[#A89D8B] outline-none focus:border-[#B87D14] tabular-nums"
+        />
+      </form>
     </div>
   );
 }

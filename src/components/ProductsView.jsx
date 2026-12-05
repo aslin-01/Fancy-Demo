@@ -116,13 +116,14 @@ export function ProductsView({
   const {
     currentPage,
     setCurrentPage,
+    pageSize,
+    setPageSize,
     totalPages,
     paginatedItems: paginatedProducts,
-    startItem,
-    endItem,
   } = usePagination(filteredProducts, 10);
 
   return (
+    <>
     <div className={theme.cards.unified}>
       {/* ── Single-Row Formal Catalog Header & Controls ── */}
       <div className="px-5 py-4 border-b border-[#E6D5B8]/80 space-y-3">
@@ -541,7 +542,7 @@ export function ProductsView({
                         <button
                           type="button"
                           onClick={() => onEditProduct(p)}
-                          className={theme.buttons.iconSquare}
+                          className={theme.buttons.iconCircle}
                           title="Edit Product"
                         >
                           <SquarePen className="w-3.5 h-3.5" />
@@ -549,7 +550,7 @@ export function ProductsView({
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(p)}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-300 bg-red-50 hover:border-red-500 hover:bg-red-100 text-red-800 hover:text-red-900 transition-colors cursor-pointer"
+                          className={theme.buttons.iconCircleDanger}
                           title="Delete Product"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -561,16 +562,6 @@ export function ProductsView({
               </tbody>
             </table>
           </div>
-
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredProducts.length}
-            startItem={startItem}
-            endItem={endItem}
-            onPageChange={setCurrentPage}
-            itemLabel="products"
-          />
         </div>
       )}
 
@@ -645,5 +636,17 @@ export function ProductsView({
         </div>
       )}
     </div>
+
+    {!loading && viewMode === 'table' && (
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filteredProducts.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+      />
+    )}
+    </>
   );
 }

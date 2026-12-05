@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Calendar, Clock, LogOut, ChevronRight, ChevronDown } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { DashboardView } from './components/DashboardView';
 import { ProductsView } from './components/ProductsView';
@@ -8,15 +9,20 @@ import { LowStockPage } from './pages/LowStockPage';
 import { UserAccessView } from './components/UserAccessView';
 import { HeroBannerView } from './components/HeroBannerView';
 import { OffersView } from './components/OffersView';
+import { UsersPage } from './pages/UsersPage';
 import { AddProductPage } from './pages/AddProductPage';
 import { api } from './services/api';
-import { Check, X, AlertCircle } from 'lucide-react';
+import { useAuth } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
+import { Toast } from './components/Toast';
 import { theme } from './theme';
 
 export function App() {
+  const { user, isAuthenticated, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'products' | 'orders' | 'user-access'
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [returnsCount, setReturnsCount] = useState(0);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -27,12 +33,25 @@ export function App() {
 
   // Toast Notification state
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
 
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => {
+  useEffect(() => {
+    const clock = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(clock);
+  }, []);
+
+  const showToast = (message, type = 'success', duration = 6000) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), message, type, duration });
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 6000);
+      toastTimerRef.current = null;
+    }, duration);
   };
 
   // Handle Tab Switch (clears editing state if navigating away)
@@ -42,6 +61,15 @@ export function App() {
     }
     setActiveTab(tabId);
   };
+
+  useEffect(() => {
+    if (user?.allowedPages && Array.isArray(user.allowedPages) && user.allowedPages.length > 0) {
+      const effectiveTab = activeTab === 'add-product' ? 'products' : activeTab;
+      if (!user.allowedPages.includes(effectiveTab)) {
+        setActiveTab(user.allowedPages[0]);
+      }
+    }
+  }, [user, activeTab]);
 
   // Fetch all initial data
   const loadData = useCallback(async (isSilent = false) => {
@@ -69,7 +97,16 @@ export function App() {
         : [];
       setOrders(fetchedOrders);
 
-      // 4. Fetch dashboard stats
+      // 4. Fetch exchange requests count
+      const exchangesRes = await api.getExchanges().catch(() => ({ data: [] }));
+      const fetchedExchanges = Array.isArray(exchangesRes?.data)
+        ? exchangesRes.data
+        : Array.isArray(exchangesRes)
+        ? exchangesRes
+        : [];
+      setReturnsCount(fetchedExchanges.length);
+
+      // 5. Fetch dashboard stats
       const statsRes = await api.getDashboardStats().catch(() => null);
       if (statsRes?.data) {
         setStats(statsRes.data);
@@ -84,6 +121,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     loadData();
 
     // Periodic health check every 30s
@@ -92,7 +130,7 @@ export function App() {
     }, 30000);
 
     return () => clearInterval(timer);
-  }, [loadData]);
+  }, [loadData, isAuthenticated]);
 
   // Handle Add Product opening (navigate to Add Product page)
   const handleOpenAddProduct = () => {
@@ -127,26 +165,18 @@ export function App() {
     }
   };
 
+  if (!isAuthenticated) {
+    return (
+      <>
+        <LoginPage onNotify={showToast} />
+        <Toast toast={toast} onClose={() => setToast(null)} />
+      </>
+    );
+  }
+
   return (
     <div className={`min-h-screen bg-[#FAF7F2] flex text-[#12100D] ${theme.fonts.body} selection:bg-[#B87D14] selection:text-white`}>
-      
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#FFFFFF] text-[#12100D] border border-[#8B5E0B]/50 shadow-lg animate-in slide-in-from-bottom-5 max-w-md">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white font-semibold flex items-center justify-center shrink-0 font-bold">
-            <Check className="w-4 h-4 stroke-[3]" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold leading-snug text-[#12100D]">{toast.message}</p>
-          </div>
-          <button
-            onClick={() => setToast(null)}
-            className="p-1 rounded-lg text-[#6E5D47] hover:text-[#12100D] transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      <Toast toast={toast} onClose={() => setToast(null)} />
 
       {/* Sidebar */}
       <Sidebar
@@ -154,6 +184,10 @@ export function App() {
         setActiveTab={handleTabChange}
         productCount={products.length}
         orderCount={orders.length}
+        returnsCount={returnsCount}
+        allowedPages={user?.allowedPages}
+        user={user}
+        onLogout={logout}
         lowStockCount={
           products.filter((p) => {
             const threshold = p.lowStockAlert !== undefined && p.lowStockAlert !== null && p.lowStockAlert !== ''
@@ -166,7 +200,103 @@ export function App() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        
+        {/* Global Top Header aligned flush with CF Handlooms sidebar divider */}
+        <header className="h-14 px-8 bg-white/95 backdrop-blur-sm border-b border-[#E6D5B8] flex items-center justify-between sticky top-0 z-20 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#8B5E0B] hidden sm:inline">
+              CF Handlooms
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-[#D4BC94] hidden sm:inline shrink-0" />
+            <h2 className="font-display text-sm sm:text-base font-bold text-[#12100D] tracking-tight truncate">
+              {({
+                dashboard: 'Dashboard',
+                products: 'Products',
+                'low-stock': 'Low Stock',
+                'add-product': editingProduct ? 'Edit Product' : 'Add Product',
+                orders: 'Orders',
+                returns: 'Exchange',
+                'hero-banner': 'Hero Banner',
+                offers: 'Offers',
+                users: 'Users',
+                'user-access': 'User Access',
+              }[activeTab] || 'Admin Portal')}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] text-xs font-medium text-[#12100D] tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                {currentTime.toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </span>
+              <span className="w-px h-3.5 bg-[#E6D5B8]" />
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                {currentTime.toLocaleTimeString('en-US', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true,
+                })}
+              </span>
+            </div>
+
+            {user?.name && (
+              <div className="relative group hidden sm:block">
+                <div className="flex items-center gap-2 pl-2.5 pr-2.5 py-1 rounded-lg bg-[#F5EEDB]/70 border border-[#E6D5B8] group-hover:border-[#B87D14] transition-colors cursor-pointer">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#B87D14] to-[#8B5E0B] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="leading-tight">
+                    <p className="text-xs font-semibold text-[#12100D] leading-none">
+                      {user.name}
+                    </p>
+                    {user.role && (
+                      <p className="text-[10px] font-medium text-[#8B5E0B] leading-none mt-0.5">
+                        {user.role}
+                      </p>
+                    )}
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#6E5D47] group-hover:text-[#8B5E0B] transition-transform duration-150 group-hover:rotate-180 ml-0.5" />
+                </div>
+
+                {/* Hover Mega-Menu Dropdown */}
+                <div className="absolute right-0 top-full pt-2 w-56 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-150 z-50">
+                  <div className="bg-white rounded-xl border border-[#E6D5B8] shadow-lg overflow-hidden">
+                    <div className="px-4 py-3 bg-[#FAF7F2] border-b border-[#E6D5B8]">
+                      <p className="text-xs font-bold text-[#12100D] truncate">
+                        {user.name}
+                      </p>
+                      {user.email && (
+                        <p className="text-[11px] text-[#6E5D47] truncate mt-0.5">
+                          {user.email}
+                        </p>
+                      )}
+                      {user.role && (
+                        <span className="inline-block mt-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F5EEDB] text-[#8B5E0B] border border-[#E6D5B8]">
+                          {user.role}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-1.5">
+                      <button
+                        type="button"
+                        onClick={logout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </header>
 
         {/* Dynamic Page Views */}
         <main className="p-8 flex-1 overflow-y-auto">
@@ -235,6 +365,10 @@ export function App() {
 
           {activeTab === 'offers' && (
             <OffersView onNotify={showToast} />
+          )}
+
+          {activeTab === 'users' && (
+            <UsersPage orders={orders} />
           )}
 
           {activeTab === 'user-access' && <UserAccessView />}
