@@ -104,7 +104,7 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
         <div className={`${theme.sidebar.brandBox} ${isCollapsed ? 'justify-center px-2' : ''}`}>
           <div className={`${theme.sidebar.brandRow} ${isCollapsed ? 'justify-center' : ''}`}>
             <img
-              src="/brand-logo-1.jpg"
+              src="/cf-handlooms-logo.png"
               alt="CF Handlooms Official Logo"
               className={theme.sidebar.brandLogo}
             />

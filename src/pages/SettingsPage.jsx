@@ -7,10 +7,10 @@ export const SettingsPage = ({ onNotify }) => {
   const { backendOnline } = useAuth();
   const [storeSettings, setStoreSettings] = useState({
     storeName: 'CF Handlooms',
-    tagline: '1-Gram Micro Gold Covering & Bridal Imitation Jewellery',
-    supportEmail: 'contact@cfhandlooms.com',
-    supportPhone: '+91 8098291067',
-    freeShippingThreshold: 2999,
+    tagline: 'Handloom Sarees, Powerloom & Wholesale Textiles (@Arumanai)',
+    supportEmail: 'orders@cfhandlooms.com',
+    supportPhone: '+91 87221 52721',
+    freeShippingThreshold: 5000,
     standardShippingFee: 149,
     currencySymbol: '₹',
   });

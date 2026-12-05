@@ -615,7 +615,7 @@ export function DashboardView({
             ) : (
               <div className="rounded-lg border border-dashed border-[#E6D5B8] bg-[#FAF7F2] px-4 py-4 text-center">
                 <p className="text-xs text-[#6E5D47]">
-                  Your product catalog is empty. Click <span className="font-semibold text-[#8B5E0B]">Add Product</span> above to publish new jewellery.
+                  Your product catalog is empty. Click <span className="font-semibold text-[#8B5E0B]">Add Product</span> above to publish new sarees.
                 </p>
               </div>
             )}

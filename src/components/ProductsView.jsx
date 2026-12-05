@@ -371,7 +371,7 @@ export function ProductsView({
                     {/* Category & SKU */}
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B5E0B] truncate">
-                        {p.category || p.fabric || 'Jewellery'}
+                        {p.category || p.fabric || 'Saree'}
                       </span>
                       <span className="font-mono text-[10px] font-semibold bg-[#FAF7F2] px-2 py-0.5 rounded border border-[#E6D5B8] text-[#6E5D47] shrink-0">
                         {p.sku}

@@ -32,20 +32,19 @@ import { CustomDropdown } from '../components/CustomDropdown';
 import { SuggestionInput } from '../components/SuggestionInput';
 
 export const WASH_CARE_SUGGESTIONS = [
-  'Store individually in airtight plastic zip-lock pouch',
-  'Keep away from direct perfume, hairspray, and deodorants',
-  'Wipe with dry microfiber cloth after every wear',
-  'Avoid contact with water, sweat, and chemical detergents',
-  'Store flat in velvet-lined jewellery box',
+  'Dry clean recommended to preserve natural silk sheen and zari',
+  'Gentle hand wash separately in cold water with mild detergent',
+  'Dry in cool shade away from direct harsh sunlight',
+  'Steam iron on medium heat with a thin cotton press cloth',
+  'Fold neatly in a breathable muslin cotton saree bag',
 ];
 
 export const BLOUSE_PIECE_SUGGESTIONS = [
-  'Adjustable golden thread dori (back rope)',
-  'Adjustable metal chain extender with hook',
-  'South Indian screw-back / Bombay screw',
-  'Side screw-lock opening',
-  'Push back with rubber stopper',
-  'Standard slip-on bangle size (2.4, 2.6, 2.8)',
+  'Included — 0.8m matching unstitched running blouse piece',
+  'Included — 0.85m contrast brocade zari blouse piece',
+  'Included — 0.8m solid dyed silk-cotton blouse piece',
+  'Included — 0.9m floral printed cotton-organza blouse piece',
+  'Full-length handloom weave (no separate blouse)',
 ];
 
 // Helper to convert desktop image file to an optimized, lightweight base64 Data URL
@@ -1017,7 +1016,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
             </div>
             <div>
               <h3 className="font-bold text-sm sm:text-base font-display text-emerald-900">
-                {isEdit ? 'Jewellery Details Updated Successfully!' : 'Jewellery Published Successfully to Store!'}
+                {isEdit ? 'Saree Details Updated Successfully!' : 'Saree Published Successfully to Store!'}
               </h3>
               <p className="text-xs text-emerald-800 font-body mt-0.5">
                 "{successInfo.name}" is now live in the inventory database and visible on the storefront.
@@ -1126,7 +1125,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="e.g. Antique Matte Kemp Temple Bridal Combo Set"
+                  placeholder="e.g. Arumanai Luxury Soft Silk Zari Saree"
                   className="w-full h-11 px-3.5 rounded-lg border border-[#E6D5B8] bg-card text-sm text-[#12100D] placeholder-[#A89D8B] outline-none shadow-none focus:outline-none focus:border-[#B87D14] font-medium"
                   required
                 />
@@ -1360,7 +1359,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   name="blousePiece"
                   value={formData.blousePiece}
                   onChange={handleChange}
-                  placeholder="e.g. Adjustable golden thread / screw lock"
+                  placeholder="e.g. Included — 0.8m matching unstitched blouse"
                   suggestions={BLOUSE_PIECE_SUGGESTIONS}
                 />
               </div>

@@ -25,24 +25,16 @@ import { theme } from '../theme';
 
 const PRESET_IMAGES = [
   {
-    name: 'Antique Kemp Bridal Set',
-    url: 'https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=1920&q=80',
+    name: 'Luxury Soft Silk & Handloom Sarees',
+    url: '/saree-banner-1.jpg',
   },
   {
-    name: '1-Gram Gold Kasu Malai',
-    url: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1920&q=80',
+    name: 'Ivory Floral & Handloom Cotton',
+    url: '/saree-banner-2.jpg',
   },
   {
-    name: 'Peacock Kemp Choker',
-    url: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1920&q=80',
-  },
-  {
-    name: 'South Indian Jimikki Kammal',
-    url: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=1920&q=80',
-  },
-  {
-    name: 'Bridal Waist Belt (Oddiyanam)',
-    url: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=1920&q=80',
+    name: 'Temple Silk & Wholesale Saree Packs',
+    url: '/saree-banner-3.jpg',
   },
 ];
 
@@ -98,13 +90,13 @@ export function HeroBannerView({ onNotify }) {
     setFileName('');
     setFormData({
       title: '',
-      cursive: '1-Gram Gold Covering',
-      tag: 'TEMPLE KEMP & BRIDAL',
-      description: 'Discover authentic 1-Gram gold covering jewellery, temple kemp sets, Kasu Malais, and antique bridal collections handcrafted with timeless elegance.',
+      cursive: 'CF Handlooms @Arumanai',
+      tag: 'OUR HERITAGE • OUR PRIDE',
+      description: 'Authentic Arumanai handloom & powerloom sarees curated for Retail, Wholesale, and Import & Export — delivered within 5 days.',
       image: '',
       alt: 'CF Handlooms Handwoven Saree Collection',
-      primaryCtaLabel: 'Shop Jewellery',
-      secondaryCtaLabel: 'Explore Bridal Sets',
+      primaryCtaLabel: 'Shop All Sarees',
+      secondaryCtaLabel: 'Luxury Soft Silk',
       order: (banners.length || 0) + 1,
       isActive: true,
     });
@@ -413,7 +405,7 @@ export function HeroBannerView({ onNotify }) {
                 rows={2}
                 value={formData.description}
                 onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                placeholder="Discover authentic 1-Gram gold covering jewellery, temple kemp sets, Kasu Malais, and antique bridal collections..."
+                placeholder="Authentic Arumanai handloom & powerloom sarees woven with soft silk, floral organza, and temple zari..."
                 className={theme.forms.fieldTextarea}
               />
             </div>

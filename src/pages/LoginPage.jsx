@@ -199,11 +199,11 @@ export const LoginPage = ({ onNotify }) => {
           <div className="space-y-5">
             <div className="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center border border-[#E5A922]/40">
               <img
-                src="/brand-logo-1.jpg"
+                src="/cf-handlooms-logo.png"
                 alt="CF Handlooms Logo"
                 className="w-full h-full object-contain rounded-lg"
                 onError={(e) => {
-                  e.target.src = '/favicon-01.png';
+                  e.target.style.display = 'none';
                 }}
               />
             </div>

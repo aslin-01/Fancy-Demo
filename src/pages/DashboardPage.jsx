@@ -59,12 +59,12 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
         <div className="absolute top-0 right-0 w-80 h-80 bg-[#B87D14]/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10">
-          <p className="font-display italic text-2xl text-[#8B5E0B]">1-Gram Gold Covering & Bridal Treasures</p>
+          <p className="font-display italic text-2xl text-[#8B5E0B]">Handloom Sarees &amp; Heritage Silk Weaves</p>
           <h1 className="text-2xl sm:text-3xl font-display font-semibold text-[#12100D] mt-0.5">
             CF Handlooms Executive Portal
           </h1>
           <p className="text-sm text-[#4A3E2D] mt-1 max-w-xl">
-            Real-time gold covering sales tracking, jewellery catalog management, and prompt order fulfillment.
+            Real-time saree sales tracking, handloom catalog management, and prompt 5-day order fulfillment.
           </p>
         </div>
         <div className="flex items-center gap-3 relative z-10">
@@ -73,7 +73,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
             className={theme.buttons.primary}
           >
             <Plus className="w-4 h-4 mr-2" />
-            <span>Add Jewellery</span>
+            <span>Add Saree</span>
           </button>
           <button
             onClick={() => onNavigate('orders')}
@@ -101,7 +101,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
           icon={Package}
         />
         <StatCard
-          title="Active Jewellery Catalog"
+          title="Active Saree Catalog"
           value={metrics.totalProducts.toString()}
           change="Catalog Live"
           isPositive={true}
@@ -221,7 +221,7 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
         </div>
       </div>
 
-      {/* Recent Orders & Top Jewellery */}
+      {/* Recent Orders & Top Sarees */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Orders Table */}
         <div className={`lg:col-span-2 ${theme.cards.padded}`}>
@@ -285,9 +285,9 @@ export const DashboardPage = ({ stats, orders, products, onNavigate, onSelectOrd
           </div>
         </div>
 
-        {/* Top Jewellery Showcase */}
+        {/* Top Sarees Showcase */}
         <div className={theme.cards.padded}>
-          <h3 className={theme.typography.h3Card}>Top Selling Jewellery</h3>
+          <h3 className={theme.typography.h3Card}>Top Selling Sarees</h3>
           <p className={`${theme.typography.bodyMuted} mb-4`}>Highest rated pieces in collection</p>
 
           <div className="space-y-3">

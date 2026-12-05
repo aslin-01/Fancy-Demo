@@ -20,20 +20,19 @@ import { api } from '../services/api';
 import { SuggestionInput } from './SuggestionInput';
 
 const WASH_CARE_SUGGESTIONS = [
-  'Store individually in airtight plastic zip-lock pouch',
-  'Keep away from direct perfume, hairspray, and deodorants',
-  'Wipe with dry microfiber cloth after every wear',
-  'Avoid contact with water, sweat, and chemical detergents',
-  'Store flat in velvet-lined jewellery box',
+  'Dry clean recommended to preserve natural silk sheen and zari',
+  'Gentle hand wash separately in cold water with mild detergent',
+  'Dry in cool shade away from direct harsh sunlight',
+  'Steam iron on medium heat with a thin cotton press cloth',
+  'Fold neatly in a breathable muslin cotton saree bag',
 ];
 
 const BLOUSE_PIECE_SUGGESTIONS = [
-  'Adjustable golden thread dori (back rope)',
-  'Adjustable metal chain extender with hook',
-  'South Indian screw-back / Bombay screw',
-  'Side screw-lock opening',
-  'Push back with rubber stopper',
-  'Standard slip-on bangle size (2.4, 2.6, 2.8)',
+  'Included — 0.8m matching unstitched running blouse piece',
+  'Included — 0.85m contrast brocade zari blouse piece',
+  'Included — 0.8m solid dyed silk-cotton blouse piece',
+  'Included — 0.9m floral printed cotton-organza blouse piece',
+  'Full-length handloom weave (no separate blouse)',
 ];
 
 export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = null }) {
@@ -134,10 +133,10 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
     } else {
       setFormData({
         name: '',
-        sku: generateSKU('Bridal Sets'),
-        category: 'Bridal Sets',
-        fabric: '1-Gram Micro Gold Plated',
-        color: 'Ruby Red & Gold',
+        sku: generateSKU('Luxury Soft Silk'),
+        category: 'Luxury Soft Silk',
+        fabric: 'Pure Mulberry Silk',
+        color: 'Maroon & Gold',
         occasion: 'Bridal & Wedding',
         price: '',
         mrp: '',
@@ -145,10 +144,10 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
         inStock: true,
         image: '',
         gallery: '',
-        description: 'Complete grand temple bridal jewellery set crafted with rich Goddess Lakshmi motifs and luminous kemp stones.',
-        length: 'Adjustable back rope dori',
-        blousePiece: 'Adjustable golden thread / screw lock',
-        washCare: 'Store in airtight zip pouch away from perfume and moisture.',
+        description: 'Handwoven CF Handlooms Arumanai saree finished with authentic woven pallu and border motifs.',
+        length: '6.3 metres (with blouse piece)',
+        blousePiece: 'Included — 0.8m matching unstitched running blouse piece',
+        washCare: 'Dry clean recommended to preserve natural silk sheen and zari.',
         isBestSeller: false,
         isNewArrival: true,
       });
@@ -245,7 +244,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
             </div>
             <div>
               <h2 className="text-xl font-semibold font-display text-[#12100D] flex items-center gap-2">
-                {isEdit ? 'Edit Product Details' : 'Add New Jewellery to Store'}
+                {isEdit ? 'Edit Saree Details' : 'Add New Saree to Store'}
                 <span className="text-[10px] font-body uppercase font-bold tracking-wider px-2 py-0.5 rounded-sm bg-[#F5EEDB] text-[#8B5E0B] border border-[#E6D5B8]">
                   Live Sync
                 </span>
@@ -315,7 +314,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="e.g. Antique Matte Kemp Temple Bridal Combo Set"
+                  placeholder="e.g. Arumanai Luxury Soft Silk Zari Saree"
                   className="w-full px-3.5 py-2.5 rounded-sm border border-[#E6D5B8] bg-card text-sm text-[#12100D] placeholder-[#A89D8B] outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#B87D14] font-medium"
                   required
                 />
@@ -716,7 +715,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                     </p>
 
                     <h4 className="font-display text-lg font-medium text-[#12100D] line-clamp-1 leading-snug">
-                      {formData.name || 'Jewellery Title'}
+                      {formData.name || 'Saree Title'}
                     </h4>
 
                     <div className="flex items-center gap-1 text-sm">
@@ -771,7 +770,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
               ) : (
                 <>
                   <PackagePlus className="w-4 h-4" />
-                  <span>{isEdit ? 'Save Changes' : 'Publish Jewellery to Store'}</span>
+                  <span>{isEdit ? 'Save Changes' : 'Publish Saree to Store'}</span>
                   <Sparkles className="w-3.5 h-3.5 text-[#B87D14]" />
                 </>
               )}

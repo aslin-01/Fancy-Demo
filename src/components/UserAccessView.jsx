@@ -37,7 +37,7 @@ import { theme } from '../theme';
 // ─── All Sidebar Navigation Modules (Configurable via Checkboxes) ────────────
 export const SIDEBAR_MODULES = [
   { id: 'dashboard',   label: 'Dashboard',   icon: LayoutDashboard, desc: 'Analytics, revenue & overview metrics' },
-  { id: 'products',    label: 'Products',    icon: ShoppingBag,     desc: 'Jewellery catalog & inventory management' },
+  { id: 'products',    label: 'Products',    icon: ShoppingBag,     desc: 'Saree catalog & inventory management' },
   { id: 'low-stock',   label: 'Low Stock',   icon: AlertTriangle,   desc: 'Depletion alerts & stock replenishment' },
   { id: 'orders',      label: 'Orders',      icon: PackageCheck,    desc: 'Customer orders tracking & fulfillment' },
   { id: 'returns',     label: 'Exchange',    icon: RotateCcw,       desc: 'Customer replacement & exchange requests' },
