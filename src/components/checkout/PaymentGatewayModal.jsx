@@ -136,7 +136,7 @@ export function PaymentGatewayModal({
 
         <div className="mt-4 flex items-center justify-between rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] px-4 py-3 text-sm">
           <span className="text-muted-foreground">Payable Amount</span>
-          <span className="text-lg font-bold text-[#B87D14]">{formatINR(total)}</span>
+          <span className="text-lg font-bold text-[#12100D]">{formatINR(total)}</span>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -287,7 +287,7 @@ export function PaymentGatewayModal({
                 />
                 <span className="text-foreground leading-relaxed">
                   I have completed and approved this{" "}
-                  <strong className="text-[#B87D14]">{formatINR(total)}</strong> UPI payment.{" "}
+                  <strong className="text-[#12100D]">{formatINR(total)}</strong> UPI payment.{" "}
                   <span className="text-[#B87D14] font-semibold">*</span>
                 </span>
               </label>

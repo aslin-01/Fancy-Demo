@@ -646,7 +646,7 @@ export function ProfilePage() {
 
                     {/* Card Footer: Price, Exchange CTA (5-day window), & Track CTA */}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                      <span className="text-base font-bold text-[#B87D14]">
+                      <span className="text-base font-bold text-[#12100D]">
                         {formatINR(order.totalAmount)}
                       </span>
                       <div className="flex items-center gap-2.5">

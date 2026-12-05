@@ -73,7 +73,7 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
           {item.title}
         </h3>
         <div className="flex items-center justify-between pt-0.5">
-          <span className="text-sm font-bold text-[#B87D14]">
+          <span className="text-sm font-bold text-[#12100D]">
             ₹{item.price.toLocaleString("en-IN")}
           </span>
           <Link
@@ -245,7 +245,7 @@ export function InstagramReels() {
                           <p className="font-display text-sm font-semibold text-[#12100D] truncate">
                             {activeSaree.title}
                           </p>
-                          <p className="text-xs font-bold text-[#B87D14]">
+                          <p className="text-xs font-bold text-[#12100D]">
                             ₹{activeSaree.price.toLocaleString("en-IN")}
                           </p>
                         </div>

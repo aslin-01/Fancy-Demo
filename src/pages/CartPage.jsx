@@ -22,8 +22,6 @@ import { formatINR } from "@/data/products";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
-const COUPONS = { FESTIVE10: 0.1, WELCOME5: 0.05 };
-
 function getColorSwatchHex(colorText = "") {
   const lower = String(colorText).toLowerCase();
   if (lower.includes("ruby") || lower.includes("red") || lower.includes("maroon")) return "#8B1E24";
@@ -46,9 +44,6 @@ export function CartPage() {
     subtotal,
     products,
   } = useStore();
-  const [coupon, setCoupon] = useState("");
-  const [applied, setApplied] = useState(null);
-  const [couponMsg, setCouponMsg] = useState(null);
 
   const lines = cart
     .map((l) => ({
@@ -60,25 +55,10 @@ export function CartPage() {
     .filter((l) => l.product);
 
   const totalItems = lines.reduce((sum, l) => sum + l.qty, 0);
-  const discountRate = applied ? COUPONS[applied] ?? 0 : 0;
-  const discount = Math.round(subtotal * discountRate);
-  const taxableSubtotal = Math.max(0, subtotal - discount);
   const freeShippingThreshold = 5000;
-  const shipping = taxableSubtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 149;
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - taxableSubtotal);
-  const total = taxableSubtotal + shipping;
-
-  const applyCoupon = (e) => {
-    e.preventDefault();
-    const code = coupon.trim().toUpperCase();
-    if (COUPONS[code]) {
-      setApplied(code);
-      setCouponMsg(`Coupon ${code} applied — ${COUPONS[code] * 100}% off!`);
-    } else {
-      setApplied(null);
-      setCouponMsg("Invalid coupon code. Try FESTIVE10 or WELCOME5.");
-    }
-  };
+  const shipping = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 149;
+  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
+  const total = subtotal + shipping;
 
   const handleClearCart = () => {
     clearCart();
@@ -327,36 +307,7 @@ export function CartPage() {
               </span>
             </div>
 
-            {/* Coupon Input */}
-            <form
-              onSubmit={applyCoupon}
-              className="mt-4 flex overflow-hidden rounded-md border border-[#E6D5B8] bg-[#FAF7F2]"
-            >
-              <input
-                value={coupon}
-                onChange={(e) => setCoupon(e.target.value)}
-                placeholder="Coupon code (FESTIVE10)"
-                className="w-full bg-transparent px-3 py-2 text-xs outline-none placeholder:text-[#6E5D47]/70"
-              />
-              <button
-                type="submit"
-                className="shrink-0 bg-gradient-to-r from-[#C9912A] via-[#B47816] to-[#8C5B0B] px-4 text-xs font-semibold uppercase tracking-wider text-white hover:from-[#D89E30] hover:to-[#9E6910] transition-all cursor-pointer"
-              >
-                Apply
-              </button>
-            </form>
-            {couponMsg && (
-              <p className="mt-1.5 text-xs text-[#6E5D47]">{couponMsg}</p>
-            )}
-
             <dl className="mt-4 space-y-2.5 text-sm">
-              {discount > 0 && (
-                <div className="flex items-center justify-between text-emerald-700 font-medium">
-                  <dt>Discount ({applied})</dt>
-                  <dd>&minus; {formatINR(discount)}</dd>
-                </div>
-              )}
-
               <div className="flex items-center justify-between border-t border-[#E6D5B8] pt-4">
                 <dt className="text-base font-bold text-[#12100D]">Total Amount</dt>
                 <dd className="text-2xl font-bold text-[#12100D]">{formatINR(total)}</dd>

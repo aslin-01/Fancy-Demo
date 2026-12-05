@@ -2,54 +2,44 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { theme } from "@/theme";
 
-// ─── CF HANDLOOMS ARUMANAI BANNER SLIDES ─────────────────────────────────────
-const SLIDES = [
-  {
-    id: 1,
-    tag: "OUR HERITAGE • OUR PRIDE",
-    cursive: "CF Handlooms @Arumanai",
-    title: "Luxury Soft Silk & Handloom Sarees",
-    description:
-      "Authentic Arumanai handloom & powerloom sarees curated for Retail, Wholesale, and Import & Export — delivered to your doorstep in 5 days.",
-    image: "/banners/saree-banner-1.jpg",
-    alt: "Stacked and draped deep maroon, emerald green, and royal indigo silk sarees with antique gold zari borders",
-    primaryCta: { label: "Shop All Sarees", to: "/shop" },
-    secondaryCta: { label: "Luxury Soft Silk", to: "/shop?category=Luxury%20Soft%20Silk" },
-  },
-  {
-    id: 2,
-    tag: "FLORAL & HANDLOOM COTTON — ₹880+",
-    cursive: "Breathable Artisan Weaves",
-    title: "Ivory Floral Organza & Arumanai Cotton",
-    description:
-      "Lightweight botanical floral tissue-organza sarees and classic kasavu border handloom cottons woven for effortless everyday elegance.",
-    image: "/banners/saree-banner-2.jpg",
-    alt: "Ivory floral handloom cotton and tissue organza sarees draped over a traditional wooden handloom frame",
-    primaryCta: { label: "Shop Floral & Organza", to: "/shop?category=Floral%20%26%20Organza" },
-    secondaryCta: { label: "Handloom Cotton", to: "/shop?category=Handloom%20Cotton" },
-  },
-  {
-    id: 3,
-    tag: "WHOLESALE, RETAIL & IMPORT / EXPORT",
-    cursive: "Direct Weaver Pricing",
-    title: "Temple Silk, Powerloom & Boutique Bundles",
-    description:
-      "From single festive sarees to curated wholesale packs and international export consignments — guaranteed 5-day delivery across India.",
-    image: "/banners/saree-banner-3.jpg",
-    alt: "Mustard gold temple silk saree beside bundled wholesale silk saree packs on showroom tables",
-    primaryCta: { label: "Wholesale Packs", to: "/shop?category=Wholesale%20Packs" },
-    secondaryCta: { label: "Kanchipuram Silk", to: "/shop?category=Kanchipuram%20Silk" },
-  },
-];
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
 
 export function HeroBanner() {
+  const [slides, setSlides] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
   const sliderRef = useRef(null);
 
-  const slideCount = SLIDES.length;
+  useEffect(() => {
+    let isMounted = true;
+    fetch(`${API_BASE}/banners`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!isMounted) return;
+        const list = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+        setSlides(list.filter((b) => b.isActive !== false));
+      })
+      .catch((err) => {
+        console.error("Failed to load hero banners:", err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const slideCount = slides.length;
+
+  useEffect(() => {
+    if (current >= slideCount && slideCount > 0) {
+      setCurrent(0);
+    }
+  }, [current, slideCount]);
 
   const nextSlide = useCallback(() => {
     setCurrent((prev) => (prev + 1) % slideCount);
@@ -112,11 +102,11 @@ export function HeroBanner() {
     >
       {/* Slides Container */}
       <div className="relative h-[72vh] min-h-[520px] w-full overflow-hidden">
-        {SLIDES.map((slide, index) => {
+        {!loading && slideCount === 0 ? null : slides.map((slide, index) => {
           const isActive = index === current;
           return (
             <div
-              key={slide.id}
+              key={slide._id || slide.id || index}
               className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                 }`}
               aria-hidden={!isActive}
@@ -124,7 +114,7 @@ export function HeroBanner() {
               {/* Background Image — Right aligned to highlight the jewellery pedestal */}
               <img
                 src={slide.image}
-                alt={slide.alt}
+                alt={slide.alt || slide.title}
                 width={1920}
                 height={1080}
                 className={`h-full w-full object-cover object-right sm:object-center md:object-right transition-transform duration-[7000ms] ease-out ${isActive ? "scale-105" : "scale-100"
@@ -202,7 +192,7 @@ export function HeroBanner() {
       {/* Dots Indicator (only show if multiple slides) */}
       {slideCount > 1 && (
         <div className="absolute bottom-10 sm:bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-          {SLIDES.map((_, dotIdx) => (
+          {slides.map((_, dotIdx) => (
             <button
               key={dotIdx}
               onClick={() => setCurrent(dotIdx)}

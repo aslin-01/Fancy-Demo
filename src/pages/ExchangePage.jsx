@@ -671,7 +671,7 @@ function ExchangeDetailView({ exchangeId }) {
                               Redeemed Exchange Product ID: {exchange.exchangeId}
                             </p>
                           )}
-                          <p className="text-xs font-semibold text-[#B87D14]">
+                          <p className="text-xs font-semibold text-[#12100D]">
                             {Number(exchange.extraAmountPaid || 0) > 0
                               ? `Extra Balance Paid: ${formatINR(
                                   exchange.extraAmountPaid
@@ -738,7 +738,7 @@ function ExchangeDetailView({ exchangeId }) {
                           Order: {exchange.orderNumber} &bull; Total Qty:{" "}
                           {exchange.qty || 1}
                         </p>
-                        <p className="text-sm font-bold text-[#B87D14]">
+                        <p className="text-sm font-bold text-[#12100D]">
                           Credit Value: {formatINR(originalCredit)}
                         </p>
                       </div>
@@ -907,7 +907,7 @@ function ExchangeDetailView({ exchangeId }) {
                               <p className="text-xs font-semibold text-foreground line-clamp-2">
                                 {prod.name}
                               </p>
-                              <p className="mt-1 text-sm font-bold text-[#B87D14]">
+                              <p className="mt-1 text-sm font-bold text-[#12100D]">
                                 {formatINR(prodPrice)}
                               </p>
                             </div>
@@ -972,7 +972,7 @@ function ExchangeDetailView({ exchangeId }) {
                         </div>
                         <div className="flex justify-between border-t border-[#E6D5B8] pt-2 text-base font-bold">
                           <span>Extra Amount to Pay</span>
-                          <span className="text-[#B87D14]">
+                          <span className="text-[#12100D]">
                             {formatINR(extraAmount)}
                           </span>
                         </div>
@@ -1547,7 +1547,7 @@ function ExchangeRequestView({ orderIdParam }) {
                               </p>
                               <p className="text-xs text-muted-foreground">
                                 Qty: {maxQ} &bull;{" "}
-                                <span className="font-semibold text-[#B87D14]">
+                                <span className="font-semibold text-[#12100D]">
                                   {formatINR(item.price || 0)}
                                 </span>
                               </p>
@@ -1605,7 +1605,7 @@ function ExchangeRequestView({ orderIdParam }) {
                         {totalSelectedQty === 1 ? "" : "s"})
                       </strong>
                     </span>
-                    <span className="font-semibold text-[#B87D14]">
+                    <span className="font-semibold text-[#12100D]">
                       Total Exchange Credit: {formatINR(totalSelectedCredit)}
                     </span>
                   </div>

@@ -574,7 +574,7 @@ export function CheckoutPage() {
             </div>
             <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
               <dt>Payable Total</dt>
-              <dd className="text-[#B87D14]">{formatINR(total)}</dd>
+              <dd className="text-[#12100D]">{formatINR(total)}</dd>
             </div>
           </dl>
           {exchangeRangeMismatch && (

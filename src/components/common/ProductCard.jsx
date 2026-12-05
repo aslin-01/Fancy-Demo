@@ -149,7 +149,7 @@ export function ProductCard({ product, imageAspect = "aspect-[4/5]" }) {
         {/* Price & Action Footer */}
         <div className="mt-auto pt-1.5">
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold tracking-tight text-[#B87D14]">
+            <span className="text-lg font-bold tracking-tight text-[#12100D]">
               {formatINR(product.price)}
             </span>
             {product.mrp && Number(product.mrp) > Number(product.price) && (

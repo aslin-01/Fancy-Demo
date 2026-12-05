@@ -40,6 +40,7 @@ const isProfileComplete = (p) =>
 export function StoreProvider({ children }) {
   const [allProducts, setAllProducts] = useState(() => productService.getAllProducts());
   const [categories, setCategories] = useState(() => productService.getAllCategories());
+  const [activeOffers, setActiveOffers] = useState([]);
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [customerProfile, setCustomerProfile] = useState(EMPTY_PROFILE);
@@ -47,13 +48,26 @@ export function StoreProvider({ children }) {
   const [customerExchanges, setCustomerExchanges] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
-  // Subscribe to productService updates
+  // Subscribe to productService updates and load active storefront offers
   useEffect(() => {
     const unsubscribe = productService.subscribe(({ products: updatedProducts, categories: updatedCategories }) => {
       setAllProducts(updatedProducts);
       setCategories(updatedCategories);
     });
-    return unsubscribe;
+
+    let isMounted = true;
+    fetch(`${API_BASE}/offers`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!isMounted || !json?.success || !Array.isArray(json.data)) return;
+        setActiveOffers(json.data);
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   // Hydrate cart, wishlist, customer delivery profile, and orders
@@ -89,10 +103,69 @@ export function StoreProvider({ children }) {
     }
   }, [wishlist, hydrated]);
 
-  // Active products for the public storefront
+  // Active products for the public storefront (with live non-expired offer prices applied)
   const products = useMemo(() => {
-    return allProducts.filter((p) => p.isActive !== false && p.inStock !== false);
-  }, [allProducts]);
+    const now = new Date();
+    const validOffers = (activeOffers || []).filter((o) => {
+      if (o.isActive === false) return false;
+      if (o.validUntilDate && new Date(o.validUntilDate) < now) return false;
+      return true;
+    });
+
+    return allProducts
+      .filter((p) => p.isActive !== false && p.inStock !== false)
+      .map((p) => {
+        if (validOffers.length === 0) return p;
+
+        const pId = String(p._id || "").trim();
+        const pAltId = String(p.id || "").trim();
+        const pSku = String(p.sku || "").trim().toLowerCase();
+        const pCategory = String(p.category || "").toLowerCase().trim();
+
+        const matchedOffer = validOffers.find((o) => {
+          const selected = Array.isArray(o.selectedProducts)
+            ? o.selectedProducts.map((id) => String(id).trim().toLowerCase())
+            : [];
+          if (
+            (pId && selected.includes(pId.toLowerCase())) ||
+            (pAltId && selected.includes(pAltId.toLowerCase())) ||
+            (pSku && selected.includes(pSku))
+          ) {
+            return true;
+          }
+          if (o.applyToAllInCategory) {
+            const offerCat = String(o.category || "All").toLowerCase().trim();
+            return offerCat === "all" || offerCat === pCategory;
+          }
+          return false;
+        });
+
+        if (!matchedOffer) return p;
+
+        const basePrice = Number(p.price || 0);
+        const originalMrp = Math.max(Number(p.mrp || 0), basePrice);
+        const val = Number(matchedOffer.discountValue || 0);
+        let offerPrice = basePrice;
+        if (val > 0 && basePrice > 0) {
+          if (matchedOffer.discountType === "flat") {
+            offerPrice = Math.max(1, basePrice - val);
+          } else {
+            offerPrice = Math.max(1, Math.round(basePrice * (1 - val / 100)));
+          }
+        }
+
+        return {
+          ...p,
+          price: offerPrice,
+          mrp: originalMrp > offerPrice ? originalMrp : p.mrp,
+          hasActiveOffer: true,
+          offerTitle: matchedOffer.title,
+          offerBadge: matchedOffer.badge,
+          offerValidUntilDate: matchedOffer.validUntilDate,
+          offerValidTill: matchedOffer.validTill,
+        };
+      });
+  }, [allProducts, activeOffers]);
 
   // Product actions
   const addProduct = async (data) => {
@@ -782,6 +855,7 @@ export function StoreProvider({ children }) {
         allProducts,
         // Dynamic categories
         categories,
+        offers: activeOffers,
         // Product CRUD operations
         addProduct,
         updateProduct,

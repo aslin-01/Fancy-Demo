@@ -190,7 +190,7 @@ export function TrackOrderPage() {
                 >
                   {status}
                 </span>
-                <span className="text-base font-bold text-[#B87D14]">
+                <span className="text-base font-bold text-[#12100D]">
                   {formatINR(trackedOrder.totalAmount || 0)}
                 </span>
               </div>
