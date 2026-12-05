@@ -4,6 +4,14 @@ import { theme } from "@/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
 
+const sanitizeBannerImage = (img) => {
+  const s = String(img || "").trim();
+  if (!s || /^\/banners\/banner-\d+\.jpg/i.test(s)) {
+    return "/banners/saree-banner-1.jpg";
+  }
+  return s;
+};
+
 export function HeroBanner() {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -111,9 +119,9 @@ export function HeroBanner() {
                 }`}
               aria-hidden={!isActive}
             >
-              {/* Background Image — Right aligned to highlight the jewellery pedestal */}
+              {/* Background Image — Right aligned to highlight the saree weave showcase */}
               <img
-                src={slide.image}
+                src={sanitizeBannerImage(slide.image)}
                 alt={slide.alt || slide.title}
                 width={1920}
                 height={1080}

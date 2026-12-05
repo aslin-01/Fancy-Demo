@@ -12,8 +12,8 @@ export function AccessGate() {
     if (!email && oldEmail) {
       email = oldEmail;
     }
-    // Preserve CF Handlooms emails cleanly
-    if (email && email.toLowerCase().includes("madhafancy")) {
+    // Normalize legacy local emails to CF Handlooms
+    if (email && /madha/i.test(email)) {
       email = "orders@cfhandlooms.com";
     }
     // Always persist clean email and purge old keys
@@ -34,7 +34,7 @@ export function AccessGate() {
       let email = localStorage.getItem("mf_authorized_email") || "";
       const oldEmail = localStorage.getItem("cf_authorized_email") || "";
       if (!email && oldEmail) email = oldEmail;
-      if (email && email.toLowerCase().includes("madhafancy")) {
+      if (email && /madha/i.test(email)) {
         email = "orders@cfhandlooms.com";
         localStorage.setItem("mf_authorized_email", email);
       }

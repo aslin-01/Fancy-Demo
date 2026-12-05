@@ -48,6 +48,21 @@ export function StoreProvider({ children }) {
   const [customerExchanges, setCustomerExchanges] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
+  const refreshOffers = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/offers`, { cache: "no-store" });
+      if (!res.ok) return [];
+      const json = await res.json();
+      if (json?.success && Array.isArray(json.data)) {
+        setActiveOffers(json.data);
+        return json.data;
+      }
+    } catch {
+      // keep current state on transient network failure
+    }
+    return null;
+  }, []);
+
   // Subscribe to productService updates and load active storefront offers
   useEffect(() => {
     const unsubscribe = productService.subscribe(({ products: updatedProducts, categories: updatedCategories }) => {
@@ -55,20 +70,17 @@ export function StoreProvider({ children }) {
       setCategories(updatedCategories);
     });
 
-    let isMounted = true;
-    fetch(`${API_BASE}/offers`, { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (!isMounted || !json?.success || !Array.isArray(json.data)) return;
-        setActiveOffers(json.data);
-      })
-      .catch(() => {});
+    refreshOffers();
+    const handleFocus = () => {
+      refreshOffers();
+    };
+    window.addEventListener("focus", handleFocus);
 
     return () => {
-      isMounted = false;
+      window.removeEventListener("focus", handleFocus);
       unsubscribe();
     };
-  }, []);
+  }, [refreshOffers]);
 
   // Hydrate cart, wishlist, customer delivery profile, and orders
   useEffect(() => {
@@ -856,6 +868,7 @@ export function StoreProvider({ children }) {
         // Dynamic categories
         categories,
         offers: activeOffers,
+        refreshOffers,
         // Product CRUD operations
         addProduct,
         updateProduct,

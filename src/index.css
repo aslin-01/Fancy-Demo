@@ -134,7 +134,7 @@
   font-family: var(--font-cursive);
 }
 
-/* Pink divider flourish - Madha Fancy brand gradient */
+/* Heritage gold divider flourish - CF Handlooms gradient */
 @utility divider-gold {
   height: 1px;
   background: linear-gradient(to right, transparent, #B87D14, transparent);

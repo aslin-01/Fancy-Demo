@@ -16,6 +16,7 @@ import {
   Gem,
 } from "lucide-react";
 import { isExchangeActionRequired } from "@/lib/exchangeUtils";
+import { formatINR } from "@/data/products";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -25,36 +26,8 @@ const mainNavLinks = [
   { label: "Offers", to: "/offers" },
 ];
 
-const MEGA_MENU_SECTIONS = [
-  {
-    title: "Silk & Festive Weaves",
-    tagline: "Arumanai Loom Exclusives",
-    items: [
-      { name: "Luxury Soft Silk", desc: "Lustrous soft silk sarees with tissue zari (₹1,250+)", badge: "Trending" },
-      { name: "Kanchipuram Silk", desc: "Temple border & Korvai heritage silk weaves" },
-      { name: "Bridal & Wedding", desc: "Grand Muhurtham & bridal zari saree treasures", badge: "Bridal" },
-    ],
-  },
-  {
-    title: "Cotton, Organza & Daily Wear",
-    tagline: "Breathable Everyday Elegance",
-    items: [
-      { name: "Floral & Organza", desc: "Botanical ivory floral cotton & tissue organza (₹880+)", badge: "Hot" },
-      { name: "Handloom Cotton", desc: "Cool 100s count Arumanai cotton & kasavu sarees" },
-      { name: "Powerloom Sarees", desc: "Durable zari butti powerloom sarees for all occasions" },
-    ],
-  },
-  {
-    title: "Wholesale & Bulk Export",
-    tagline: "Direct Loom Pricing",
-    items: [
-      { name: "Wholesale Packs", desc: "Multi-colour boutique reseller & gifting bundles", badge: "Bulk" },
-    ],
-  },
-];
-
 export function Header() {
-  const { cartCount, wishlist, products, categories, hasSavedAddress, customerExchanges } = useStore();
+  const { cartCount, wishlist, products, hasSavedAddress, customerExchanges } = useStore();
   const unlockedExchanges = useMemo(
     () => (customerExchanges || []).filter(isExchangeActionRequired),
     [customerExchanges]
@@ -62,47 +35,23 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(true);
-  const [hoveredCategorySlug, setHoveredCategorySlug] = useState(null);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
   const navContainerRef = useRef(null);
   const timeoutRef = useRef(null);
-  const hoverTimeoutRef = useRef(null);
 
-  // Derive categories and their actual products directly from store categories and products
+  // Active in-stock products only
+  const activeProducts = useMemo(
+    () => (products || []).filter((p) => p.isActive !== false && p.inStock !== false),
+    [products]
+  );
+
+  // Derive categories strictly from actual in-stock products (no hardcoded categories)
   const menuCategories = useMemo(() => {
     const catMap = new Map();
 
-    // 1. Seed categories from store/backend or standard CF Handlooms catalog
-    const sourceCategories =
-      Array.isArray(categories) && categories.length > 0
-        ? categories
-        : [
-          { name: "Luxury Soft Silk", slug: "Luxury Soft Silk" },
-          { name: "Floral & Organza", slug: "Floral & Organza" },
-          { name: "Handloom Cotton", slug: "Handloom Cotton" },
-          { name: "Kanchipuram Silk", slug: "Kanchipuram Silk" },
-          { name: "Powerloom Sarees", slug: "Powerloom Sarees" },
-          { name: "Bridal & Wedding", slug: "Bridal & Wedding" },
-        ];
-
-    sourceCategories.forEach((c) => {
-      const catName = String(c.name || "").trim();
-      if (!catName) return;
-      const key = catName.toLowerCase();
-      if (!catMap.has(key)) {
-        catMap.set(key, {
-          name: catName,
-          slug: c.slug || catName,
-          products: [],
-        });
-      }
-    });
-
-    // 2. Associate active in-stock products with their categories
-    (products || []).forEach((p) => {
-      if (p.isActive === false || p.inStock === false) return;
+    activeProducts.forEach((p) => {
       const catName = String(p.category || "").trim();
       if (!catName) return;
       const key = catName.toLowerCase();
@@ -118,58 +67,84 @@ export function Header() {
       }
     });
 
-    // Return categories arranged order-wise (alphabetical A-Z)
-    return Array.from(catMap.values()).sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-  }, [categories, products]);
+    return Array.from(catMap.values())
+      .map((cat) => {
+        const prices = cat.products
+          .map((p) => Number(p.price || 0))
+          .filter((n) => n > 0);
+        const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+        const hasNew = cat.products.some((p) => p.isNew);
+        const hasBest = cat.products.some((p) => p.isBestSeller);
+        return {
+          ...cat,
+          minPrice,
+          badge: hasNew ? "New" : hasBest ? "Popular" : `${cat.products.length}`,
+          desc:
+            (minPrice > 0 ? `From ${formatINR(minPrice)} • ` : "") +
+            cat.products
+              .slice(0, 2)
+              .map((p) => p.name)
+              .join(", "),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [activeProducts]);
 
-  // Product card(s) shown strictly on hover (no default tab selection)
-  const hoveredCategory = useMemo(() => {
-    if (!hoveredCategorySlug || !menuCategories || menuCategories.length === 0) {
-      return null;
-    }
-    return (
-      menuCategories.find(
-        (c) =>
-          c.slug.toLowerCase() === hoveredCategorySlug.toLowerCase() ||
-          c.name.toLowerCase() === hoveredCategorySlug.toLowerCase()
-      ) || null
-    );
-  }, [menuCategories, hoveredCategorySlug]);
+  // Build up to 3 columns dynamically from existing in-stock categories/products
+  const megaMenuColumns = useMemo(() => {
+    if (menuCategories.length === 0) return [];
 
-  const handleCategoryMouseEnter = (slug) => {
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
+    // When 1-3 categories have products, show each category as a column listing its products directly
+    if (menuCategories.length <= 3) {
+      return menuCategories.map((cat) => ({
+        title: cat.name,
+        tagline: `${cat.products.length} ${cat.products.length === 1 ? "Product" : "Products"}${cat.minPrice > 0 ? ` • From ${formatINR(cat.minPrice)}` : ""}`,
+        items: cat.products.slice(0, 4).map((p) => ({
+          key: p.id || p._id || p.name,
+          name: p.name,
+          to: `/product/${p.id || p._id}`,
+          badge: p.isNew ? "New" : p.isBestSeller ? "Best" : null,
+          desc: `${formatINR(p.price || 0)}${p.fabric ? ` • ${p.fabric}` : ""}`,
+        })),
+      }));
     }
-    setHoveredCategorySlug(slug);
-  };
 
-  const handleCategoryMouseLeave = () => {
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
+    // When 4+ categories have products, distribute categories cleanly across 3 columns
+    const colCount = 3;
+    const chunkSize = Math.ceil(menuCategories.length / colCount);
+    const columnLabels = [
+      { title: "Saree Collections", tagline: "Explore Live Categories" },
+      { title: "Handloom & Silk", tagline: "Curated Weaves in Stock" },
+      { title: "More Categories", tagline: "Direct Loom Editions" },
+    ];
+    const cols = [];
+    for (let i = 0; i < colCount; i++) {
+      const slice = menuCategories.slice(i * chunkSize, (i + 1) * chunkSize);
+      if (slice.length === 0) continue;
+      cols.push({
+        title: columnLabels[i].title,
+        tagline: columnLabels[i].tagline,
+        items: slice.map((cat) => ({
+          key: cat.name,
+          name: cat.name,
+          to: `/shop?category=${encodeURIComponent(cat.name)}`,
+          badge: cat.badge,
+          desc: cat.desc,
+        })),
+      });
     }
-    hoverTimeoutRef.current = setTimeout(() => {
-      setHoveredCategorySlug(null);
-    }, 200);
-  };
+    return cols;
+  }, [menuCategories]);
 
-  const handleCardsMouseEnter = () => {
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
-    }
-  };
-
-  const handleCardsMouseLeave = () => {
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-    }
-    hoverTimeoutRef.current = setTimeout(() => {
-      setHoveredCategorySlug(null);
-    }, 200);
-  };
+  // Featured showcase cards derived strictly from real active products
+  const featuredMenuProducts = useMemo(() => {
+    const prioritized = [...activeProducts].sort((a, b) => {
+      const scoreA = (a.isBestSeller ? 2 : 0) + (a.isNew ? 1 : 0);
+      const scoreB = (b.isBestSeller ? 2 : 0) + (b.isNew ? 1 : 0);
+      return scoreB - scoreA;
+    });
+    return prioritized.slice(0, 2);
+  }, [activeProducts]);
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) {
@@ -185,7 +160,6 @@ export function Header() {
     }
     timeoutRef.current = setTimeout(() => {
       setShopMenuOpen(false);
-      setHoveredCategorySlug(null);
     }, 180);
   };
 
@@ -195,9 +169,6 @@ export function Header() {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
-      if (hoverTimeoutRef.current) {
-        clearTimeout(hoverTimeoutRef.current);
-      }
     };
   }, []);
 
@@ -206,11 +177,7 @@ export function Header() {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-    }
     setShopMenuOpen(false);
-    setHoveredCategorySlug(null);
     setMobileOpen(false);
   }, [location.pathname, location.search]);
 
@@ -222,14 +189,12 @@ export function Header() {
         !navContainerRef.current.contains(event.target)
       ) {
         setShopMenuOpen(false);
-        setHoveredCategorySlug(null);
       }
     };
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setShopMenuOpen(false);
-        setHoveredCategorySlug(null);
       }
     };
 
@@ -250,7 +215,6 @@ export function Header() {
     }
     setMobileOpen(false);
     setShopMenuOpen(false);
-    setHoveredCategorySlug(null);
   };
 
   const isShopActive = location.pathname.startsWith("/shop");
@@ -443,110 +407,103 @@ export function Header() {
             <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#E5A922] to-transparent" />
 
             <div className="mx-auto max-w-7xl px-6 py-7 sm:px-8">
-              {/* 4-Column Luxury Department Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
-                {MEGA_MENU_SECTIONS.map((section) => (
-                  <div key={section.title} className="space-y-3">
-                    <div className="pb-1 border-b border-[#E6D5B8]/60">
-                      <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
-                        {section.title}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">
-                        {section.tagline}
-                      </p>
-                    </div>
+              {/* Dynamic Multi-Column Department & Product Grid (only in-stock products/categories) */}
+              {megaMenuColumns.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
+                  {megaMenuColumns.map((section) => (
+                    <div key={section.title} className="space-y-3">
+                      <div className="pb-1 border-b border-[#E6D5B8]/60">
+                        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
+                          {section.title}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          {section.tagline}
+                        </p>
+                      </div>
 
-                    <div className="space-y-1">
-                      {section.items.map((item) => (
-                        <Link
-                          key={item.name}
-                          to={`/shop?category=${encodeURIComponent(item.name)}`}
-                          onClick={() => setShopMenuOpen(false)}
-                          className="group block rounded-lg px-2.5 py-2 transition-all duration-150 hover:bg-[#E5A922]/10"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-foreground/90 group-hover:text-[#B87D14] transition-colors leading-tight">
-                              {item.name}
-                            </span>
-                            {item.badge ? (
-                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
-                                {item.badge}
+                      <div className="space-y-1">
+                        {section.items.map((item) => (
+                          <Link
+                            key={item.key}
+                            to={item.to}
+                            onClick={() => setShopMenuOpen(false)}
+                            className="group block rounded-lg px-2.5 py-2 transition-all duration-150 hover:bg-[#E5A922]/10"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-foreground/90 group-hover:text-[#B87D14] transition-colors leading-tight truncate">
+                                {item.name}
                               </span>
-                            ) : (
-                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
-                            )}
-                          </div>
-                          <p className="text-[11px] text-muted-foreground/80 line-clamp-1 mt-0.5">
-                            {item.desc}
-                          </p>
-                        </Link>
-                      ))}
+                              {item.badge ? (
+                                <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
+                                  {item.badge}
+                                </span>
+                              ) : (
+                                <ChevronRight className="shrink-0 h-3.5 w-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
+                              )}
+                            </div>
+                            <p className="text-[11px] text-muted-foreground/80 line-clamp-1 mt-0.5">
+                              {item.desc}
+                            </p>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
 
-                {/* Column 4: Curated Visual Showcases */}
-                <div className="space-y-3">
-                  <div className="pb-1 border-b border-[#E6D5B8]/60">
-                    <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
-                      Featured Highlights
-                    </p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">
-                      Handcrafted Masterpieces
-                    </p>
-                  </div>
+                  {/* Column 4: Live Featured Products */}
+                  {featuredMenuProducts.length > 0 && (
+                    <div className="space-y-3">
+                      <div className="pb-1 border-b border-[#E6D5B8]/60">
+                        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
+                          Featured Highlights
+                        </p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          In-Stock Sarees
+                        </p>
+                      </div>
 
-                  {/* Showcase Card 1 */}
-                  <Link
-                    to="/shop?category=Luxury%20Soft%20Silk"
-                    onClick={() => setShopMenuOpen(false)}
-                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
-                  >
-                    <img
-                      src="/banners/saree-banner-1.jpg"
-                      alt="CF Handlooms Luxury Soft Silk Collection"
-                      className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
-                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
-                        Arumanai Heritage Weaves
-                      </span>
-                      <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
-                        Luxury Soft Silk Collection
-                      </h4>
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
-                        <span>Explore Soft Silk</span>
-                        <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                      </span>
+                      {featuredMenuProducts.map((prod) => {
+                        const pId = prod.id || prod._id;
+                        const pImg =
+                          prod.image ||
+                          (Array.isArray(prod.gallery) && prod.gallery[0]) ||
+                          (Array.isArray(prod.images) && prod.images[0]) ||
+                          "/banners/saree-banner-1.jpg";
+                        return (
+                          <Link
+                            key={pId}
+                            to={`/product/${pId}`}
+                            onClick={() => setShopMenuOpen(false)}
+                            className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
+                          >
+                            <img
+                              src={pImg}
+                              alt={prod.name}
+                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
+                              <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8] truncate">
+                                {prod.category || "CF Handlooms"}
+                              </span>
+                              <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight truncate">
+                                {prod.name}
+                              </h4>
+                              <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
+                                <span>{formatINR(prod.price || 0)} &bull; Shop Now</span>
+                                <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                              </span>
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
-                  </Link>
-
-                  {/* Showcase Card 2 */}
-                  <Link
-                    to="/shop?category=Floral%20%26%20Organza"
-                    onClick={() => setShopMenuOpen(false)}
-                    className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
-                  >
-                    <img
-                      src="/banners/saree-banner-2.jpg"
-                      alt="Floral Handloom & Powerloom Sarees"
-                      className="h-full w-full object-cover object-right group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
-                      <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8]">
-                        Wholesale &amp; Retail
-                      </span>
-                      <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight">
-                        Floral Cotton &amp; Organza
-                      </h4>
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
-                        <span>Shop All Sarees</span>
-                        <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </Link>
+                  )}
                 </div>
-              </div>
+              ) : (
+                <div className="py-6 text-center text-sm text-muted-foreground">
+                  No in-stock products found right now.
+                </div>
+              )}
 
               {/* Mega Menu Trust Strip & Full Catalog Button */}
               <div className="mt-6 pt-4 border-t border-[#E6D5B8]/80 flex flex-wrap items-center justify-between gap-4 text-xs">
@@ -630,30 +587,19 @@ export function Header() {
                 </div>
 
                 {mobileShopOpen && (
-                  <div className="mt-2 space-y-3.5 pl-3 border-l-2 border-[#E5A922]/40 mb-3">
-                    {MEGA_MENU_SECTIONS.map((sec) => (
-                      <div key={sec.title} className="space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#B87D14]">
-                          {sec.title}
-                        </p>
-                        <div className="space-y-1 pl-1">
-                          {sec.items.map((item) => (
-                            <Link
-                              key={item.name}
-                              to={`/shop?category=${encodeURIComponent(item.name)}`}
-                              onClick={() => setMobileOpen(false)}
-                              className="flex items-center justify-between py-1 text-xs text-foreground/85 hover:text-[#B87D14]"
-                            >
-                              <span>{item.name}</span>
-                              {item.badge && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
-                                  {item.badge}
-                                </span>
-                              )}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
+                  <div className="mt-2 space-y-2 pl-3 border-l-2 border-[#E5A922]/40 mb-3">
+                    {menuCategories.map((cat) => (
+                      <Link
+                        key={cat.name}
+                        to={`/shop?category=${encodeURIComponent(cat.name)}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-between py-1 text-xs text-foreground/85 hover:text-[#B87D14]"
+                      >
+                        <span>{cat.name}</span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
+                          {cat.badge}
+                        </span>
+                      </Link>
                     ))}
                     <Link
                       to="/shop"
