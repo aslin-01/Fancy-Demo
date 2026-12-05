@@ -1,3 +1,4 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 
 const LOCAL_FALLBACK_URI = 'mongodb://127.0.0.1:27017/ecommerce';
@@ -5,6 +6,14 @@ const LOCAL_FALLBACK_URI = 'mongodb://127.0.0.1:27017/ecommerce';
 const connectDB = async () => {
   const primaryUri = process.env.MONGO_URI || LOCAL_FALLBACK_URI;
   const isRemote = !primaryUri.includes('127.0.0.1') && !primaryUri.includes('localhost');
+
+  if (isRemote && primaryUri.startsWith('mongodb+srv://')) {
+    try {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+    } catch {
+      // Ignore if DNS servers cannot be overridden
+    }
+  }
 
   try {
     const conn = await mongoose.connect(primaryUri, {

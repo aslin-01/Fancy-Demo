@@ -7,12 +7,14 @@ const {
   updateProduct,
   deleteProduct,
   getCategories,
+  generateProductDrape,
 } = require('../controllers/productController');
 router.route('/')
   .get(getProducts)
   .post(createProduct);
 
 router.get('/categories/list', getCategories);
+router.post('/generate-drape', generateProductDrape);
 
 router.route('/:id')
   .get(getProductById)

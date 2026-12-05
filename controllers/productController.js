@@ -1,4 +1,129 @@
+const fs = require('fs');
+const path = require('path');
 const Product = require('../models/Product');
+
+const BASE_MODEL_PATH = path.join(__dirname, '..', 'assets', 'doll-base.jpg');
+
+async function resolveImageAsInlinePart(imageSource) {
+  const src = String(imageSource || '').trim();
+  if (!src) return null;
+
+  const dataMatch = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (dataMatch) {
+    return {
+      inlineData: {
+        mimeType: dataMatch[1],
+        data: dataMatch[2],
+      },
+    };
+  }
+
+  if (/^https?:\/\//i.test(src)) {
+    const res = await fetch(src);
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || 'image/jpeg';
+    const buf = Buffer.from(await res.arrayBuffer());
+    return {
+      inlineData: {
+        mimeType: contentType.split(';')[0],
+        data: buf.toString('base64'),
+      },
+    };
+  }
+
+  return null;
+}
+
+async function generateAiDrapeDataUrl(sareeImage, productName = 'CF Handlooms saree') {
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    const err = new Error(
+      'GEMINI_API_KEY is not configured in Backend .env (AI image generation requires a paid Google AI Studio billing account), or upload a draped model photo manually for free.'
+    );
+    err.statusCode = 400;
+    err.needsApiKey = true;
+    throw err;
+  }
+
+  if (!fs.existsSync(BASE_MODEL_PATH)) {
+    const err = new Error('Base studio model image (assets/doll-base.jpg) was not found on server.');
+    err.statusCode = 500;
+    throw err;
+  }
+
+  const baseModelBase64 = fs.readFileSync(BASE_MODEL_PATH).toString('base64');
+  const sareePart = await resolveImageAsInlinePart(sareeImage);
+  if (!sareePart) {
+    const err = new Error('Please upload or provide a valid saree product image first.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const model = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const promptText = `Edit the first image (human model in studio) so the exact same female model keeps her identical face, hairstyle, skin tone, standing pose, hands, lighting, and warm beige studio backdrop (#EBDBC2 / #F4E6CE), while wearing the saree shown in the second image (${productName}). Match the saree color, weave pattern, motifs, zari border, pallu design, and fitting matching sleeveless blouse naturally without extra jewelry.`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: promptText },
+            { inlineData: { mimeType: 'image/jpeg', data: baseModelBase64 } },
+            sareePart,
+          ],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ['TEXT', 'IMAGE'],
+      },
+    }),
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const msg = result?.error?.message || `AI drape generation failed (HTTP ${response.status})`;
+    const err = new Error(msg);
+    err.statusCode = response.status === 429 || response.status === 403 ? response.status : 502;
+    throw err;
+  }
+
+  const candidates = Array.isArray(result?.candidates) ? result.candidates : [];
+  for (const cand of candidates) {
+    const parts = cand?.content?.parts || [];
+    for (const part of parts) {
+      if (part?.inlineData?.data) {
+        const mime = part.inlineData.mimeType || 'image/jpeg';
+        return `data:${mime};base64,${part.inlineData.data}`;
+      }
+    }
+  }
+
+  const err = new Error('AI service did not return a draped image. Please verify billing/quota on your GEMINI_API_KEY.');
+  err.statusCode = 502;
+  throw err;
+}
+
+// @desc    Generate a draped human-model preview from a saree image (requires GEMINI_API_KEY)
+// @route   POST /api/products/generate-drape
+// @access  Admin
+const generateProductDrape = async (req, res) => {
+  try {
+    const { image, name } = req.body || {};
+    const drapeImage = await generateAiDrapeDataUrl(image, name);
+    res.json({ success: true, drapeImage });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      needsApiKey: Boolean(error.needsApiKey),
+      message: error.message || 'Failed to generate virtual drape image',
+    });
+  }
+};
 
 // @desc    Fetch all products with filtering, search & sort
 // @route   GET /api/products
@@ -101,6 +226,7 @@ const createProduct = async (req, res) => {
       rating,
       reviews,
       image,
+      drapeImage,
       gallery,
       description,
       length,
@@ -118,6 +244,16 @@ const createProduct = async (req, res) => {
       return res.status(400).json({ success: false, message: 'A product with this SKU already exists' });
     }
 
+    let finalDrapeImage = drapeImage || '';
+    const resolvedCover = image || (Array.isArray(gallery) && gallery[0]) || (Array.isArray(colors) && colors[0]?.images && colors[0].images[0]) || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80';
+    if (!finalDrapeImage && process.env.GEMINI_API_KEY && resolvedCover) {
+      try {
+        finalDrapeImage = await generateAiDrapeDataUrl(resolvedCover, name);
+      } catch {
+        finalDrapeImage = '';
+      }
+    }
+
     const product = await Product.create({
       name,
       sku: (sku || ('VK-' + Date.now().toString().slice(-6))).toUpperCase(),
@@ -131,6 +267,7 @@ const createProduct = async (req, res) => {
       rating: Number(rating) || 4.5,
       reviews: Number(reviews) || 0,
       image: image || (Array.isArray(gallery) && gallery[0]) || (Array.isArray(colors) && colors[0]?.images && colors[0].images[0]) || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
+      drapeImage: finalDrapeImage,
       gallery: gallery || [],
       description: description || '',
       length: length || '6.3 metres (with blouse piece)',
@@ -228,4 +365,5 @@ module.exports = {
   updateProduct,
   deleteProduct,
   getCategories,
+  generateProductDrape,
 };

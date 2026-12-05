@@ -65,6 +65,10 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Please provide product image URL'],
     },
+    drapeImage: {
+      type: String,
+      default: '',
+    },
     gallery: [{ type: String }],
     description: {
       type: String,
