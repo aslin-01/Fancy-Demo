@@ -109,7 +109,7 @@ export function HeroBanner() {
       aria-label="Featured Collections Hero Slider"
     >
       {/* Slides Container */}
-      <div className="relative h-[72vh] min-h-[520px] w-full overflow-hidden">
+      <div className="relative h-[78vh] min-h-[580px] sm:min-h-[600px] w-full overflow-hidden">
         {!loading && slideCount === 0 ? null : slides.map((slide, index) => {
           const isActive = index === current;
           return (
@@ -135,7 +135,7 @@ export function HeroBanner() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
               {/* Text & CTAs Content Overlay */}
-              <div className="absolute inset-0 flex items-center">
+              <div className="absolute inset-0 flex items-center pt-12 pb-16 sm:pt-14 sm:pb-20">
                 <div className="mx-auto w-full max-w-7xl px-6 sm:px-12">
                   <div
                     className={`max-w-xl transition-all duration-700 delay-150 ${isActive
@@ -145,7 +145,7 @@ export function HeroBanner() {
                   >
                     {/* Badge / Tag */}
                     {slide.tag && (
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E5A922]/50 bg-[#8B5E0B]/70 px-3.5 py-1 text-xs tracking-widest text-white backdrop-blur-md mb-3 shadow-md">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E5A922]/50 bg-[#8B5E0B]/70 px-3.5 py-1 text-xs tracking-widest text-white backdrop-blur-md mb-4 shadow-md">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#E5A922] animate-pulse" />
                         <span>{slide.tag}</span>
                       </div>
@@ -171,7 +171,7 @@ export function HeroBanner() {
                     )}
 
                     {/* Action Buttons */}
-                    <div className="mt-8 flex flex-wrap gap-4">
+                    <div className="mt-9 sm:mt-11 flex flex-wrap gap-4">
                       {slide.primaryCta && slide.primaryCta.label && (
                         <Link
                           to={slide.primaryCta.to || "/shop"}
@@ -199,7 +199,7 @@ export function HeroBanner() {
 
       {/* Dots Indicator (only show if multiple slides) */}
       {slideCount > 1 && (
-        <div className="absolute bottom-10 sm:bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <div className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
           {slides.map((_, dotIdx) => (
             <button
               key={dotIdx}

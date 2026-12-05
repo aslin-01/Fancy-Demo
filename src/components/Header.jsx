@@ -79,62 +79,11 @@ export function Header() {
           ...cat,
           minPrice,
           badge: hasNew ? "New" : hasBest ? "Popular" : `${cat.products.length}`,
-          desc:
-            (minPrice > 0 ? `From ${formatINR(minPrice)} • ` : "") +
-            cat.products
-              .slice(0, 2)
-              .map((p) => p.name)
-              .join(", "),
+          desc: `${cat.products.length} ${cat.products.length === 1 ? "Product" : "Products"}${minPrice > 0 ? ` • From ${formatINR(minPrice)}` : ""}`,
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [activeProducts]);
-
-  // Build up to 3 columns dynamically from existing in-stock categories/products
-  const megaMenuColumns = useMemo(() => {
-    if (menuCategories.length === 0) return [];
-
-    // When 1-3 categories have products, show each category as a column listing its products directly
-    if (menuCategories.length <= 3) {
-      return menuCategories.map((cat) => ({
-        title: cat.name,
-        tagline: `${cat.products.length} ${cat.products.length === 1 ? "Product" : "Products"}${cat.minPrice > 0 ? ` • From ${formatINR(cat.minPrice)}` : ""}`,
-        items: cat.products.slice(0, 4).map((p) => ({
-          key: p.id || p._id || p.name,
-          name: p.name,
-          to: `/product/${p.id || p._id}`,
-          badge: p.isNew ? "New" : p.isBestSeller ? "Best" : null,
-          desc: `${formatINR(p.price || 0)}${p.fabric ? ` • ${p.fabric}` : ""}`,
-        })),
-      }));
-    }
-
-    // When 4+ categories have products, distribute categories cleanly across 3 columns
-    const colCount = 3;
-    const chunkSize = Math.ceil(menuCategories.length / colCount);
-    const columnLabels = [
-      { title: "Saree Collections", tagline: "Explore Live Categories" },
-      { title: "Handloom & Silk", tagline: "Curated Weaves in Stock" },
-      { title: "More Categories", tagline: "Direct Loom Editions" },
-    ];
-    const cols = [];
-    for (let i = 0; i < colCount; i++) {
-      const slice = menuCategories.slice(i * chunkSize, (i + 1) * chunkSize);
-      if (slice.length === 0) continue;
-      cols.push({
-        title: columnLabels[i].title,
-        tagline: columnLabels[i].tagline,
-        items: slice.map((cat) => ({
-          key: cat.name,
-          name: cat.name,
-          to: `/shop?category=${encodeURIComponent(cat.name)}`,
-          badge: cat.badge,
-          desc: cat.desc,
-        })),
-      });
-    }
-    return cols;
-  }, [menuCategories]);
 
   // Featured showcase cards derived strictly from real active products
   const featuredMenuProducts = useMemo(() => {
@@ -407,48 +356,29 @@ export function Header() {
             <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#E5A922] to-transparent" />
 
             <div className="mx-auto max-w-7xl px-6 py-7 sm:px-8">
-              {/* Dynamic Multi-Column Department & Product Grid (only in-stock products/categories) */}
-              {megaMenuColumns.length > 0 ? (
+              {/* Dynamic Categories Grid (categories only; clicking opens matching products on Shop page) */}
+              {menuCategories.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
-                  {megaMenuColumns.map((section) => (
-                    <div key={section.title} className="space-y-3">
-                      <div className="pb-1 border-b border-[#E6D5B8]/60">
-                        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
-                          {section.title}
-                        </p>
+                  <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 content-start">
+                    {menuCategories.map((cat) => (
+                      <Link
+                        key={cat.name}
+                        to={`/shop?category=${encodeURIComponent(cat.name)}`}
+                        onClick={() => setShopMenuOpen(false)}
+                        className="group block rounded-lg px-2.5 py-2 pb-2.5 border-b border-[#E6D5B8]/60 transition-all duration-150 hover:bg-[#E5A922]/10 hover:border-[#B87D14]/60"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14] group-hover:text-[#8B5E0B] truncate">
+                            {cat.name}
+                          </p>
+                          <ChevronRight className="shrink-0 h-3.5 w-3.5 text-[#B87D14]/60 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
+                        </div>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {section.tagline}
+                          {cat.desc}
                         </p>
-                      </div>
-
-                      <div className="space-y-1">
-                        {section.items.map((item) => (
-                          <Link
-                            key={item.key}
-                            to={item.to}
-                            onClick={() => setShopMenuOpen(false)}
-                            className="group block rounded-lg px-2.5 py-2 transition-all duration-150 hover:bg-[#E5A922]/10"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-foreground/90 group-hover:text-[#B87D14] transition-colors leading-tight truncate">
-                                {item.name}
-                              </span>
-                              {item.badge ? (
-                                <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E5A922]/15 text-[#B87D14]">
-                                  {item.badge}
-                                </span>
-                              ) : (
-                                <ChevronRight className="shrink-0 h-3.5 w-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
-                              )}
-                            </div>
-                            <p className="text-[11px] text-muted-foreground/80 line-clamp-1 mt-0.5">
-                              {item.desc}
-                            </p>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                      </Link>
+                    ))}
+                  </div>
 
                   {/* Column 4: Live Featured Products */}
                   {featuredMenuProducts.length > 0 && (

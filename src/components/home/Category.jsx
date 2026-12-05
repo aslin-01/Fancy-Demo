@@ -70,9 +70,13 @@ export function Category() {
   if (activeCategories.length === 0) return null;
 
   const cardWidthClass =
-    activeCategories.length <= 4
-      ? "w-[65vw] xs:w-[50vw] sm:w-[35vw] md:w-[28vw] lg:flex-1"
-      : "w-[65vw] xs:w-[50vw] sm:w-[35vw] md:w-[28vw] lg:w-[calc((100%-3*1.5rem)/4)]";
+    "w-[72vw] sm:w-[44vw] md:w-[31vw] lg:w-[calc((100%-3*1.5rem)/4)]";
+  const rowAlignmentClass =
+    activeCategories.length === 1
+      ? "justify-center"
+      : activeCategories.length < 4
+        ? "lg:justify-center"
+        : "";
 
   return (
     <section id="categories" className="relative bg-[#FFFDF9] border-b border-[#E6D5B8]/60 overflow-hidden">
@@ -89,7 +93,7 @@ export function Category() {
           {/* Single Row Horizontal Auto Slider */}
           <div
             ref={sliderRef}
-            className="flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className={`flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${rowAlignmentClass}`}
           >
             {activeCategories.map((cat) => (
               <Link

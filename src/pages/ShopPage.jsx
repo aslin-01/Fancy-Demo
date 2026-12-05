@@ -15,6 +15,116 @@ const sortOptions = [
 ];
 const PAGE_SIZE = 8;
 
+const EXACT_HEX_NAMES = {
+  "#000000": "Black",
+  "#ffffff": "White",
+  "#ff0000": "Red",
+  "#800000": "Maroon",
+  "#dc143c": "Crimson Red",
+  "#9b111e": "Ruby Red",
+  "#e0115f": "Rani Pink",
+  "#ffc0cb": "Pink",
+  "#ff00ff": "Magenta",
+  "#722f37": "Wine",
+  "#800020": "Burgundy",
+  "#005f73": "Peacock Blue",
+  "#4169e1": "Royal Blue",
+  "#000080": "Navy Blue",
+  "#2279a5": "Cerulean Blue",
+  "#87ceeb": "Sky Blue",
+  "#40e0d0": "Turquoise",
+  "#008080": "Teal",
+  "#004225": "Bottle Green",
+  "#50c878": "Emerald Green",
+  "#93c572": "Pista Green",
+  "#8a9a5b": "Mehendi Green",
+  "#808000": "Olive Green",
+  "#e1ad01": "Mustard Yellow",
+  "#ffd700": "Gold",
+  "#b87d14": "Heritage Gold",
+  "#c89b49": "Antique Gold",
+  "#b87333": "Copper",
+  "#b76e79": "Rose Gold",
+  "#b7410e": "Rust",
+  "#ffa500": "Orange",
+  "#ff7f50": "Coral",
+  "#ffe5b4": "Peach",
+  "#800080": "Purple",
+  "#e6e6fa": "Lavender",
+  "#ee82ee": "Violet",
+  "#faf7f2": "Off White",
+  "#fffdd0": "Cream",
+  "#f5f5dc": "Beige",
+  "#c0c0c0": "Silver",
+  "#808080": "Grey",
+  "#6e685e": "Stone Grey",
+};
+
+const COLOR_KEYWORD_HEX = [
+  [/maroon|crimson|burgundy|ruby|wine/i, "#7A1C24"],
+  [/emerald|bottle green|peacock green|green|olive|sage|pista|mehendi/i, "#1D6A42"],
+  [/navy|indigo|midnight/i, "#1E2F5C"],
+  [/blue|sapphire|teal|turquoise|cerulean/i, "#1D568F"],
+  [/plum|purple|violet|magenta/i, "#6D286B"],
+  [/pink|rose|rani|coral/i, "#C22568"],
+  [/mustard|turmeric|saffron|yellow|gold/i, "#D49B27"],
+  [/ivory|cream|off-white|pearl|white|kasavu|beige/i, "#EAE0CC"],
+  [/silver|grey|gray|stone/i, "#8A847A"],
+  [/black|charcoal|obsidian/i, "#1E1B18"],
+  [/red/i, "#C62828"],
+];
+
+function hexToReadableColorName(hexStr) {
+  let clean = String(hexStr || "").trim().toLowerCase();
+  if (!clean.startsWith("#")) clean = `#${clean}`;
+  if (clean.length === 4) {
+    clean = `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
+  }
+  if (EXACT_HEX_NAMES[clean]) return EXACT_HEX_NAMES[clean];
+  const m = clean.match(/^#([0-9a-f]{6})$/);
+  if (!m) return clean;
+  const r = parseInt(m[1].slice(0, 2), 16) / 255;
+  const g = parseInt(m[1].slice(2, 4), 16) / 255;
+  const b = parseInt(m[1].slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+
+  if (l <= 0.12) return "Black";
+  if (l >= 0.92 && d < 0.08) return "Off White";
+  if (d < 0.12) {
+    if (l < 0.35) return "Charcoal Grey";
+    if (l < 0.6) return r > b + 0.02 ? "Warm Grey" : "Slate Grey";
+    return "Silver Grey";
+  }
+
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+  else if (max === g) h = ((b - r) / d + 2) * 60;
+  else h = ((r - g) / d + 4) * 60;
+
+  if (h < 15 || h >= 345) return l < 0.35 ? "Maroon" : "Red";
+  if (h < 38) return l < 0.45 ? "Rust Brown" : "Orange";
+  if (h < 58) return l < 0.5 ? "Antique Gold" : "Yellow Gold";
+  if (h < 80) return "Olive Green";
+  if (h < 160) return l < 0.35 ? "Dark Green" : "Emerald Green";
+  if (h < 195) return "Teal Blue";
+  if (h < 250) return l < 0.35 ? "Navy Blue" : "Blue";
+  if (h < 295) return "Purple";
+  return "Pink";
+}
+
+function resolveColorHex(rawValue, explicitCode = null) {
+  if (explicitCode && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(explicitCode).trim())) {
+    return String(explicitCode).trim();
+  }
+  const s = String(rawValue || "").trim();
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return s;
+  const match = COLOR_KEYWORD_HEX.find(([re]) => re.test(s));
+  return match ? match[1] : "#B87D14";
+}
+
 const collectUniqueValues = (products, extractFn) => {
   const map = new Map();
   (products || []).forEach((p) => {
@@ -43,16 +153,24 @@ export function ShopPage() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const [colorTrayExpanded, setColorTrayExpanded] = useState(false);
   const sortRef = useRef(null);
+  const colorRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (sortRef.current && !sortRef.current.contains(e.target)) {
         setSortOpen(false);
       }
+      if (colorRef.current && !colorRef.current.contains(e.target)) {
+        setColorTrayExpanded(false);
+      }
     };
     const handleEsc = (e) => {
-      if (e.key === "Escape") setSortOpen(false);
+      if (e.key === "Escape") {
+        setSortOpen(false);
+        setColorTrayExpanded(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEsc);
@@ -67,23 +185,36 @@ export function ShopPage() {
     [products]
   );
 
-  const availableColors = useMemo(
-    () =>
-      collectUniqueValues(products, (p) => {
-        const list = [];
-        if (Array.isArray(p.colors)) {
-          p.colors.forEach((c) => {
-            if (c?.name) list.push(c.name);
-            else if (c?.code) list.push(c.code);
-          });
-        }
-        if (p.color && typeof p.color === "string") {
-          p.color.split(",").forEach((s) => list.push(s));
-        }
-        return list;
-      }),
-    [products]
-  );
+  const availableColors = useMemo(() => {
+    const map = new Map();
+    (products || []).forEach((p) => {
+      if (Array.isArray(p.colors)) {
+        p.colors.forEach((c) => {
+          const val = String(c?.name || c?.code || "").trim();
+          if (!val) return;
+          const key = val.toLowerCase();
+          if (!map.has(key)) {
+            const hex = resolveColorHex(val, c?.code);
+            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
+            map.set(key, { value: val, hex, label });
+          }
+        });
+      }
+      if (p.color && typeof p.color === "string") {
+        p.color.split(",").forEach((raw) => {
+          const val = raw.trim();
+          if (!val) return;
+          const key = val.toLowerCase();
+          if (!map.has(key)) {
+            const hex = resolveColorHex(val);
+            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
+            map.set(key, { value: val, hex, label });
+          }
+        });
+      }
+    });
+    return Array.from(map.values());
+  }, [products]);
 
   const availableOccasions = useMemo(
     () =>
@@ -259,27 +390,71 @@ export function ShopPage() {
       )}
 
       {availableColors.length > 0 && (
-        <div>
-          <h3 className={theme.typography.h3Sidebar}>Color</h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {availableColors.map((c) => (
+        <div ref={colorRef}>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className={theme.typography.h3Sidebar}>Color</h3>
+            {selectedColors.length > 0 && (
               <button
-                key={c}
-                onClick={() => toggle(selectedColors, c, setSelectedColors)}
-                className={`flex items-center gap-1.5 ${selectedColors.includes(c)
-                  ? theme.badges.filterChipActive
-                  : theme.badges.filterChipInactive
-                  }`}
+                type="button"
+                onClick={() => setSelectedColors([])}
+                className="text-[11px] font-medium text-[#B87D14] hover:underline cursor-pointer"
               >
-                {c.startsWith("#") && (
-                  <span
-                    className="h-2.5 w-2.5 rounded-full border border-black/20 shrink-0"
-                    style={{ backgroundColor: c }}
-                  />
-                )}
-                <span>{c}</span>
+                Clear
               </button>
-            ))}
+            )}
+          </div>
+          <div
+            onClick={(e) => {
+              if (!e.target.closest("button[data-color-dot]")) {
+                setColorTrayExpanded((prev) => !prev);
+              }
+            }}
+            title={colorTrayExpanded ? "Click outer box to minimize" : "Click outer box to enlarge colors"}
+            className={`mt-3 transition-all duration-200 cursor-pointer border bg-white ${
+              colorTrayExpanded
+                ? "flex flex-wrap items-center gap-2.5 w-full rounded-2xl border-[#B87D14] p-3 shadow-md"
+                : `inline-flex flex-wrap items-center gap-1.5 border-[#E6D5B8] px-2.5 py-1.5 shadow-2xs hover:border-[#B87D14] ${
+                    availableColors.length > 5 ? "rounded-2xl" : "rounded-full"
+                  }`
+            }`}
+          >
+            {availableColors.map((c) => {
+              const isSelected = selectedColors.includes(c.value);
+              return (
+                <button
+                  key={c.value}
+                  type="button"
+                  data-color-dot="true"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(selectedColors, c.value, setSelectedColors);
+                  }}
+                  title={c.label}
+                  aria-label={`Filter by ${c.label}`}
+                  aria-pressed={isSelected}
+                  className="group/color relative inline-flex items-center justify-center rounded-full cursor-pointer focus:outline-none"
+                >
+                  <span
+                    className={`rounded-full border border-black/15 transition-all duration-200 shrink-0 ${
+                      colorTrayExpanded
+                        ? isSelected
+                          ? "h-7 w-7 ring-2 ring-[#B87D14] ring-offset-2 shadow-sm"
+                          : "h-6 w-6 hover:scale-110"
+                        : isSelected
+                          ? "h-4 w-4 ring-2 ring-[#B87D14] ring-offset-1 shadow-xs"
+                          : "h-3.5 w-3.5 hover:scale-115"
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#12100D] px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/color:opacity-100"
+                  >
+                    {c.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

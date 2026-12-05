@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,14 +8,11 @@ import {
   X,
 } from "lucide-react";
 import { SectionHeading } from "@/components/common/SectionHeading";
+import { formatINR } from "@/data/products";
 import { useStore } from "@/lib/store";
-import { BASE_DRAPE_SAREE, SIDE_SAREES } from "@/data/sarees";
 import { theme } from "@/theme";
 
-const ALL_SAREES = SIDE_SAREES;
-const RIGHT_TRACK_SAREES = ALL_SAREES.map(
-  (_, i) => ALL_SAREES[(i + 1) % ALL_SAREES.length]
-);
+const BASE_MODEL_IMAGE = "/looks/doll-base.jpg?v=3";
 
 function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
   const isLeft = side === "left";
@@ -39,7 +36,7 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
           : "border-[#E6D5B8] hover:border-[#B87D14]"
       }`}
     >
-      {/* Folded Saree Image */}
+      {/* Saree Product Image */}
       <div className="relative flex-1 min-h-0 w-full overflow-hidden rounded-xl bg-[#F5EBDC]">
         <img
           src={item.sareeImage}
@@ -66,7 +63,7 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
 
       {/* Saree Details */}
       <div className="mt-2 space-y-1 px-0.5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B87D14]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#B87D14] truncate">
           {item.tag}
         </p>
         <h3 className="font-display text-base font-semibold leading-snug text-foreground line-clamp-1">
@@ -74,10 +71,10 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
         </h3>
         <div className="flex items-center justify-between pt-0.5">
           <span className="text-sm font-bold text-[#12100D]">
-            ₹{item.price.toLocaleString("en-IN")}
+            {formatINR(item.price)}
           </span>
           <Link
-            to={item.link}
+            to={item.categoryLink}
             onClick={(e) => e.stopPropagation()}
             className="text-[11px] font-semibold text-muted-foreground hover:text-[#B87D14] underline"
           >
@@ -91,43 +88,108 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
 
 export function InstagramReels() {
   const { products } = useStore();
+  const location = useLocation();
   const [slideIdx, setSlideIdx] = useState(0);
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [modalSareeId, setModalSareeId] = useState(null);
 
-  const totalSlides = ALL_SAREES.length;
-  const activeId = hoveredId || selectedId;
-  const activeSaree = ALL_SAREES.find((s) => s.id === activeId) || null;
-  const modalSaree = modalSareeId
-    ? [BASE_DRAPE_SAREE, ...ALL_SAREES].find((s) => s.id === modalSareeId) ||
-      BASE_DRAPE_SAREE
-    : null;
-
-  const modalProduct = modalSaree
-    ? (products || []).find(
+  // Build slider strictly from active in-stock shop products that have a custom worn drapeImage uploaded
+  const shopDrapeItems = useMemo(() => {
+    return (products || [])
+      .filter(
         (p) =>
-          String(p.id) === String(modalSaree.productId) ||
-          String(p._id) === String(modalSaree.productId)
-      ) || (products || [])[0]
+          p &&
+          p.isActive !== false &&
+          p.inStock !== false &&
+          p.drapeImage &&
+          String(p.drapeImage).trim() !== ""
+      )
+      .map((p, idx) => {
+        const pid = String(p.id || p._id || p.sku || `prod-${idx}`);
+        const sareeImage =
+          p.image ||
+          (Array.isArray(p.gallery) && p.gallery[0]) ||
+          (Array.isArray(p.images) && p.images[0]) ||
+          "/banners/saree-banner-1.jpg";
+        return {
+          id: pid,
+          productId: pid,
+          altId: p._id ? String(p._id) : null,
+          title: p.name || "Handloom Saree",
+          tag: p.fabric || p.category || "CF Handlooms",
+          price: Number(p.price || 0),
+          sareeImage,
+          dollImage: String(p.drapeImage).trim(),
+          categoryLink: p.category
+            ? `/shop?category=${encodeURIComponent(p.category)}`
+            : "/shop",
+          productUrl: `/product/${p.id || p._id}`,
+        };
+      });
+  }, [products]);
+
+  const rightTrackItems = useMemo(() => {
+    if (shopDrapeItems.length <= 1) return shopDrapeItems;
+    return shopDrapeItems.map(
+      (_, i) => shopDrapeItems[(i + 1) % shopDrapeItems.length]
+    );
+  }, [shopDrapeItems]);
+
+  const totalSlides = shopDrapeItems.length;
+
+  useEffect(() => {
+    if (totalSlides > 0 && slideIdx >= totalSlides) {
+      setSlideIdx(0);
+    }
+  }, [totalSlides, slideIdx]);
+
+  // Select and scroll to the requested saree when navigated from a Shop ProductCard drape icon
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const drapeId = params.get("drape");
+    if (!drapeId || shopDrapeItems.length === 0) return;
+
+    const matchIdx = shopDrapeItems.findIndex(
+      (s) => s.id === drapeId || s.productId === drapeId || s.altId === drapeId
+    );
+    if (matchIdx >= 0) {
+      setSelectedId(shopDrapeItems[matchIdx].id);
+      setHoveredId(null);
+      setSlideIdx(matchIdx);
+    }
+
+    const timer = setTimeout(() => {
+      document.getElementById("hover-to-wear")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [location.search, location.hash, shopDrapeItems]);
+
+  const activeId = hoveredId || selectedId;
+  const activeSaree =
+    shopDrapeItems.find((s) => s.id === activeId) || null;
+  const modalSaree = modalSareeId
+    ? shopDrapeItems.find((s) => s.id === modalSareeId) ||
+      shopDrapeItems[0] || {
+        id: "base",
+        title: "CF Handlooms Saree",
+        dollImage: BASE_MODEL_IMAGE,
+        categoryLink: "/shop",
+        productUrl: "/shop",
+      }
     : null;
 
-  const viewProductsUrl = modalProduct?.category
-    ? `/shop?category=${encodeURIComponent(modalProduct.category)}`
-    : modalSaree?.link || "/shop";
-
-  const buyNowProductUrl = modalProduct
-    ? `/product/${modalProduct.id || modalProduct._id}`
-    : "/shop";
-
-  // Unified auto-slide for left & right saree cards (only pause while full-view modal is open)
+  // Continuous auto-slide through all shop products (pauses when inspecting or modal open)
   useEffect(() => {
-    if (modalSareeId || totalSlides <= 1) return;
+    if (modalSareeId || hoveredId || totalSlides <= 1) return;
     const timer = setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % totalSlides);
-    }, 3800);
+    }, 3600);
     return () => clearInterval(timer);
-  }, [modalSareeId, totalSlides]);
+  }, [modalSareeId, hoveredId, totalSlides]);
 
   useEffect(() => {
     if (!modalSareeId) return;
@@ -138,9 +200,16 @@ export function InstagramReels() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalSareeId]);
 
+  if (totalSlides === 0) return null;
+
   const openModal = (sareeId) => {
-    setModalSareeId(sareeId || BASE_DRAPE_SAREE.id);
+    setModalSareeId(sareeId || shopDrapeItems[0]?.id || "base");
   };
+
+  const uniqueModelPortraits = Array.from(
+    new Set([BASE_MODEL_IMAGE, ...shopDrapeItems.map((s) => s.dollImage)])
+  );
+  const currentDisplayedModel = activeSaree?.dollImage || BASE_MODEL_IMAGE;
 
   return (
     <section
@@ -159,14 +228,14 @@ export function InstagramReels() {
           onMouseLeave={() => setHoveredId(null)}
         >
           <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-3 items-center justify-items-center gap-6 lg:gap-[47px]">
-            {/* LEFT SLIDING SLOT (+10% width & height) */}
+            {/* LEFT SLIDING SLOT */}
             <div className="order-2 lg:order-1 w-full max-w-[321px] sm:max-w-[347px] overflow-hidden rounded-2xl">
               <div
                 className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${slideIdx * 100}%)` }}
               >
-                {ALL_SAREES.map((item) => (
-                  <div key={item.id} className="w-full shrink-0">
+                {shopDrapeItems.map((item) => (
+                  <div key={`left-${item.id}`} className="w-full shrink-0">
                     <SareeSideCard
                       item={item}
                       side="left"
@@ -180,19 +249,19 @@ export function InstagramReels() {
               </div>
             </div>
 
-            {/* FIXED CENTER HUMAN / DOLL MODEL */}
+            {/* FIXED CENTER MODEL */}
             <div className="order-1 lg:order-2 w-full flex justify-center">
               <div
-                onClick={() => openModal(activeSaree?.id || BASE_DRAPE_SAREE.id)}
+                onClick={() => openModal(activeSaree?.id || shopDrapeItems[0]?.id)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    openModal(activeSaree?.id || BASE_DRAPE_SAREE.id);
+                    openModal(activeSaree?.id || shopDrapeItems[0]?.id);
                   }
                 }}
-                className={`relative flex h-full w-full max-w-[292px] sm:max-w-[314px] flex-col overflow-hidden rounded-3xl border bg-[#F4E6CE] shadow-xl cursor-pointer ${
+                className={`relative flex w-full max-w-[292px] sm:max-w-[314px] flex-col overflow-hidden rounded-3xl border bg-[#F4E6CE] shadow-xl cursor-pointer ${
                   activeSaree
                     ? "border-[#B87D14]"
                     : "border-[#E6D5B8] hover:border-[#B87D14]"
@@ -200,25 +269,21 @@ export function InstagramReels() {
               >
                 {/* Full-Body Portrait Stage */}
                 <div className="relative h-[418px] sm:h-[449px] w-full overflow-hidden bg-[#F4E6CE]">
-                  {/* Default Base Doll (Classic Maroon Kanjivaram Silk) */}
-                  <img
-                    src={BASE_DRAPE_SAREE.dollImage}
-                    alt="CF Handlooms Saree Virtual Drape Model"
-                    className={`absolute inset-0 h-full w-full object-contain object-center transition-opacity duration-500 ease-out select-none ${
-                      activeSaree ? "opacity-0" : "opacity-100"
-                    }`}
-                  />
-
-                  {/* Same Model Draped in Each Hovered Saree */}
-                  {ALL_SAREES.map((item) => {
-                    const visible = activeId === item.id;
+                  {uniqueModelPortraits.map((portraitUrl) => {
+                    const isVisible = currentDisplayedModel === portraitUrl;
                     return (
                       <img
-                        key={item.id}
-                        src={item.dollImage}
-                        alt={`${item.title} worn look`}
-                        className={`absolute inset-0 h-full w-full object-contain object-center transition-opacity duration-500 ease-out select-none ${
-                          visible ? "opacity-100 z-10" : "opacity-0 pointer-events-none"
+                        key={portraitUrl}
+                        src={portraitUrl}
+                        alt={
+                          activeSaree
+                            ? `${activeSaree.title} worn look`
+                            : "CF Handlooms Saree Virtual Drape Model"
+                        }
+                        className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ease-out select-none ${
+                          isVisible
+                            ? "opacity-100 z-10"
+                            : "opacity-0 pointer-events-none"
                         }`}
                       />
                     );
@@ -231,7 +296,7 @@ export function InstagramReels() {
                   />
                 </div>
 
-                {/* Bottom Info Bar (fixed height so hovering never shifts side cards vertically) */}
+                {/* Bottom Info Bar */}
                 <div className="h-[62px] flex items-center border-t border-[#E6D5B8] bg-white px-2.5">
                   {activeSaree ? (
                     <div className="flex w-full items-center justify-between gap-3">
@@ -246,13 +311,13 @@ export function InstagramReels() {
                             {activeSaree.title}
                           </p>
                           <p className="text-xs font-bold text-[#12100D]">
-                            ₹{activeSaree.price.toLocaleString("en-IN")}
+                            {formatINR(activeSaree.price)}
                           </p>
                         </div>
                       </div>
 
                       <Link
-                        to={activeSaree.link}
+                        to={activeSaree.productUrl}
                         onClick={(e) => e.stopPropagation()}
                         className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#B87D14] hover:bg-[#C98704] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
                       >
@@ -269,14 +334,14 @@ export function InstagramReels() {
               </div>
             </div>
 
-            {/* RIGHT SLIDING SLOT (+10% width & height) */}
+            {/* RIGHT SLIDING SLOT */}
             <div className="order-3 lg:order-3 w-full max-w-[321px] sm:max-w-[347px] overflow-hidden rounded-2xl">
               <div
                 className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${slideIdx * 100}%)` }}
               >
-                {RIGHT_TRACK_SAREES.map((item) => (
-                  <div key={item.id} className="w-full shrink-0">
+                {rightTrackItems.map((item) => (
+                  <div key={`right-${item.id}`} className="w-full shrink-0">
                     <SareeSideCard
                       item={item}
                       side="right"
@@ -325,7 +390,7 @@ export function InstagramReels() {
             {/* Modal Bottom Actions Bar */}
             <div className="w-full border-t border-[#E6D5B8] bg-white px-4 py-3 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to={viewProductsUrl}
+                to={modalSaree.categoryLink || "/shop"}
                 onClick={() => setModalSareeId(null)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#B47816] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#B47816] hover:bg-[#FAF7F2] transition-colors"
               >
@@ -333,7 +398,7 @@ export function InstagramReels() {
                 <span>View Products</span>
               </Link>
               <Link
-                to={buyNowProductUrl}
+                to={modalSaree.productUrl || "/shop"}
                 onClick={() => setModalSareeId(null)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#C9912A] via-[#B47816] to-[#8C5B0B] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-sm hover:from-[#D89E30] hover:to-[#9E6910] transition-all"
               >
