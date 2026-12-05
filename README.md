@@ -1,6 +1,6 @@
-# Madha Fancy & Gold Covering — Backend API
+# CF Handlooms — Backend API
 
-RESTful API backend for the Madha Fancy 1-Gram Gold Covering & Bridal Jewellery e-commerce platform and Admin dashboard.
+RESTful API backend for the CF Handlooms e-commerce platform and Admin dashboard.
 
 ## Tech Stack
 - **Runtime**: Node.js
@@ -21,7 +21,7 @@ RESTful API backend for the Madha Fancy 1-Gram Gold Covering & Bridal Jewellery 
    ```env
    PORT=5000
    MONGO_URI=mongodb://127.0.0.1:27017/ecommerce
-   JWT_SECRET=madhafancy_super_secret_jwt_key_2026_luxury_secure
+   JWT_SECRET=cfhandlooms_super_secret_jwt_key_2026_luxury_secure
    ```
 
 3. Seed Initial Data (Admin, Products, Orders):
@@ -37,7 +37,7 @@ RESTful API backend for the Madha Fancy 1-Gram Gold Covering & Bridal Jewellery 
    ```
 
 ## Pre-Configured Admin Credentials
-- **Email**: `admin@madhafancy.com`
+- **Email**: `admin@cfhandlooms.com`
 - **Password**: `admin123`
 
 ## API Endpoints Summary

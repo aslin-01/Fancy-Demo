@@ -45,7 +45,7 @@ const getCategories = async (req, res) => {
       const seedData = DEFAULT_CATEGORIES.map((name) => ({
         name,
         slug: slugify(name),
-        description: `Madha Fancy collection of ${name} jewellery`,
+        description: `CF Handlooms collection of ${name}`,
       }));
       await Category.insertMany(seedData).catch(() => {});
       dbCategories = await Category.find().sort({ name: 1 });

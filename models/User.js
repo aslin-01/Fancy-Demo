@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      default: 'madhafancy2026',
+      default: 'cfhandlooms2026',
       minlength: 6,
       select: false,
     },
@@ -53,6 +53,20 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    passwordSet: {
+      type: Boolean,
+      default: false,
+    },
+    otpCode: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    otpExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true }
 );
@@ -62,7 +76,7 @@ userSchema.pre('save', async function (next) {
     return next();
   }
   if (!this.password) {
-    this.password = 'madhafancy2026';
+    this.password = 'cfhandlooms2026';
   }
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);

@@ -3,6 +3,11 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
+  adminCheckEmail,
+  adminSendOtp,
+  adminOtpLogin,
+  adminVerifyOtp,
+  adminVerifyOtpAndSetPassword,
   getUserProfile,
   getCustomers,
   verifyWebsiteAccess,
@@ -16,6 +21,11 @@ const { protect, adminOnly } = require('../middleware/authMiddleware');
 // Standard Auth
 router.post('/register', registerUser);
 router.post('/login', loginUser);
+router.post('/admin-check-email', adminCheckEmail);
+router.post('/admin-send-otp', adminSendOtp);
+router.post('/admin-otp-login', adminOtpLogin);
+router.post('/admin-verify-otp', adminVerifyOtp);
+router.post('/admin-verify-otp-set-password', adminVerifyOtpAndSetPassword);
 router.get('/profile', protect, getUserProfile);
 router.get('/customers', getCustomers);
 

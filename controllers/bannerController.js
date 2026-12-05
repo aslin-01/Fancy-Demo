@@ -4,7 +4,7 @@ const DEFAULT_SLIDES = [
   {
     order: 1,
     tag: '1-GRAM GOLD COVERING',
-    cursive: 'Madha Fancy Heritage',
+    cursive: 'CF Handlooms Heritage',
     title: 'Grand Temple Kemp Bridal Sets',
     description:
       'Immerse in royal South Indian artistry with authentic 1-Gram gold covering jewellery, handcrafted Lakshmi carvings, and glowing ruby kemp stones from Erode Fort.',

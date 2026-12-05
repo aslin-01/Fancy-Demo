@@ -28,7 +28,7 @@ const heroBannerSchema = new mongoose.Schema(
     },
     alt: {
       type: String,
-      default: 'Madha Fancy 1-Gram Gold Covering Jewellery',
+      default: 'CF Handlooms Heritage Sarees & Textiles',
       trim: true,
     },
     primaryCta: {

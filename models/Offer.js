@@ -60,6 +60,10 @@ const offerSchema = new mongoose.Schema(
       default: 'Limited Period Offer',
       trim: true,
     },
+    validUntilDate: {
+      type: Date,
+      default: null,
+    },
     terms: {
       type: String,
       default: 'Applicable on select authentic 1-gram gold covering jewellery. Cannot be clubbed with other promotional codes.',

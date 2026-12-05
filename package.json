@@ -1,7 +1,7 @@
 {
-  "name": "madhafancy-ecommerce-backend",
+  "name": "cfhandlooms-ecommerce-backend",
   "version": "1.0.0",
-  "description": "REST API backend for Madha Fancy 1-Gram Gold Covering & Bridal Jewellery store & admin panel",
+  "description": "REST API backend for CF Handlooms store & admin panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,7 +14,8 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.12.0",
-    "morgan": "^1.10.0"
+    "morgan": "^1.10.0",
+    "nodemailer": "^10.6.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"
