@@ -454,6 +454,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
     lowStockAlert: 10,
     inStock: true,
     image: '',
+    drapeImage: '',
     gallery: [],
     description: '',
     length: '',
@@ -473,7 +474,9 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
   const [urlInput, setUrlInput] = useState('');
   const [isDraggingPhotos, setIsDraggingPhotos] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [drapeNotice, setDrapeNotice] = useState('');
   const galleryFileInputRef = useRef(null);
+  const drapeFileInputRef = useRef(null);
 
   // Color variants state: array of { id, name, code, images: [] }
   const [colors, setColors] = useState([]);
@@ -757,6 +760,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
         lowStockAlert: initialProduct.lowStockAlert ?? 10,
         inStock: initialProduct.inStock ?? true,
         image: initialProduct.image || existingGallery[0] || '',
+        drapeImage: initialProduct.drapeImage || '',
         gallery: existingGallery,
         description: initialProduct.description || '',
         length: initialProduct.length || '',
@@ -850,6 +854,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
           lowStockAlert: initialProduct.lowStockAlert ?? 10,
           inStock: initialProduct.inStock ?? true,
           image: initialProduct.image || existingGallery[0] || '',
+          drapeImage: initialProduct.drapeImage || '',
           gallery: existingGallery,
           description: initialProduct.description || '',
           length: initialProduct.length || '',
@@ -914,6 +919,7 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
         lowStockAlert: formData.lowStockAlert !== undefined && formData.lowStockAlert !== '' ? Number(formData.lowStockAlert) : 10,
         inStock: Boolean(formData.inStock),
         image: primaryImage,
+        drapeImage: (formData.drapeImage || '').trim(),
         gallery: allImages,
         description: formData.description.trim(),
         length: formData.length.trim(),
@@ -1785,6 +1791,76 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
                   </p>
                 </div>
               )}
+
+              {/* Virtual Drape / Human Sample Worn Look (₹0 Free manual upload) */}
+              <div className="mt-6 pt-5 border-t border-[#E6D5B8]/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold font-display text-[#12100D]">
+                      Virtual Drape / Doll Look Photo (Optional)
+                    </h3>
+                    <p className="text-[11px] text-[#6E5D47]">
+                      Upload a photo of this saree worn on the studio model (₹0 Free). Products with this photo automatically appear in the website&apos;s Saree Virtual Drape slider.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => drapeFileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#B87D14] bg-white px-3 py-1.5 text-xs font-semibold text-[#8B5E0B] hover:bg-[#FAF7F2] cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                      <span>Upload Worn Photo</span>
+                    </button>
+                  </div>
+                </div>
+
+                <input
+                  ref={drapeFileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/jpg,image/webp,image/avif"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      const res = await processImageFile(file, 900, 1280, 0.85);
+                      setFormData((prev) => ({ ...prev, drapeImage: res.dataUrl }));
+                      setDrapeNotice('');
+                    } catch (err) {
+                      setDrapeNotice(err.message || 'Failed to read worn photo');
+                    }
+                  }}
+                  className="hidden"
+                />
+
+                {drapeNotice && (
+                  <p className="text-xs text-[#8B5E0B] bg-[#FAF7F2] border border-[#E6D5B8] rounded-md px-3 py-2">
+                    {drapeNotice}
+                  </p>
+                )}
+
+                {formData.drapeImage && (
+                  <div className="flex items-center gap-4 rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/60 p-3 max-w-md">
+                    <img
+                      src={formData.drapeImage}
+                      alt="Draped model preview"
+                      className="h-24 w-18 rounded-lg object-cover border border-[#E6D5B8] bg-white shrink-0"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <p className="text-xs font-semibold text-[#12100D]">Virtual Drape Ready</p>
+                      <p className="text-[11px] text-[#6E5D47]">Will display on the center model in Saree Virtual Drape.</p>
+                      <button
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, drapeImage: '' }))}
+                        className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Remove Worn Photo
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

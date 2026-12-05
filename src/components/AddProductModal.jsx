@@ -51,6 +51,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
     lowStockAlert: 10,
     inStock: true,
     image: '',
+    drapeImage: '',
     gallery: '',
     description: '',
     length: '6.3 metres (with blouse piece)',
@@ -122,6 +123,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
         lowStockAlert: initialProduct.lowStockAlert ?? 10,
         inStock: initialProduct.inStock ?? true,
         image: initialProduct.image || '',
+        drapeImage: initialProduct.drapeImage || '',
         gallery: Array.isArray(initialProduct.gallery) ? initialProduct.gallery.join(', ') : '',
         description: initialProduct.description || '',
         length: initialProduct.length || '6.3 metres (with blouse piece)',
@@ -143,6 +145,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
         stockCount: 25,
         inStock: true,
         image: '',
+        drapeImage: '',
         gallery: '',
         description: 'Handwoven CF Handlooms Arumanai saree finished with authentic woven pallu and border motifs.',
         length: '6.3 metres (with blouse piece)',
@@ -204,6 +207,7 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
         lowStockAlert: formData.lowStockAlert !== undefined && formData.lowStockAlert !== '' ? Number(formData.lowStockAlert) : 10,
         inStock: Boolean(formData.inStock),
         image: formData.image.trim(),
+        drapeImage: (formData.drapeImage || '').trim(),
         gallery: formData.gallery
           ? formData.gallery.split(',').map((s) => s.trim()).filter(Boolean)
           : [],
@@ -648,6 +652,21 @@ export function AddProductModal({ isOpen, onClose, onSuccess, initialProduct = n
                   placeholder="https://images.unsplash.com/..."
                   className="w-full px-3.5 py-2.5 rounded-sm border border-[#E6D5B8] bg-card text-xs text-[#12100D] outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#B87D14]"
                   required
+                />
+              </div>
+
+              {/* Optional Draped Model Image URL */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-[0.15em] text-[#12100D] mb-1.5 font-body">
+                  Doll / Drape Look URL <span className="text-[10px] font-normal text-[#6E5D47] normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="url"
+                  name="drapeImage"
+                  value={formData.drapeImage}
+                  onChange={handleChange}
+                  placeholder="Optional worn model photo URL for Saree Virtual Drape"
+                  className="w-full px-3.5 py-2 rounded-sm border border-[#E6D5B8] bg-card text-xs text-[#12100D] outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#B87D14]"
                 />
               </div>
 

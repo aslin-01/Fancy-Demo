@@ -79,6 +79,15 @@ export const api = {
     return handleResponse(res, 'Failed to delete product');
   },
 
+  async generateProductDrape(payload) {
+    const res = await fetch(`${API_BASE}/products/generate-drape`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return handleResponse(res, 'Failed to generate virtual drape image');
+  },
+
   // Attributes: Categories, Fabrics, Occasions
   async getCategories() {
     try {
