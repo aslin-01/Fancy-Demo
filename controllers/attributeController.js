@@ -12,29 +12,30 @@ const slugify = (text) =>
     .replace(/\-\-+/g, '-');
 
 const DEFAULT_CATEGORIES = [
-  'Bridal Sets',
-  'Harams & Long Chains',
-  'Necklaces & Chokers',
-  'Bangles & Kadas',
-  'Earrings & Jhumkas',
-  'Hip Belts & Hair Ornaments',
+  'Luxury Soft Silk',
+  'Floral & Organza',
+  'Handloom Cotton',
+  'Powerloom Sarees',
+  'Kanchipuram Silk',
+  'Bridal & Wedding',
+  'Wholesale Packs',
 ];
 
 const DEFAULT_FABRICS = [
-  '1-Gram Micro Gold Plated',
-  'Antique Matte Finish',
-  'Kemp Ruby & Emerald',
-  'American Diamond (AD)',
-  'High-Gold Polish',
-  'Copper Base Alloy',
+  'Luxury Soft Silk',
+  'Pure Mulberry Silk',
+  'Handloom Cotton',
+  'Cotton Tissue Organza',
+  'Powerloom Zari Silk',
+  'Kanchipuram Zari Silk',
 ];
 
 const DEFAULT_OCCASIONS = [
   'Bridal & Wedding',
-  'Temple & Festive',
+  'Festive & Temple',
   'Reception & Party',
   'Daily & Office Wear',
-  'Bharatanatyam / Classical',
+  'Wholesale & Gifting',
 ];
 
 // ----------------- CATEGORIES -----------------
