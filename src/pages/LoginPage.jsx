@@ -192,12 +192,12 @@ export const LoginPage = ({ onNotify }) => {
   const isStandaloneOtpFlow = otpFlow === 'forgot' || otpFlow === 'create';
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-4xl bg-white rounded-2xl border border-[#E6D5B8] overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4">
+      <div className="w-full max-w-3xl bg-white rounded-2xl border border-[#E6D5B8] shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12">
         {/* Left Brand Panel — Heritage Gold Shade */}
-        <div className="md:col-span-5 bg-gradient-to-br from-[#B87D14] via-[#8B5E0B] to-[#6E4907] text-white p-8 sm:p-10 flex flex-col justify-between gap-10">
-          <div className="space-y-6">
-            <div className="w-14 h-14 rounded-2xl bg-white p-2 flex items-center justify-center border border-[#E5A922]/40">
+        <div className="md:col-span-5 bg-gradient-to-br from-[#B87D14] via-[#8B5E0B] to-[#6E4907] text-white p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div className="space-y-5">
+            <div className="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center border border-[#E5A922]/40">
               <img
                 src="/brand-logo-1.jpg"
                 alt="CF Handlooms Logo"
@@ -208,33 +208,33 @@ export const LoginPage = ({ onNotify }) => {
               />
             </div>
 
-            <div className="space-y-3">
-              <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-white">
+            <div className="space-y-2.5">
+              <h2 className="font-display text-2xl sm:text-[28px] font-bold leading-tight tracking-tight text-white">
                 CF Handlooms
                 <br />
                 Admin Portal
               </h2>
-              <div className="w-8 h-1 rounded-full bg-[#E5A922]" />
-              <p className="text-xs sm:text-sm text-[#FAF7F2]/90 leading-relaxed max-w-xs">
+              <div className="w-7 h-0.5 rounded-full bg-[#E5A922]" />
+              <p className="text-xs text-[#FAF7F2]/90 leading-relaxed max-w-[230px]">
                 Secure management portal for handloom catalog, customer orders, exchanges, clearance offers, and staff access.
               </p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/15">
+          <div className="pt-3.5 border-t border-white/15">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#F5EEDB]/75 font-semibold">
               Powered By
             </p>
-            <p className="text-xs font-bold tracking-wider uppercase text-white mt-0.5">
+            <p className="text-[11px] font-bold tracking-wider uppercase text-white mt-0.5">
               CF Handlooms • Arumanai
             </p>
           </div>
         </div>
 
         {/* Right Sign-In Panel */}
-        <div className="md:col-span-7 bg-white p-8 sm:p-12 flex flex-col justify-center">
-          <div className={isStandaloneOtpFlow ? 'mb-7 space-y-1.5' : 'mb-6'}>
-            <h1 className="font-display text-2xl font-bold text-[#12100D] tracking-tight">
+        <div className="md:col-span-7 bg-white p-6 sm:p-8 flex flex-col justify-center">
+          <div className={isStandaloneOtpFlow ? 'mb-5 space-y-1' : 'mb-4'}>
+            <h1 className="font-display text-xl font-bold text-[#12100D] tracking-tight">
               {otpFlow === 'forgot'
                 ? otpVerified
                   ? 'Reset Password'
@@ -242,7 +242,7 @@ export const LoginPage = ({ onNotify }) => {
                 : otpFlow === 'create'
                 ? otpVerified
                   ? 'Create Password'
-                  : 'Create Your Password'
+                  : 'Create Your Account'
                 : 'Sign In'}
             </h1>
             <p className="text-xs text-[#6E5D47] mt-1">
@@ -260,7 +260,7 @@ export const LoginPage = ({ onNotify }) => {
 
           {/* 2-Tab Switch: OTP Login | Password Login (hidden during Forgot / Create Password flow) */}
           {!isStandaloneOtpFlow && (
-            <div className="grid grid-cols-2 border-b border-[#E6D5B8] mb-6">
+            <div className="grid grid-cols-2 border-b border-[#E6D5B8] mb-5">
               <button
                 type="button"
                 onClick={() => {
@@ -310,7 +310,7 @@ export const LoginPage = ({ onNotify }) => {
 
           {/* TAB 1: PASSWORD LOGIN */}
           {activeTab === 'password' && (
-            <form onSubmit={handlePasswordLogin} autoComplete="off" className="space-y-4">
+            <form onSubmit={handlePasswordLogin} autoComplete="off" className="space-y-3.5">
               <div>
                 <label className={theme.forms.fieldLabel}>
                   Registered Gmail Address
@@ -372,7 +372,7 @@ export const LoginPage = ({ onNotify }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full h-10 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <span>{loading ? 'Signing In...' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -382,7 +382,7 @@ export const LoginPage = ({ onNotify }) => {
 
           {/* TAB 2: GMAIL OTP LOGIN (Step 1: Verify OTP -> Direct Login OR Create/Reset Password) */}
           {activeTab === 'otp' && !otpVerified && (
-            <form onSubmit={handleVerifyOtp} autoComplete="off" className={isStandaloneOtpFlow ? 'space-y-5' : 'space-y-4'}>
+            <form onSubmit={handleVerifyOtp} autoComplete="off" className={isStandaloneOtpFlow ? 'space-y-4' : 'space-y-3.5'}>
               <div>
                 <label className={theme.forms.fieldLabel}>
                   Registered Gmail Address
@@ -423,7 +423,7 @@ export const LoginPage = ({ onNotify }) => {
                 <button
                   type="submit"
                   disabled={loading || !email.trim()}
-                  className="w-full h-11 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full h-10 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <span>{loading ? 'Sending OTP...' : 'Send OTP'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -455,7 +455,7 @@ export const LoginPage = ({ onNotify }) => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-11 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full h-10 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>
@@ -475,7 +475,7 @@ export const LoginPage = ({ onNotify }) => {
 
           {/* STEP 2: SEPARATE CREATE PASSWORD SECTION (After OTP Verification) */}
           {activeTab === 'otp' && otpVerified && (
-            <form onSubmit={handleCreatePasswordSubmit} autoComplete="off" className="space-y-4">
+            <form onSubmit={handleCreatePasswordSubmit} autoComplete="off" className="space-y-3.5">
               <div>
                 <label className={theme.forms.fieldLabel}>
                   Create Password
@@ -547,7 +547,7 @@ export const LoginPage = ({ onNotify }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full h-10 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] hover:from-[#C98704] hover:to-[#7A5108] text-white text-xs font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Lock className="w-4 h-4" />
                 <span>
@@ -564,9 +564,9 @@ export const LoginPage = ({ onNotify }) => {
           )}
 
           {/* Bottom Divider */}
-          <div className={isStandaloneOtpFlow ? 'mt-8' : 'mt-6'}>
+          <div className={isStandaloneOtpFlow ? 'mt-6' : 'mt-5'}>
             {isStandaloneOtpFlow ? (
-              <div className="border-t border-[#E6D5B8] pt-5">
+              <div className="border-t border-[#E6D5B8] pt-4">
                 <p className="text-xs text-[#6E5D47] text-center">
                   {otpFlow === 'forgot' ? 'Remember your password?' : 'Already have a password?'}{' '}
                   <button
@@ -616,7 +616,7 @@ export const LoginPage = ({ onNotify }) => {
                       onClick={() => handleSwitchToOtp('create')}
                       className="font-semibold text-[#8B5E0B] hover:underline cursor-pointer"
                     >
-                      Create your password
+                      Create your account
                     </button>
                   </p>
                 )}
