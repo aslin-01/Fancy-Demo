@@ -15,6 +15,7 @@ const attributeRoutes = require('./routes/attributeRoutes');
 const exchangeRoutes  = require('./routes/exchangeRoutes');
 const bannerRoutes    = require('./routes/bannerRoutes');
 const offerRoutes     = require('./routes/offerRoutes');
+const reviewRoutes    = require('./routes/reviewRoutes');
 
 process.on('uncaughtException', (err) => {
   console.error('CRITICAL UNCAUGHT EXCEPTION:', err);
@@ -73,6 +74,7 @@ app.use('/api/categories', (req, res, next) => {
 app.use('/api/exchanges',  exchangeRoutes);
 app.use('/api/banners',    bannerRoutes);
 app.use('/api/offers',     offerRoutes);
+app.use('/api/reviews',    reviewRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);

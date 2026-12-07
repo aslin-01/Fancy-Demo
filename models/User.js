@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
     },
     allowedPages: {
       type: [String],
-      default: ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'hero-banner', 'offers', 'user-access'],
+      default: [],
     },
     phone: {
       type: String,

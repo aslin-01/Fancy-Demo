@@ -87,6 +87,11 @@ const sendCustomerOtpEmail = async (toEmail, name, otp) => {
 const escapeEmailRegex = (email) =>
   new RegExp(`^${String(email || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 
+const isCustomerRole = (role) => {
+  const normalized = String(role || '').trim().toLowerCase();
+  return normalized === 'customer' || normalized === 'authorized customer';
+};
+
 const formatCustomerPayload = (user) => ({
   _id: user._id,
   name: user.name || '',
@@ -187,6 +192,13 @@ const loginUser = async (req, res) => {
 
     if (user.status === 'Suspended') {
       return res.status(403).json({ success: false, message: 'Your account is suspended. Contact the administrator.' });
+    }
+
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Customer accounts are restricted from accessing the Admin Portal.',
+      });
     }
 
     res.json({
@@ -320,7 +332,9 @@ const verifyWebsiteAccess = async (req, res) => {
 // @access  Public / Admin
 const getAuthorizedUsers = async (req, res) => {
   try {
-    const users = await User.find().sort({ createdAt: -1 });
+    const users = await User.find({
+      role: { $nin: ['Customer', 'Authorized Customer', 'customer', 'authorized customer'] },
+    }).sort({ createdAt: -1 });
     res.json({
       success: true,
       count: users.length,
@@ -329,12 +343,10 @@ const getAuthorizedUsers = async (req, res) => {
         name: u.name,
         email: u.email,
         phone: u.phone || '',
-        role: u.role || 'Authorized Customer',
+        role: u.role || 'Staff',
         status: u.status || 'Active',
         canAccessWebsite: u.canAccessWebsite !== false,
-        allowedPages: u.allowedPages && u.allowedPages.length > 0
-          ? u.allowedPages
-          : ['dashboard', 'products', 'low-stock', 'orders', 'returns', 'user-access'],
+        allowedPages: Array.isArray(u.allowedPages) ? u.allowedPages : [],
         joinedDate: u.createdAt ? u.createdAt.toISOString().substring(0, 10) : '2026-10-24',
       })),
     });
@@ -471,6 +483,13 @@ const adminCheckEmail = async (req, res) => {
       });
     }
 
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Customer accounts are restricted from accessing the Admin Portal.',
+      });
+    }
+
     res.json({
       success: true,
       data: {
@@ -507,6 +526,13 @@ const adminSendOtp = async (req, res) => {
       return res.status(403).json({
         success: false,
         message: 'Your account is suspended.',
+      });
+    }
+
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Customer accounts are restricted from accessing the Admin Portal.',
       });
     }
 
@@ -548,6 +574,9 @@ const adminOtpLogin = async (req, res) => {
     }
     if (user.status === 'Suspended') {
       return res.status(403).json({ success: false, message: 'Your account is suspended. Contact the administrator.' });
+    }
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({ success: false, message: 'Customer accounts are restricted from accessing the Admin Portal.' });
     }
     if (!user.otpCode || user.otpCode !== otp) {
       return res.status(400).json({ success: false, message: 'Invalid OTP. Please check your Gmail and try again.' });
@@ -596,6 +625,9 @@ const adminVerifyOtp = async (req, res) => {
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({ success: false, message: 'Customer accounts are restricted from accessing the Admin Portal.' });
+    }
     if (!user.otpCode || user.otpCode !== otp) {
       return res.status(400).json({ success: false, message: 'Invalid OTP. Please check your Gmail and try again.' });
     }
@@ -637,6 +669,9 @@ const adminVerifyOtpAndSetPassword = async (req, res) => {
     const user = await User.findOne({ email: trimmedEmail }).select('+otpCode +otpExpires');
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    if (isCustomerRole(user.role)) {
+      return res.status(403).json({ success: false, message: 'Customer accounts are restricted from accessing the Admin Portal.' });
     }
     if (!user.otpCode || user.otpCode !== otp) {
       return res.status(400).json({ success: false, message: 'Invalid OTP. Please check your Gmail and try again.' });
