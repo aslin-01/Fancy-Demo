@@ -5,8 +5,11 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Heart,
+  Loader2,
   MapPin,
+  MessageSquarePlus,
   Minus,
   Plus,
   RotateCcw,
@@ -17,12 +20,12 @@ import {
   Truck,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
+import { fetchProductReviews, submitProductReview } from "@/services/reviewService";
 import { theme } from "@/theme";
-
-const sampleReviews = [];
 
 export function ProductDetailPage() {
   const { id } = useParams();
@@ -34,6 +37,7 @@ export function ProductDetailPage() {
     toggleWishlist,
     wishlist,
     requireCustomerAuth,
+    customerToken,
   } = useStore();
 
   // Live product state directly fetched from backend to ensure all latest colors & gallery images are loaded
@@ -105,6 +109,20 @@ export function ProductDetailPage() {
   const [copied, setCopied] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalImageIndex, setModalImageIndex] = useState(0);
+
+  // Live product reviews (only Admin-posted reviews appear publicly)
+  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState({ averageRating: 0, totalReviews: 0 });
+  const [myPendingCount, setMyPendingCount] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewSubmittedNotice, setReviewSubmittedNotice] = useState(false);
 
   // Consolidated all available images for the product (from gallery, images, color variants, primary image)
   const allGallery = useMemo(() => {
@@ -259,6 +277,76 @@ export function ProductDetailPage() {
 
   const currentId = String(product?.id || product?._id || '');
   const currentCategory = String(product?.category || '').trim().toLowerCase();
+
+  useEffect(() => {
+    const targetKey = product?._id || product?.sku || id;
+    if (!targetKey) return;
+    let active = true;
+    setReviewsLoading(true);
+    fetchProductReviews(targetKey, customerToken)
+      .then((res) => {
+        if (!active) return;
+        setReviews(Array.isArray(res?.data) ? res.data : []);
+        setReviewStats(res?.stats || { averageRating: 0, totalReviews: 0 });
+        setMyPendingCount(Number(res?.myPendingCount || 0));
+      })
+      .catch(() => {
+        // Silent fallback on transient network hiccups
+      })
+      .finally(() => {
+        if (active) setReviewsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product?._id, product?.sku, id, customerToken]);
+
+  const handleOpenReviewForm = () => {
+    requireCustomerAuth(
+      () => {
+        setReviewError("");
+        setShowReviewForm(true);
+      },
+      "Sign in with your Gmail OTP to write a review for this saree."
+    );
+  };
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    setReviewError("");
+    const trimmedComment = reviewComment.trim();
+    if (trimmedComment.length < 5) {
+      setReviewError("Please write at least 5 characters about your experience.");
+      return;
+    }
+
+    const submitTarget = product?._id || product?.sku || id;
+    setSubmittingReview(true);
+    try {
+      await submitProductReview(
+        {
+          productId: submitTarget,
+          rating: reviewRating,
+          title: reviewTitle.trim(),
+          comment: trimmedComment,
+        },
+        customerToken
+      );
+      setReviewTitle("");
+      setReviewComment("");
+      setReviewRating(5);
+      setShowReviewForm(false);
+      setReviewSubmittedNotice(true);
+      setMyPendingCount((prev) => prev + 1);
+      toast.success("Thank you! Your review has been submitted.");
+    } catch (err) {
+      const msg = err?.message || "Could not submit review.";
+      setReviewError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   const related = useMemo(() => {
     if (!product) return [];
@@ -484,8 +572,12 @@ export function ProductDetailPage() {
               </h1>
               <div className="flex items-center gap-1 shrink-0 mt-1">
                 <Star className="h-3.5 w-3.5 fill-[#E5A922] text-[#E5A922]" />
-                <span className="text-xs font-semibold text-foreground">{product.rating || 4.9}</span>
-                <span className="text-xs text-muted-foreground">({product.reviews || 42})</span>
+                <span className="text-xs font-semibold text-foreground">
+                  {reviewStats.totalReviews > 0 ? reviewStats.averageRating : (product.rating || 4.9)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  ({reviewStats.totalReviews > 0 ? reviewStats.totalReviews : (product.reviews || 42)})
+                </span>
               </div>
             </div>
           </div>
@@ -722,31 +814,231 @@ export function ProductDetailPage() {
 
       {/* Reviews */}
       <section className="mt-20">
-        <h2 className={theme.typography.h2Section}>Customer Reviews</h2>
-        <div className={theme.dividers.goldLeft} />
-        {sampleReviews.length > 0 ? (
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {sampleReviews.map((r) => (
-              <div key={r.name} className={theme.cards.padded}>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${i < r.rating ? "fill-gold text-gold" : "text-border"
-                        }`}
-                    />
-                  ))}
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                  "{r.text}"
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className={theme.typography.h2Section}>Customer Reviews</h2>
+              {reviewStats.totalReviews > 0 && (
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.badges.goldShade}`}>
+                  <Star className="h-3.5 w-3.5 fill-[#B87D14] text-[#B87D14]" />
+                  <span>
+                    {reviewStats.averageRating} &middot; {reviewStats.totalReviews}{" "}
+                    {reviewStats.totalReviews === 1 ? "Review" : "Reviews"}
+                  </span>
+                </span>
+              )}
+            </div>
+            <div className={theme.dividers.goldLeft} />
+          </div>
+
+          {!showReviewForm && (
+            <button
+              type="button"
+              onClick={handleOpenReviewForm}
+              className={`${theme.buttons.primarySm} focus:outline-none`}
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5" />
+              <span>Write a Review</span>
+            </button>
+          )}
+        </div>
+
+        {(reviewSubmittedNotice || myPendingCount > 0) && (
+          <div className={`mt-5 ${theme.auth.noticeBanner}`}>
+            <Clock className="h-4 w-4 text-[#B87D14] shrink-0 mt-0.5" />
+            <p>Thank you! Your review has been submitted.</p>
+          </div>
+        )}
+
+        {showReviewForm && (
+          <form
+            onSubmit={handleReviewSubmit}
+            className="mt-6 rounded-2xl border border-[#E6D5B8] bg-[#FAF7F2]/75 p-5 sm:p-6 space-y-4"
+            noValidate
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[#E6D5B8]/70 pb-3">
+              <div>
+                <h3 className={theme.typography.h3Card}>Share Your Review</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Reviews are checked by our team before being posted on the product page.
                 </p>
-                <p className="mt-3 text-sm font-medium">{r.name}</p>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowReviewForm(false);
+                  setReviewError("");
+                }}
+                aria-label="Close review form"
+                className="rounded-full p-1.5 text-muted-foreground hover:bg-white hover:text-foreground transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div>
+              <span className={theme.forms.label}>Your Rating *</span>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((starVal) => {
+                  const active = starVal <= (hoverRating || reviewRating);
+                  return (
+                    <button
+                      key={starVal}
+                      type="button"
+                      onMouseEnter={() => setHoverRating(starVal)}
+                      onMouseLeave={() => setHoverRating(0)}
+                      onClick={() => setReviewRating(starVal)}
+                      aria-label={`Rate ${starVal} out of 5 stars`}
+                      className="p-1 rounded-md transition-transform hover:scale-110 cursor-pointer"
+                    >
+                      <Star
+                        className={`h-6 w-6 transition-colors ${
+                          active
+                            ? "fill-[#E5A922] text-[#B87D14]"
+                            : "text-[#D4BE98]"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+                <span className="ml-2 text-xs font-semibold text-[#8B5E0B]">
+                  {hoverRating || reviewRating} / 5 &mdash;{" "}
+                  {["", "Poor", "Fair", "Good", "Very Good", "Excellent"][hoverRating || reviewRating]}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="review-title" className={theme.forms.label}>
+                Review Headline (Optional)
+              </label>
+              <input
+                id="review-title"
+                type="text"
+                maxLength={140}
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+                placeholder="e.g., Rich zari border and comfortable drape"
+                className={`mt-1.5 ${theme.forms.input}`}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="review-comment" className={theme.forms.label}>
+                Your Review *
+              </label>
+              <textarea
+                id="review-comment"
+                rows={4}
+                maxLength={1500}
+                value={reviewComment}
+                onChange={(e) => {
+                  setReviewComment(e.target.value);
+                  if (reviewError) setReviewError("");
+                }}
+                placeholder="Tell shoppers about the weave quality, color accuracy, softness, and delivery experience..."
+                className={`mt-1.5 ${reviewError ? theme.forms.textareaError : theme.forms.textarea}`}
+              />
+              {reviewError && <p className={theme.forms.errorText}>{reviewError}</p>}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className={theme.buttons.primary}
+              >
+                {submittingReview ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Submitting...</span>
+                  </>
+                ) : (
+                  <span>Submit Review</span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowReviewForm(false);
+                  setReviewError("");
+                  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+                }}
+                className={theme.buttons.secondarySm}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {reviewsLoading ? (
+          <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-[#B87D14]" />
+            <span>Loading customer reviews...</span>
+          </div>
+        ) : reviews.length > 0 ? (
+          <div className="mt-8 divide-y divide-[#E6D5B8]/70 border-t border-b border-[#E6D5B8]/70">
+            {reviews.map((r) => {
+              const authorName = String(r.customerName || "Customer").trim();
+              const dateLabel = r.createdAt
+                ? new Date(r.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "";
+
+              return (
+                <article key={r._id} className="py-5 sm:py-6 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-3.5 w-3.5 ${
+                              i < Number(r.rating || 0)
+                                ? "fill-[#E5A922] text-[#E5A922]"
+                                : "text-[#E6D5B8]"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {r.title && (
+                        <h4 className="text-sm font-semibold text-[#12100D]">
+                          {r.title}
+                        </h4>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {dateLabel && (
+                        <span className="text-muted-foreground">
+                          {dateLabel}
+                        </span>
+                      )}
+                      {dateLabel && <span className="text-[#D4BE98]">&bull;</span>}
+                      <span className="font-semibold text-[#12100D]">
+                        {authorName}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#2C241A] max-w-3xl">
+                    {r.comment}
+                  </p>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <p className="mt-6 text-sm text-muted-foreground">
-            No customer reviews yet. Be the first to review this piece!
+            No customer reviews posted yet. Click{" "}
+            <strong className="text-foreground">Write a Review</strong> to share your experience!
           </p>
         )}
       </section>

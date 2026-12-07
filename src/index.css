@@ -52,8 +52,28 @@
   --color-ivory: var(--ivory);
   --color-beige: var(--beige);
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-body: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-cursive: "Great Vibes", cursive;
+  --text-xs: 0.7rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.1875rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.33;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.0625rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 1.05;
+  --text-6xl: 3.375rem;
+  --text-6xl--line-height: 1.05;
 }
 
 :root {
@@ -116,6 +136,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
+    font-size: 0.9375rem;
     -webkit-font-smoothing: antialiased;
   }
 

@@ -415,7 +415,7 @@ export function Header() {
                         key={cat.name}
                         to={`/shop?category=${encodeURIComponent(cat.name)}`}
                         onClick={() => setShopMenuOpen(false)}
-                        className="group block rounded-lg px-2.5 py-2 pb-2.5 border-b border-[#E6D5B8]/60 transition-all duration-150 hover:bg-[#E5A922]/10 hover:border-[#B87D14]/60"
+                        className="group block rounded-lg px-2.5 py-2.5 border-b border-[#E6D5B8]/60 transition-all duration-150 hover:bg-[#E5A922]/10 hover:border-[#B87D14]/60"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14] group-hover:text-[#8B5E0B] truncate">
@@ -423,9 +423,6 @@ export function Header() {
                           </p>
                           <ChevronRight className="shrink-0 h-3.5 w-3.5 text-[#B87D14]/60 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
                         </div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {cat.desc}
-                        </p>
                       </Link>
                     ))}
                   </div>

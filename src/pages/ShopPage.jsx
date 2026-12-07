@@ -138,6 +138,34 @@ const collectUniqueValues = (products, extractFn) => {
   return Array.from(map.values());
 };
 
+function FilterCheckbox({ checked, onChange, label }) {
+  return (
+    <label className={theme.forms.checkboxLabel}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={
+          checked ? theme.forms.checkboxBoxChecked : theme.forms.checkboxBox
+        }
+      >
+        {checked && <Check className="h-3 w-3 stroke-[2.5]" />}
+      </span>
+      <span
+        className={
+          checked ? theme.forms.checkboxTextChecked : theme.forms.checkboxText
+        }
+      >
+        {label}
+      </span>
+    </label>
+  );
+}
+
 export function ShopPage() {
   const { products, productsLoaded } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -185,79 +213,8 @@ export function ShopPage() {
     [products]
   );
 
-  const availableColors = useMemo(() => {
-    const map = new Map();
-    (products || []).forEach((p) => {
-      if (Array.isArray(p.colors)) {
-        p.colors.forEach((c) => {
-          const val = String(c?.name || c?.code || "").trim();
-          if (!val) return;
-          const key = val.toLowerCase();
-          if (!map.has(key)) {
-            const hex = resolveColorHex(val, c?.code);
-            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
-            map.set(key, { value: val, hex, label });
-          }
-        });
-      }
-      if (p.color && typeof p.color === "string") {
-        p.color.split(",").forEach((raw) => {
-          const val = raw.trim();
-          if (!val) return;
-          const key = val.toLowerCase();
-          if (!map.has(key)) {
-            const hex = resolveColorHex(val);
-            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
-            map.set(key, { value: val, hex, label });
-          }
-        });
-      }
-    });
-    return Array.from(map.values());
-  }, [products]);
-
-  const availableOccasions = useMemo(
-    () =>
-      collectUniqueValues(products, (p) =>
-        p.occasion && typeof p.occasion === "string"
-          ? p.occasion.split(",")
-          : []
-      ),
-    [products]
-  );
-
-  const priceBounds = useMemo(() => {
-    const prices = (products || [])
-      .map((p) => Number(p.price))
-      .filter((n) => Number.isFinite(n) && n >= 0);
-    if (prices.length === 0) return { min: 0, max: 0, hasPrices: false };
-    return {
-      min: Math.min(...prices),
-      max: Math.max(...prices),
-      hasPrices: true,
-    };
-  }, [products]);
-
-  const activePriceRange = useMemo(() => {
-    if (!priceBounds.hasPrices) return [0, 0];
-    if (!priceRange) return [priceBounds.min, priceBounds.max];
-    const clampedMin = Math.max(priceBounds.min, Math.min(priceRange[0], priceBounds.max));
-    const clampedMax = Math.min(priceBounds.max, Math.max(priceRange[1], clampedMin));
-    return [clampedMin, clampedMax];
-  }, [priceRange, priceBounds]);
-
-  const updateSearchParam = (key, value) => {
-    const newParams = new URLSearchParams(searchParams);
-    if (value) {
-      newParams.set(key, value);
-    } else {
-      newParams.delete(key);
-    }
-    setSearchParams(newParams);
-  };
-
-  const filtered = useMemo(() => {
-    let list = [...products];
+  const scopedProducts = useMemo(() => {
+    let list = [...(products || [])];
     if (categoryParam) {
       const catLower = categoryParam.toLowerCase().replace(/-/g, " ").trim();
       list = list.filter((p) => {
@@ -290,21 +247,41 @@ export function ShopPage() {
           p.color?.toLowerCase().includes(q)
       );
     }
-    if (selectedColors.length) {
-      list = list.filter((p) => {
-        if (!p.color && !p.colors) return false;
-        const pColors = Array.isArray(p.colors)
-          ? p.colors.flatMap((c) =>
-            [c?.name, c?.code].filter(Boolean).map((v) => String(v).toLowerCase())
-          )
-          : [];
-        const pColorStr = String(p.color || "").toLowerCase();
-        return selectedColors.some((sc) => {
-          const scLower = sc.toLowerCase();
-          return pColorStr.includes(scLower) || pColors.includes(scLower);
-        });
-      });
-    }
+    return list;
+  }, [products, categoryParam, subcategoryParam, queryParam]);
+
+  const availableOccasions = useMemo(
+    () =>
+      collectUniqueValues(products, (p) =>
+        p.occasion && typeof p.occasion === "string"
+          ? p.occasion.split(",")
+          : []
+      ),
+    [products]
+  );
+
+  const priceBounds = useMemo(() => {
+    const prices = (products || [])
+      .map((p) => Number(p.price))
+      .filter((n) => Number.isFinite(n) && n >= 0);
+    if (prices.length === 0) return { min: 0, max: 0, hasPrices: false };
+    return {
+      min: Math.min(...prices),
+      max: Math.max(...prices),
+      hasPrices: true,
+    };
+  }, [products]);
+
+  const activePriceRange = useMemo(() => {
+    if (!priceBounds.hasPrices) return [0, 0];
+    if (!priceRange) return [priceBounds.min, priceBounds.max];
+    const clampedMin = Math.max(priceBounds.min, Math.min(priceRange[0], priceBounds.max));
+    const clampedMax = Math.min(priceBounds.max, Math.max(priceRange[1], clampedMin));
+    return [clampedMin, clampedMax];
+  }, [priceRange, priceBounds]);
+
+  const productsBeforeColor = useMemo(() => {
+    let list = [...scopedProducts];
     if (selectedOccasions.length) {
       list = list.filter((p) => {
         if (!p.occasion) return false;
@@ -326,6 +303,82 @@ export function ShopPage() {
     if (inStockOnly) {
       list = list.filter((p) => p.inStock);
     }
+    return list;
+  }, [
+    scopedProducts,
+    selectedOccasions,
+    priceRange,
+    priceBounds,
+    activePriceRange,
+    inStockOnly,
+  ]);
+
+  const availableColors = useMemo(() => {
+    const map = new Map();
+    productsBeforeColor.forEach((p) => {
+      if (Array.isArray(p.colors)) {
+        p.colors.forEach((c) => {
+          const val = String(c?.name || c?.code || "").trim();
+          if (!val) return;
+          const key = val.toLowerCase();
+          if (!map.has(key)) {
+            const hex = resolveColorHex(val, c?.code);
+            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
+            map.set(key, { value: val, hex, label });
+          }
+        });
+      }
+      if (p.color && typeof p.color === "string") {
+        p.color.split(",").forEach((raw) => {
+          const val = raw.trim();
+          if (!val) return;
+          const key = val.toLowerCase();
+          if (!map.has(key)) {
+            const hex = resolveColorHex(val);
+            const label = val.startsWith("#") ? hexToReadableColorName(val) : val;
+            map.set(key, { value: val, hex, label });
+          }
+        });
+      }
+    });
+    return Array.from(map.values());
+  }, [productsBeforeColor]);
+
+  useEffect(() => {
+    const validKeys = new Set(availableColors.map((c) => c.value));
+    setSelectedColors((prev) => {
+      const next = prev.filter((v) => validKeys.has(v));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [availableColors]);
+
+  const updateSearchParam = (key, value) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
+    }
+    setSearchParams(newParams);
+  };
+
+  const filtered = useMemo(() => {
+    let list = [...productsBeforeColor];
+    if (selectedColors.length) {
+      list = list.filter((p) => {
+        if (!p.color && !p.colors) return false;
+        const pColors = Array.isArray(p.colors)
+          ? p.colors.flatMap((c) =>
+            [c?.name, c?.code].filter(Boolean).map((v) => String(v).toLowerCase())
+          )
+          : [];
+        const pColorStr = String(p.color || "").toLowerCase();
+        return selectedColors.some((sc) => {
+          const scLower = sc.toLowerCase();
+          return pColorStr.includes(scLower) || pColors.includes(scLower);
+        });
+      });
+    }
     switch (sort) {
       case "newest":
         list.sort(
@@ -344,19 +397,7 @@ export function ShopPage() {
         list.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
     }
     return list;
-  }, [
-    products,
-    categoryParam,
-    subcategoryParam,
-    queryParam,
-    selectedColors,
-    selectedOccasions,
-    priceRange,
-    priceBounds,
-    activePriceRange,
-    inStockOnly,
-    sort,
-  ]);
+  }, [productsBeforeColor, selectedColors, sort]);
 
   const toggle = (arr, v, set) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -448,7 +489,7 @@ export function ShopPage() {
                   />
                   <span
                     role="tooltip"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#12100D] px-2 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/color:opacity-100"
+                    className={`${theme.badges.tooltip} group-hover/color:opacity-100`}
                   >
                     {c.label}
                   </span>
@@ -467,7 +508,7 @@ export function ShopPage() {
               <button
                 type="button"
                 onClick={() => setPriceRange(null)}
-                className="text-[11px] font-medium text-[#B87D14] underline cursor-pointer hover:text-[#4D3004] transition-colors"
+                className="text-[11px] font-medium text-[#B87D14] underline underline-offset-2 cursor-pointer hover:text-[#4D3004] transition-colors"
               >
                 Reset
               </button>
@@ -486,6 +527,9 @@ export function ShopPage() {
                 step={1}
                 minStepsBetweenThumbs={1}
                 value={activePriceRange}
+                formatValue={(v, idx) =>
+                  `${formatINR(v)}${idx === 1 && v >= priceBounds.max ? "+" : ""}`
+                }
                 onValueChange={(val) => {
                   if (val[0] <= priceBounds.min && val[1] >= priceBounds.max) {
                     setPriceRange(null);
@@ -506,20 +550,16 @@ export function ShopPage() {
       {availableOccasions.length > 0 && (
         <div>
           <h3 className={theme.typography.h3Sidebar}>Occasion</h3>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 space-y-2.5">
             {availableOccasions.map((o) => (
               <li key={o}>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={selectedOccasions.includes(o)}
-                    onChange={() =>
-                      toggle(selectedOccasions, o, setSelectedOccasions)
-                    }
-                    className={theme.forms.checkbox}
-                  />
-                  {o}
-                </label>
+                <FilterCheckbox
+                  checked={selectedOccasions.includes(o)}
+                  onChange={() =>
+                    toggle(selectedOccasions, o, setSelectedOccasions)
+                  }
+                  label={o}
+                />
               </li>
             ))}
           </ul>
@@ -527,15 +567,11 @@ export function ShopPage() {
       )}
 
       <div>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={inStockOnly}
-            onChange={(e) => setInStockOnly(e.target.checked)}
-            className={theme.forms.checkbox}
-          />
-          In stock only
-        </label>
+        <FilterCheckbox
+          checked={inStockOnly}
+          onChange={(e) => setInStockOnly(e.target.checked)}
+          label="In stock only"
+        />
       </div>
     </div>
   );

@@ -3,12 +3,12 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 import { cn } from "@/lib/utils";
 import { theme } from "@/theme";
 
-const Slider = React.forwardRef(({ className, ...props }, ref) => {
-  const thumbCount = Array.isArray(props.value)
-    ? props.value.length
+const Slider = React.forwardRef(({ className, formatValue, ...props }, ref) => {
+  const thumbValues = Array.isArray(props.value)
+    ? props.value
     : Array.isArray(props.defaultValue)
-      ? props.defaultValue.length
-      : 1;
+      ? props.defaultValue
+      : [props.min ?? 0];
 
   return (
     <SliderPrimitive.Root
@@ -19,12 +19,18 @@ const Slider = React.forwardRef(({ className, ...props }, ref) => {
       <SliderPrimitive.Track className={theme.slider.track}>
         <SliderPrimitive.Range className={theme.slider.range} />
       </SliderPrimitive.Track>
-      {Array.from({ length: thumbCount }).map((_, idx) => (
+      {thumbValues.map((val, idx) => (
         <SliderPrimitive.Thumb
           key={idx}
           aria-label={idx === 0 ? "Minimum price" : "Maximum price"}
           className={theme.slider.thumb}
-        />
+        >
+          {typeof formatValue === "function" && (
+            <span aria-hidden="true" className={theme.slider.thumbTooltip}>
+              {formatValue(val, idx)}
+            </span>
+          )}
+        </SliderPrimitive.Thumb>
       ))}
     </SliderPrimitive.Root>
   );

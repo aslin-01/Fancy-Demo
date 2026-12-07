@@ -194,18 +194,30 @@ export const theme = {
       "appearance-none rounded-sm border border-border bg-card py-2 pr-9 pl-4 text-sm outline-none focus:border-[#B87D14] cursor-pointer",
     radio: "accent-[#B87D14] cursor-pointer",
     checkbox: "accent-[#B87D14] cursor-pointer",
+    checkboxLabel:
+      "group/check flex cursor-pointer items-center gap-2.5 select-none text-sm",
+    checkboxBox:
+      "grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border-[1.5px] border-[#D4BE98] bg-white transition-all duration-150 group-hover/check:border-[#B87D14] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E5A922]/40",
+    checkboxBoxChecked:
+      "grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border border-[#B87D14]/70 bg-[linear-gradient(135deg,#FAF7F2_0%,#ECD7AC_50%,#C89B49_100%)] text-[#4D3004] transition-all duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[#E5A922]/40",
+    checkboxText:
+      "text-muted-foreground transition-colors group-hover/check:text-foreground",
+    checkboxTextChecked: "font-medium text-foreground transition-colors",
     label: "text-xs font-semibold tracking-[0.15em] uppercase text-foreground",
     errorText: "mt-1 text-xs text-destructive",
   },
 
   slider: {
-    root: "relative flex w-full touch-none select-none items-center py-2",
-    track: "relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#E6D5B8]",
-    range: "absolute h-full bg-[linear-gradient(90deg,#8B5E0B_0%,#B87D14_55%,#C89B49_100%)]",
+    root: "relative flex w-full touch-none select-none items-center py-2.5",
+    track:
+      "relative h-1 w-full grow overflow-hidden rounded-full bg-[#EFE4D0]",
+    range:
+      "absolute h-full rounded-full bg-[linear-gradient(90deg,#C89B49_0%,#B87D14_100%)]",
     thumb:
-      "block h-6 w-6 rounded-full border-[6px] border-[#B87D14] bg-white shadow-[0_2px_8px_rgba(184,125,20,0.3)] transition-all duration-150 hover:border-[#8B5E0B] hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A922] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-grab active:cursor-grabbing",
+      "group/thumb relative block h-4 w-4 rounded-full border-[1.5px] border-[#B87D14] bg-white shadow-none transition-transform duration-150 hover:scale-110 hover:border-[#8B5E0B] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-grab active:cursor-grabbing",
+    thumbTooltip: `pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full ${GOLD_STATIC_SHADE} px-2 py-0.5 text-[10px] font-medium tabular-nums opacity-0 transition-opacity duration-150 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100`,
     rangeLabel:
-      "mt-2 text-sm sm:text-[15px] font-semibold text-foreground tabular-nums tracking-wide",
+      "mt-2 text-sm sm:text-[15px] font-medium text-foreground tabular-nums tracking-wide",
   },
 
   // 7. Cards, Modals & Tables
@@ -241,6 +253,7 @@ export const theme = {
     goldShade: GOLD_STATIC_SHADE,
     goldHover: GOLD_HOVER_SHADE,
     goldBar: "bg-[linear-gradient(90deg,#ECD7AC_0%,#C89B49_100%)]",
+    tooltip: `pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full ${GOLD_STATIC_SHADE} px-2.5 py-0.5 text-[11px] font-semibold opacity-0 shadow-md transition-opacity duration-150`,
     outOfStock:
       "absolute inset-x-0 bottom-0 bg-[#12100D]/80 py-2 text-center text-xs tracking-widest text-[#FAF7F2] uppercase",
     counterMaroon: `absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full ${GOLD_STATIC_SHADE} text-[10px] font-bold`,

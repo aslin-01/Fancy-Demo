@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Loader2, PackageSearch, RefreshCw, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, PackageSearch, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR } from "@/lib/utils";
 import {
@@ -99,9 +99,11 @@ export function TrackOrderPage() {
         <div className="mb-4">
           <Link
             to="/profile?tab=orders"
-            className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
+            className={`group inline-flex items-center gap-2 rounded-full border border-[#E6D5B8] bg-white pl-1.5 pr-4 py-1.5 text-xs font-semibold text-[#8B5E0B] ${theme.badges.goldHover} transition-all uppercase tracking-wider`}
           >
-            <span className={`inline-block ${theme.icons.arrowBack}`} aria-hidden="true">&larr;</span>
+            <span className="grid h-6 w-6 place-items-center rounded-full border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] transition-colors group-hover:border-[#8B5E0B]/40 group-hover:bg-white/70">
+              <ArrowLeft className="h-3.5 w-3.5" />
+            </span>
             <span>Back to All Order Cards</span>
           </Link>
         </div>
@@ -305,10 +307,12 @@ export function TrackOrderPage() {
         <div className="mt-8 text-center">
           <Link
             to="/profile?tab=orders"
-            className="group inline-flex items-center gap-1 text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
+            className={`group inline-flex items-center gap-2 rounded-full border border-[#E6D5B8] bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-[#8B5E0B] ${theme.badges.goldHover} transition-all uppercase tracking-wider`}
           >
             <span>Go to My Orders in Account</span>
-            <span className={`inline-block ${theme.icons.arrowForward}`} aria-hidden="true">&rarr;</span>
+            <span className="grid h-6 w-6 place-items-center rounded-full border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] transition-colors group-hover:border-[#8B5E0B]/40 group-hover:bg-white/70">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
           </Link>
         </div>
       </div>

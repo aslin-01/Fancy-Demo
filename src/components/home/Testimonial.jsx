@@ -111,22 +111,22 @@ export function Testimonial() {
         {/* Highlight Stats Strip */}
         <div className="mx-auto mb-12 max-w-3xl grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">5 Days</p>
+            <p className="text-3xl sm:text-4xl font-cursive font-normal leading-tight text-[#B87D14]">5 Days</p>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Fast Delivery</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <div className="flex items-center justify-center gap-1 text-[#B87D14]">
-              <span className="text-2xl sm:text-3xl font-display font-bold">4.9</span>
+            <div className="flex items-center justify-center gap-1.5 text-[#B87D14]">
+              <span className="text-3xl sm:text-4xl font-cursive font-normal leading-tight">4.9</span>
               <Star className="h-5 w-5 fill-[#E5A922] text-[#E5A922]" />
             </div>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Average Rating</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">Direct</p>
+            <p className="text-3xl sm:text-4xl font-cursive font-normal leading-tight text-[#B87D14]">Direct</p>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Wholesale &amp; Retail</p>
           </div>
           <div className="p-4 rounded-xl bg-white/80 border border-[#E6D5B8] shadow-xs">
-            <p className="text-2xl sm:text-3xl font-display font-bold text-[#B87D14]">Arumanai</p>
+            <p className="text-3xl sm:text-4xl font-cursive font-normal leading-tight text-[#B87D14]">Arumanai</p>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mt-1">Handloom Heritage</p>
           </div>
         </div>

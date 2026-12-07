@@ -18,21 +18,10 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/lib/utils";
+import { formatINR, getProductColorDisplay } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
-
-function getColorSwatchHex(colorText = "") {
-  const lower = String(colorText).toLowerCase();
-  if (lower.includes("ruby") || lower.includes("red") || lower.includes("maroon")) return "#8B1E24";
-  if (lower.includes("emerald") || lower.includes("green")) return "#156338";
-  if (lower.includes("blue") || lower.includes("sapphire")) return "#1E40AF";
-  if (lower.includes("pink") || lower.includes("rose")) return "#BE185D";
-  if (lower.includes("pearl") || lower.includes("white") || lower.includes("cream")) return "#EDE6D6";
-  if (lower.includes("silver")) return "#9CA3AF";
-  return "#C9912A";
-}
 
 export function CartPage() {
   const {
@@ -151,7 +140,8 @@ export function CartPage() {
             <div className="divide-y divide-[#E6D5B8]/70 px-4 sm:px-6">
               {lines.map(({ product, qty }) => {
                 const pid = product.id || product._id;
-                const swatchColor = getColorSwatchHex(product.color || product.stone);
+                const { hex: swatchColor, label: colorLabel } =
+                  getProductColorDisplay(product);
                 return (
                   <div
                     key={pid}
@@ -191,7 +181,7 @@ export function CartPage() {
                           <span>
                             Color :{" "}
                             <strong className="font-medium text-[#12100D]">
-                              {product.color || "Heritage Gold"}
+                              {colorLabel}
                             </strong>
                           </span>
                         </p>
@@ -328,7 +318,7 @@ export function CartPage() {
 
             <Link
               to="/checkout"
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#D59E34] via-[#B47816] to-[#8B5E0B] py-3.5 text-sm font-bold tracking-[0.08em] uppercase text-white shadow-md transition-all duration-200 hover:from-[#DFAA3F] hover:to-[#99670E] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
+              className={`mt-5 ${theme.buttons.primaryWide}`}
             >
               <Lock className="h-4 w-4" />
               <span>Proceed to Checkout</span>
