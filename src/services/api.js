@@ -21,7 +21,7 @@ export const api = {
   // Check backend status
   async checkHealth() {
     try {
-      const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(4000) });
+      const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) return { online: false, data: null };
       const data = await res.json();
       return { online: true, data };
@@ -33,9 +33,17 @@ export const api = {
   // Products
   async getProducts(params = {}) {
     try {
-      const query = new URLSearchParams(params).toString();
+      const queryObj = { ...params };
+      if (!queryObj.view && !queryObj.full) {
+        queryObj.view = 'summary';
+      }
+      delete queryObj.full;
+      const query = new URLSearchParams(queryObj).toString();
       const url = query ? `${API_BASE}/products?${query}` : `${API_BASE}/products`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      const res = await fetch(url, {
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(45000),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.message || `Failed to fetch products (${res.status})`);
@@ -49,7 +57,9 @@ export const api = {
   },
 
   async getProductById(id) {
-    const res = await fetch(`${API_BASE}/products/${id}`);
+    const res = await fetch(`${API_BASE}/products/${id}`, {
+      signal: AbortSignal.timeout(35000),
+    });
     return handleResponse(res, 'Failed to fetch product details');
   },
 
@@ -91,7 +101,7 @@ export const api = {
   // Attributes: Categories, Fabrics, Occasions
   async getCategories() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/categories`, { signal: AbortSignal.timeout(6000) });
+      const res = await fetch(`${API_BASE}/attributes/categories`, { signal: AbortSignal.timeout(30000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
@@ -124,7 +134,7 @@ export const api = {
 
   async getFabrics() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/fabrics`, { signal: AbortSignal.timeout(6000) });
+      const res = await fetch(`${API_BASE}/attributes/fabrics`, { signal: AbortSignal.timeout(30000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
@@ -157,7 +167,7 @@ export const api = {
 
   async getOccasions() {
     try {
-      const res = await fetch(`${API_BASE}/attributes/occasions`, { signal: AbortSignal.timeout(6000) });
+      const res = await fetch(`${API_BASE}/attributes/occasions`, { signal: AbortSignal.timeout(30000) });
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
@@ -193,7 +203,7 @@ export const api = {
     try {
       const query = new URLSearchParams(params).toString();
       const url = query ? `${API_BASE}/orders?${query}` : `${API_BASE}/orders`;
-      const res = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(6000) });
+      const res = await fetch(url, { headers: getHeaders(), signal: AbortSignal.timeout(45000) });
       return handleResponse(res, 'Failed to fetch orders');
     } catch (err) {
       console.warn('Could not fetch orders from API:', err);
@@ -214,7 +224,7 @@ export const api = {
   async getDashboardStats() {
     const res = await fetch(`${API_BASE}/dashboard/stats`, {
       headers: getHeaders(),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(30000),
     });
     return handleResponse(res, 'Failed to fetch dashboard stats');
   },
@@ -224,7 +234,7 @@ export const api = {
     try {
       const res = await fetch(`${API_BASE}/auth/customers`, {
         headers: getHeaders(),
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(30000),
       });
       return handleResponse(res, 'Failed to fetch customer users');
     } catch (err) {
@@ -240,7 +250,7 @@ export const api = {
     try {
       const query = new URLSearchParams(params).toString();
       const url = query ? `${API_BASE}/exchanges?${query}` : `${API_BASE}/exchanges`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(45000) });
       return handleResponse(res, 'Failed to fetch exchange requests');
     } catch (err) {
       console.warn('Could not fetch exchanges from API:', err);
@@ -252,7 +262,7 @@ export const api = {
   async getExchangeStats() {
     try {
       const res = await fetch(`${API_BASE}/exchanges/stats`, {
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(30000),
       });
       return handleResponse(res, 'Failed to fetch exchange stats');
     } catch (err) {
@@ -303,7 +313,7 @@ export const api = {
     try {
       const res = await fetch(`${API_BASE}/auth/authorized-users`, {
         headers: getHeaders(),
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(30000),
       });
       return handleResponse(res, 'Failed to fetch authorized users');
     } catch (err) {
@@ -352,7 +362,7 @@ export const api = {
   async getBanners(params = { all: true }) {
     const query = new URLSearchParams(params).toString();
     const url = query ? `${API_BASE}/banners?${query}` : `${API_BASE}/banners`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(45000) });
     return handleResponse(res, 'Failed to fetch hero banners');
   },
 
@@ -405,7 +415,7 @@ export const api = {
   async getOffers(params = { all: true }) {
     const query = new URLSearchParams(params).toString();
     const url = query ? `${API_BASE}/offers?${query}` : `${API_BASE}/offers`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
     return handleResponse(res, 'Failed to fetch offers');
   },
 

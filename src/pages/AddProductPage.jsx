@@ -883,6 +883,9 @@ export function AddProductPage({ initialProduct = null, products = [], onBack, o
     setLoading(true);
 
     try {
+      if (isEdit && initialProduct?._isSummary) {
+        throw new Error('Loading full product photos. Please wait a moment and try again.');
+      }
       if (!formData.name.trim()) throw new Error('Please enter product name / title');
       if (!formData.category.trim()) throw new Error('Please enter or select a category');
 

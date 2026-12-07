@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   AlertTriangle,
   PackageX,
@@ -12,6 +12,7 @@ import {
   Star,
 } from 'lucide-react';
 import { theme } from '../theme';
+import { api } from '../services/api';
 import { CustomDropdown } from '../components/CustomDropdown';
 import { Pagination, usePagination } from '../components/Pagination';
 
@@ -356,16 +357,32 @@ export function LowStockPage({ products = [], onEditProduct, onRefresh }) {
 }
 
 // ─── Product Full Detail Modal ────────────────────────────────────────────────
-function ProductDetailModal({ product, onClose, onEdit }) {
+function ProductDetailModal({ product: initialProduct, onClose, onEdit }) {
+  const [product, setProduct] = useState(initialProduct);
+
+  useEffect(() => {
+    setProduct(initialProduct);
+    let active = true;
+    const pid = initialProduct?._id || initialProduct?.id;
+    if (initialProduct?._isSummary && pid) {
+      api.getProductById(pid)
+        .then((res) => {
+          if (active && res?.data) setProduct(res.data);
+        })
+        .catch(() => {});
+    }
+    return () => { active = false; };
+  }, [initialProduct]);
+
   const allImages = useMemo(() => {
     const imgs = [];
-    if (product.image) imgs.push(product.image);
-    if (Array.isArray(product.gallery)) {
+    if (product?.image) imgs.push(product.image);
+    if (Array.isArray(product?.gallery)) {
       product.gallery.forEach((img) => {
         if (img && !imgs.includes(img)) imgs.push(img);
       });
     }
-    if (Array.isArray(product.colors)) {
+    if (Array.isArray(product?.colors)) {
       product.colors.forEach((c) => {
         if (Array.isArray(c?.images)) {
           c.images.forEach((img) => {
@@ -378,6 +395,12 @@ function ProductDetailModal({ product, onClose, onEdit }) {
   }, [product]);
 
   const [activeImage, setActiveImage] = useState(allImages[0] || '');
+
+  useEffect(() => {
+    if (allImages.length > 0 && (!activeImage || !allImages.includes(activeImage))) {
+      setActiveImage(allImages[0]);
+    }
+  }, [allImages, activeImage]);
 
   const price = Number(product.price || 0);
   const mrp = Number(product.mrp || 0);

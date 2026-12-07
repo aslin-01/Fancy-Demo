@@ -71,34 +71,34 @@ export function App() {
     }
   }, [user, activeTab]);
 
-  // Fetch all initial data
+  // Fetch all initial data in parallel for fast dashboard startup
   const loadData = useCallback(async (isSilent = false) => {
     if (!isSilent) setIsRefreshing(true);
     try {
-      // 1. Check backend health
-      const health = await api.checkHealth();
-      setBackendOnline(health.online);
+      const [health, productsRes, ordersRes, exchangesRes, statsRes] = await Promise.all([
+        api.checkHealth().catch(() => ({ online: false, data: null })),
+        api.getProducts().catch(() => ({ data: [] })),
+        api.getOrders().catch(() => ({ data: [] })),
+        api.getExchanges().catch(() => ({ data: [] })),
+        api.getDashboardStats().catch(() => null),
+      ]);
 
-      // 2. Fetch products
-      const productsRes = await api.getProducts().catch(() => ({ data: [] }));
-      const rawProducts = Array.isArray(productsRes.data)
+      setBackendOnline(Boolean(health?.online));
+
+      const rawProducts = Array.isArray(productsRes?.data)
         ? productsRes.data
         : Array.isArray(productsRes)
         ? productsRes
         : [];
       setProducts(rawProducts);
 
-      // 3. Fetch orders
-      const ordersRes = await api.getOrders().catch(() => ({ data: [] }));
-      const fetchedOrders = Array.isArray(ordersRes.data)
+      const fetchedOrders = Array.isArray(ordersRes?.data)
         ? ordersRes.data
         : Array.isArray(ordersRes)
         ? ordersRes
         : [];
       setOrders(fetchedOrders);
 
-      // 4. Fetch exchange requests count
-      const exchangesRes = await api.getExchanges().catch(() => ({ data: [] }));
       const fetchedExchanges = Array.isArray(exchangesRes?.data)
         ? exchangesRes.data
         : Array.isArray(exchangesRes)
@@ -106,8 +106,6 @@ export function App() {
         : [];
       setReturnsCount(fetchedExchanges.length);
 
-      // 5. Fetch dashboard stats
-      const statsRes = await api.getDashboardStats().catch(() => null);
       if (statsRes?.data) {
         setStats(statsRes.data);
       }
@@ -138,10 +136,21 @@ export function App() {
     setActiveTab('add-product');
   };
 
-  // Handle Edit Product opening (navigate to Add/Edit Product page)
-  const handleEditProduct = (product) => {
+  // Handle Edit Product opening (navigate to Add/Edit Product page & hydrate full gallery)
+  const handleEditProduct = async (product) => {
     setEditingProduct(product);
     setActiveTab('add-product');
+    const pid = product?._id || product?.id;
+    if (product?._isSummary && pid) {
+      try {
+        const res = await api.getProductById(pid);
+        if (res?.data) {
+          setEditingProduct(res.data);
+        }
+      } catch (err) {
+        console.warn('Failed to load full product details for editing:', err);
+      }
+    }
   };
 
   // Handle Product Added / Updated
