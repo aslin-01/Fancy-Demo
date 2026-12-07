@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   Tv,
   Tag,
+  Star,
   LogOut,
   Users,
   ChevronLeft,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import { theme } from '../theme';
 
-export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, returnsCount, lowStockCount, allowedPages, user, onLogout }) {
+export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, returnsCount, lowStockCount, pendingReviewsCount, allowedPages, user, onLogout }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const navItems = [
     {
@@ -61,6 +62,12 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       badge: 'Deals',
     },
     {
+      id: 'reviews',
+      label: 'Reviews',
+      icon: Star,
+      badge: pendingReviewsCount > 0 ? pendingReviewsCount : null,
+    },
+    {
       id: 'users',
       label: 'Users',
       icon: Users,
@@ -75,7 +82,10 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
   ];
 
   const visibleNavItems = allowedPages && Array.isArray(allowedPages) && allowedPages.length > 0
-    ? navItems.filter((item) => allowedPages.includes(item.id))
+    ? navItems.filter((item) =>
+        allowedPages.includes(item.id) ||
+        (item.id === 'reviews' && allowedPages.includes('products'))
+      )
     : navItems;
 
   return (

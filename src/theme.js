@@ -335,14 +335,16 @@ export const theme = {
     cleanTable: "w-full text-left border-collapse text-xs",
     headRow:
       "bg-[#FAF7F2] border-b border-[#E6D5B8] text-[#6E5D47] uppercase tracking-wider font-bold text-[13px]",
-    headCell: "py-3.5 px-4 whitespace-nowrap",
-    headCellFirst: "py-3.5 pl-5 pr-4 whitespace-nowrap",
-    headCellLast: "py-3.5 pl-4 pr-5 text-right whitespace-nowrap",
+    headCell: "py-2.5 px-4 whitespace-nowrap",
+    headCellFirst: "py-2.5 pl-5 pr-4 whitespace-nowrap",
+    headCellLast: "py-2.5 pl-4 pr-5 text-right whitespace-nowrap",
     body: "divide-y divide-[#E6D5B8]/60 text-[#12100D]",
     rowHover: "hover:bg-[#FAF7F2]/70 transition-colors",
-    cell: "py-3.5 px-4 align-middle",
-    cellFirst: "py-3.5 pl-5 pr-4 align-middle",
-    cellLast: "py-3.5 pl-4 pr-5 align-middle text-right whitespace-nowrap",
+    cell: "py-2.5 px-4 align-middle",
+    cellFirst: "py-2.5 pl-5 pr-4 align-middle",
+    cellLast: "py-2.5 pl-4 pr-5 align-middle text-right whitespace-nowrap",
+    cellPrimary: "font-semibold text-xs text-[#12100D] leading-snug",
+    cellAmount: "py-2.5 px-4 align-middle font-semibold text-xs text-[#12100D] tabular-nums whitespace-nowrap",
   },
 
   // 9. Badges & Chips

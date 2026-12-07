@@ -28,6 +28,7 @@ import {
   Square,
   Tv,
   Tag,
+  Star,
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
 import { CustomDropdown } from './CustomDropdown';
@@ -43,6 +44,7 @@ export const SIDEBAR_MODULES = [
   { id: 'returns',     label: 'Exchange',    icon: RotateCcw,       desc: 'Customer replacement & exchange requests' },
   { id: 'hero-banner', label: 'Hero Banner', icon: Tv,              desc: 'Homepage hero slider & advertisements' },
   { id: 'offers',      label: 'Offers',      icon: Tag,             desc: 'Storefront promotional deals & clearance' },
+  { id: 'reviews',     label: 'Reviews',     icon: Star,            desc: 'Moderate, post & reject customer reviews' },
   { id: 'users',       label: 'Users',       icon: Users,           desc: 'Registered customers & order history' },
   { id: 'user-access', label: 'User Access', icon: ShieldCheck,     desc: 'User management, roles & permissions' },
 ];

@@ -111,6 +111,10 @@ export const AuthProvider = ({ children }) => {
   }, [token, logout]);
 
   const completeAuth = useCallback((userData) => {
+    const normalizedRole = String(userData?.role || '').trim().toLowerCase();
+    if (normalizedRole === 'customer' || normalizedRole === 'authorized customer') {
+      throw new Error('Customer accounts are restricted from accessing the Admin Portal.');
+    }
     const tabId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     window.name = `cf_tab:${tabId}`;
     sessionStorage.setItem('cf_admin_tab_id', tabId);

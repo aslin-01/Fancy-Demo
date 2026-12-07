@@ -11,11 +11,45 @@ import { HeroBannerView } from './components/HeroBannerView';
 import { OffersView } from './components/OffersView';
 import { UsersPage } from './pages/UsersPage';
 import { AddProductPage } from './pages/AddProductPage';
+import { ReviewsPage } from './pages/ReviewsPage';
 import { api } from './services/api';
 import { useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { Toast } from './components/Toast';
 import { theme } from './theme';
+
+function HeaderClock() {
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const clock = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(clock);
+  }, []);
+
+  return (
+    <div className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] text-xs font-medium text-[#12100D] tabular-nums">
+      <span className="inline-flex items-center gap-1.5">
+        <Calendar className="w-3.5 h-3.5 text-[#8B5E0B]" />
+        {currentTime.toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })}
+      </span>
+      <span className="w-px h-3.5 bg-[#E6D5B8]" />
+      <span className="inline-flex items-center gap-1.5">
+        <Clock className="w-3.5 h-3.5 text-[#8B5E0B]" />
+        {currentTime.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        })}
+      </span>
+    </div>
+  );
+}
 
 export function App() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -23,6 +57,7 @@ export function App() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [returnsCount, setReturnsCount] = useState(0);
+  const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -34,16 +69,8 @@ export function App() {
   // Toast Notification state
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
-  const [currentTime, setCurrentTime] = useState(() => new Date());
 
-  useEffect(() => {
-    const clock = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  const showToast = (message, type = 'success', duration = 6000) => {
+  const showToast = useCallback((message, type = 'success', duration = 6000) => {
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
     }
@@ -52,7 +79,7 @@ export function App() {
       setToast(null);
       toastTimerRef.current = null;
     }, duration);
-  };
+  }, []);
 
   // Handle Tab Switch (clears editing state if navigating away)
   const handleTabChange = (tabId) => {
@@ -65,7 +92,9 @@ export function App() {
   useEffect(() => {
     if (user?.allowedPages && Array.isArray(user.allowedPages) && user.allowedPages.length > 0) {
       const effectiveTab = activeTab === 'add-product' ? 'products' : activeTab;
-      if (!user.allowedPages.includes(effectiveTab)) {
+      const canSeeReviews =
+        effectiveTab === 'reviews' && user.allowedPages.includes('products');
+      if (!user.allowedPages.includes(effectiveTab) && !canSeeReviews) {
         setActiveTab(user.allowedPages[0]);
       }
     }
@@ -75,11 +104,12 @@ export function App() {
   const loadData = useCallback(async (isSilent = false) => {
     if (!isSilent) setIsRefreshing(true);
     try {
-      const [health, productsRes, ordersRes, exchangesRes, statsRes] = await Promise.all([
+      const [health, productsRes, ordersRes, exchangesRes, reviewsRes, statsRes] = await Promise.all([
         api.checkHealth().catch(() => ({ online: false, data: null })),
         api.getProducts().catch(() => ({ data: [] })),
         api.getOrders().catch(() => ({ data: [] })),
         api.getExchanges().catch(() => ({ data: [] })),
+        api.getReviews().catch(() => ({ data: [], counts: { pending: 0 } })),
         api.getDashboardStats().catch(() => null),
       ]);
 
@@ -105,6 +135,8 @@ export function App() {
         ? exchangesRes
         : [];
       setReturnsCount(fetchedExchanges.length);
+
+      setPendingReviewsCount(Number(reviewsRes?.counts?.pending || 0));
 
       if (statsRes?.data) {
         setStats(statsRes.data);
@@ -194,6 +226,7 @@ export function App() {
         productCount={products.length}
         orderCount={orders.length}
         returnsCount={returnsCount}
+        pendingReviewsCount={pendingReviewsCount}
         allowedPages={user?.allowedPages}
         user={user}
         onLogout={logout}
@@ -226,6 +259,7 @@ export function App() {
                 returns: 'Exchange',
                 'hero-banner': 'Hero Banner',
                 offers: 'Offers',
+                reviews: 'Customer Reviews',
                 users: 'Users',
                 'user-access': 'User Access',
               }[activeTab] || 'Admin Portal')}
@@ -233,25 +267,7 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#E6D5B8] text-xs font-medium text-[#12100D] tabular-nums">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#8B5E0B]" />
-                {currentTime.toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>
-              <span className="w-px h-3.5 bg-[#E6D5B8]" />
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#8B5E0B]" />
-                {currentTime.toLocaleTimeString('en-US', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                })}
-              </span>
-            </div>
+            <HeaderClock />
 
             {user?.name && (
               <div className="relative group hidden sm:block">
@@ -374,6 +390,13 @@ export function App() {
 
           {activeTab === 'offers' && (
             <OffersView onNotify={showToast} />
+          )}
+
+          {activeTab === 'reviews' && (
+            <ReviewsPage
+              onNotify={showToast}
+              onReviewsUpdated={() => loadData(true)}
+            />
           )}
 
           {activeTab === 'users' && (

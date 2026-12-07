@@ -209,7 +209,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
                             : 'Today'}
                         </td>
                         <td className={`${theme.table.cell} whitespace-nowrap`}>
-                          <p className="font-semibold text-xs text-[#12100D] leading-snug">
+                          <p className={theme.table.cellPrimary}>
                             {ord.customerName}
                           </p>
                         </td>
@@ -221,7 +221,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
                             {ord.paymentMethod || 'UPI'} · {ord.paymentStatus || 'Paid'}
                           </span>
                         </td>
-                        <td className={`${theme.table.cell} font-bold text-[#12100D] text-sm tabular-nums whitespace-nowrap`}>
+                        <td className={theme.table.cellAmount}>
                           ₹{ord.totalAmount?.toLocaleString('en-IN')}
                         </td>
                         <td className={`${theme.table.cell} whitespace-nowrap`}>
@@ -234,7 +234,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
                             showChevron={false}
                             portal={true}
                             className="inline-block w-auto"
-                            triggerClassName={`!h-8 !min-w-[108px] !px-3.5 !rounded-full !text-xs !font-semibold !justify-center ${statusStyle}`}
+                            triggerClassName={`!h-auto !min-w-0 !px-2.5 !py-1 !rounded-full !text-[11px] !font-semibold !leading-tight !justify-center ${statusStyle}`}
                           />
                         </td>
                         <td className={theme.table.cellLast}>

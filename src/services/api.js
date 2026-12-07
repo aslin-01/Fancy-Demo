@@ -524,4 +524,39 @@ export const api = {
     });
     return handleResponse(res, 'Failed to verify OTP and set password');
   },
+
+  // ── Customer Product Reviews Moderation ────────────────────────────────────
+  async getReviews(params = {}) {
+    try {
+      const query = new URLSearchParams(params).toString();
+      const url = query ? `${API_BASE}/reviews/admin?${query}` : `${API_BASE}/reviews/admin`;
+      const res = await fetch(url, {
+        headers: getHeaders(),
+        signal: AbortSignal.timeout(30000),
+      });
+      return handleResponse(res, 'Failed to load reviews');
+    } catch (err) {
+      console.warn('Could not fetch reviews from API:', err);
+      return { success: false, data: [], counts: { all: 0, pending: 0, posted: 0, rejected: 0 } };
+    }
+  },
+
+  async updateReviewStatus(id, status, adminNote = '') {
+    const res = await fetch(`${API_BASE}/reviews/${id}/status`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify({ status, adminNote }),
+      signal: AbortSignal.timeout(30000),
+    });
+    return handleResponse(res, 'Failed to update review status');
+  },
+
+  async deleteReview(id) {
+    const res = await fetch(`${API_BASE}/reviews/${id}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+      signal: AbortSignal.timeout(30000),
+    });
+    return handleResponse(res, 'Failed to delete review');
+  },
 };
