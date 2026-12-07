@@ -2,18 +2,19 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Loader2, PackageSearch, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import {
   OrderTracker,
   getStatusBadgeClasses,
   normalizeOrderStatus,
 } from "@/components/orders/OrderTracker";
 import { useStore } from "@/lib/store";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
 
 export function TrackOrderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { customerOrders, fetchOrderTracking } = useStore();
+  const { customerOrders, customerExchanges, fetchOrderTracking, isCustomerLoggedIn } = useStore();
 
   const initialQuery = searchParams.get("order") || "";
   const [queryId, setQueryId] = useState(initialQuery);
@@ -61,6 +62,35 @@ export function TrackOrderPage() {
   };
 
   const status = trackedOrder ? normalizeOrderStatus(trackedOrder) : "";
+  const linkedReplacementExchange = trackedOrder
+    ? customerExchanges.find(
+        (ex) =>
+          (trackedOrder.exchangeId &&
+            String(ex.exchangeId || "").toUpperCase() ===
+              String(trackedOrder.exchangeId || "").toUpperCase()) ||
+          String(ex.replacementOrderNumber || "").toUpperCase() ===
+            String(trackedOrder.orderId || "").toUpperCase()
+      )
+    : null;
+  const exchangeCredit = trackedOrder
+    ? Number(
+        trackedOrder.exchangeCreditUsed ||
+          linkedReplacementExchange?.originalAmount ||
+          0
+      )
+    : 0;
+  const extraPaidAmount = trackedOrder ? Number(trackedOrder.totalAmount || 0) : 0;
+  const totalPaidWithExchange = extraPaidAmount + exchangeCredit;
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Sign In to Track Your Orders"
+        description="Verify your Gmail with a 6-digit OTP to view live tracking and your order history."
+        reason="Sign in with your Gmail OTP to track your orders."
+      />
+    );
+  }
 
   return (
     <div className={theme.layout.pageContainer}>
@@ -69,9 +99,10 @@ export function TrackOrderPage() {
         <div className="mb-4">
           <Link
             to="/profile?tab=orders"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
+            className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
           >
-            &larr; Back to All Order Cards
+            <span className={`inline-block ${theme.icons.arrowBack}`} aria-hidden="true">&larr;</span>
+            <span>Back to All Order Cards</span>
           </Link>
         </div>
 
@@ -137,7 +168,7 @@ export function TrackOrderPage() {
                       runLookup(ord.orderId);
                     }}
                     className={`rounded-full border px-3 py-1 text-xs font-mono transition-colors cursor-pointer ${trackedOrder?.orderId === ord.orderId
-                      ? "border-[#B87D14] bg-[#B87D14] text-white"
+                      ? theme.badges.goldShade
                       : "border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] hover:border-[#B87D14]"
                       }`}
                   >
@@ -190,9 +221,17 @@ export function TrackOrderPage() {
                 >
                   {status}
                 </span>
-                <span className="text-base font-bold text-[#12100D]">
-                  {formatINR(trackedOrder.totalAmount || 0)}
-                </span>
+                <div className="text-right">
+                  <span className="text-base font-bold text-[#12100D]">
+                    {formatINR(totalPaidWithExchange)}
+                  </span>
+                  {exchangeCredit > 0 && (
+                    <p className="text-[11px] text-[#6E5D47]">
+                      Exchange {formatINR(exchangeCredit)}
+                      {extraPaidAmount > 0 ? ` + Extra ${formatINR(extraPaidAmount)}` : ""}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -231,6 +270,17 @@ export function TrackOrderPage() {
 
             {/* Payment & Shipping Address */}
             <div className="space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+              {exchangeCredit > 0 && (
+                <p>
+                  <strong className="text-foreground">Amount Breakdown:</strong>{" "}
+                  Total {formatINR(totalPaidWithExchange)} (Exchange Credit{" "}
+                  {formatINR(exchangeCredit)}
+                  {extraPaidAmount > 0
+                    ? ` + Extra Paid ${formatINR(extraPaidAmount)}`
+                    : " — Covered in full"}
+                  )
+                </p>
+              )}
               {trackedOrder.paymentMethod && (
                 <p>
                   <strong className="text-foreground">Payment:</strong>{" "}
@@ -255,9 +305,10 @@ export function TrackOrderPage() {
         <div className="mt-8 text-center">
           <Link
             to="/profile?tab=orders"
-            className="text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
+            className="group inline-flex items-center gap-1 text-xs font-semibold text-[#B87D14] hover:underline uppercase tracking-wider"
           >
-            Go to My Orders in Account &rarr;
+            <span>Go to My Orders in Account</span>
+            <span className={`inline-block ${theme.icons.arrowForward}`} aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </div>

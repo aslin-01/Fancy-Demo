@@ -17,19 +17,24 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
 import { theme } from "@/theme";
-
-const fallbackSareeImg = "/sarees/soft-silk-stack.jpg";
 
 const sampleReviews = [];
 
 export function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { getProduct, products, addToCart, toggleWishlist, wishlist } = useStore();
+  const {
+    getProduct,
+    products,
+    addToCart,
+    toggleWishlist,
+    wishlist,
+    requireCustomerAuth,
+  } = useStore();
 
   // Live product state directly fetched from backend to ensure all latest colors & gallery images are loaded
   const [liveProduct, setLiveProduct] = useState(null);
@@ -250,7 +255,7 @@ export function ProductDetailPage() {
   }, [isModalOpen, activeImages]);
 
   const currentDisplayImage =
-    selectedImage || activeImages[0] || product?.image || fallbackSareeImg;
+    selectedImage || activeImages[0] || product?.image || "";
 
   const currentId = String(product?.id || product?._id || '');
   const currentCategory = String(product?.category || '').trim().toLowerCase();
@@ -309,9 +314,11 @@ export function ProductDetailPage() {
   };
 
   const handleAdd = () => {
-    addToCart(productId, qty);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    const didAdd = addToCart(productId, qty);
+    if (didAdd) {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    }
   };
 
   const handleShare = async () => {
@@ -380,18 +387,25 @@ export function ProductDetailPage() {
 
           {/* Main Image */}
           <div
-            className="group relative flex-1 min-w-0 aspect-[4/5] max-h-[640px] overflow-hidden rounded-lg border border-border/80 flex items-center justify-center cursor-zoom-in"
+            className="group relative flex-1 min-w-0 aspect-[4/5] max-h-[640px] overflow-hidden rounded-lg border border-border/80 bg-[#FAF7F2] flex items-center justify-center cursor-zoom-in"
             onClick={() => {
+              if (!currentDisplayImage) return;
               const currentIdx = activeImages.indexOf(currentDisplayImage);
               setModalImageIndex(currentIdx >= 0 ? currentIdx : 0);
               setIsModalOpen(true);
             }}
           >
-            <img
-              src={currentDisplayImage}
-              alt={product.name}
-              className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105 will-change-transform [transform:translateZ(0)]"
-            />
+            {currentDisplayImage ? (
+              <img
+                src={currentDisplayImage}
+                alt={product.name}
+                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105 will-change-transform [transform:translateZ(0)]"
+              />
+            ) : (
+              <div className="p-6 text-center text-xs text-muted-foreground">
+                No product image available
+              </div>
+            )}
 
             {/* Wishlist & Share buttons overlaid on top of the main image */}
             <div
@@ -654,9 +668,17 @@ export function ProductDetailPage() {
               {/* Buy Now */}
               <button
                 type="button"
-                onClick={() => navigate(`/checkout?buyNow=${encodeURIComponent(productId)}&qty=${qty}`)}
+                onClick={() =>
+                  requireCustomerAuth(
+                    () =>
+                      navigate(
+                        `/checkout?buyNow=${encodeURIComponent(productId)}&qty=${qty}`
+                      ),
+                    "Sign in with your Gmail OTP to continue with Buy It Now."
+                  )
+                }
                 disabled={!product.inStock}
-                className="h-10.5 inline-flex items-center justify-center rounded-full bg-[#B87D14] text-white text-xs font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:bg-[#8B5E0B] hover:shadow-md active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                className={`h-10.5 ${theme.buttons.actionCard}`}
               >
                 Buy It Now
               </button>
@@ -784,7 +806,7 @@ export function ProductDetailPage() {
                     prev === 0 ? activeImages.length - 1 : prev - 1
                   )
                 }
-                className="absolute left-2 sm:left-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#B87D14] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
+                className={`absolute left-2 sm:left-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 text-white border border-white/20 ${theme.badges.goldHover} transition-all shadow-lg cursor-pointer`}
                 aria-label="Previous image"
               >
                 <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -807,7 +829,7 @@ export function ProductDetailPage() {
                     prev === activeImages.length - 1 ? 0 : prev + 1
                   )
                 }
-                className="absolute right-2 sm:right-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-[#B87D14] text-white border border-white/20 hover:border-transparent transition-all shadow-lg cursor-pointer"
+                className={`absolute right-2 sm:right-4 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 text-white border border-white/20 ${theme.badges.goldHover} transition-all shadow-lg cursor-pointer`}
                 aria-label="Next image"
               >
                 <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />

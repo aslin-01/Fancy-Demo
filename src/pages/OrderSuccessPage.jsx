@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { PAYMENT_METHODS } from "@/lib/paymentUtils";
 import { theme } from "@/theme";

@@ -16,7 +16,7 @@ import {
   Gem,
 } from "lucide-react";
 import { isExchangeActionRequired } from "@/lib/exchangeUtils";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -24,10 +24,24 @@ const mainNavLinks = [
   { label: "Home", to: "/" },
   // "Shop All" with sub-menu is inserted between Home and Offers
   { label: "Offers", to: "/offers" },
+  { label: "Contact", to: "/contact" },
 ];
 
 export function Header() {
-  const { cartCount, wishlist, products, hasSavedAddress, customerExchanges } = useStore();
+  const {
+    cartCount,
+    wishlistCount,
+    products,
+    hasSavedAddress,
+    customerExchanges,
+    isCustomerLoggedIn,
+    customerUser,
+    customerProfile,
+    openCustomerLogin,
+  } = useStore();
+  const customerDisplayName =
+    String(customerProfile?.name || customerUser?.name || "").trim() ||
+    (customerUser?.email ? customerUser.email.split("@")[0] : "");
   const unlockedExchanges = useMemo(
     () => (customerExchanges || []).filter(isExchangeActionRequired),
     [customerExchanges]
@@ -224,37 +238,64 @@ export function Header() {
           <div className="ml-auto flex shrink-0 items-center gap-4 sm:gap-6">
             <Link
               to="/profile"
+              onClick={(e) => {
+                if (!isCustomerLoggedIn) {
+                  e.preventDefault();
+                  openCustomerLogin(
+                    "Sign in with your Gmail OTP to view your account, saved address, and order history.",
+                    () => navigate("/profile")
+                  );
+                }
+              }}
               className="group flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
-              aria-label="My Account"
-              title="My Account & Delivery Address"
+              aria-label={isCustomerLoggedIn ? "My Account" : "Sign In"}
+              title={
+                isCustomerLoggedIn
+                  ? `${customerUser?.email || "My Account"}`
+                  : "Sign In with Gmail OTP"
+              }
             >
               <div className="relative">
                 <User className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-                {unlockedExchanges.length > 0 ? (
-                  <span className="absolute -top-1 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B87D14] px-1 text-[9px] font-bold text-white ring-1 ring-white animate-pulse">
+                {isCustomerLoggedIn && unlockedExchanges.length > 0 ? (
+                  <span className={`absolute -top-1 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full ${theme.badges.goldShade} px-1 text-[9px] font-bold ring-1 ring-white animate-pulse`}>
                     {unlockedExchanges.length}
                   </span>
                 ) : (
                   <span
-                    className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${hasSavedAddress ? "bg-emerald-500" : "bg-[#B87D14]"
-                      }`}
+                    className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${
+                      isCustomerLoggedIn
+                        ? hasSavedAddress
+                          ? "bg-emerald-500"
+                          : "bg-[#C89B49]"
+                        : "bg-muted-foreground/40"
+                    }`}
                   />
                 )}
               </div>
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
-                Account
+              <span className="max-w-[78px] sm:max-w-[115px] truncate text-[10px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
+                {isCustomerLoggedIn ? customerDisplayName || "Account" : "Sign In"}
               </span>
             </Link>
             <Link
               to="/wishlist"
+              onClick={(e) => {
+                if (!isCustomerLoggedIn) {
+                  e.preventDefault();
+                  openCustomerLogin(
+                    "Sign in with your Gmail OTP to view your saved Wishlist.",
+                    () => navigate("/wishlist")
+                  );
+                }
+              }}
               className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Wishlist"
             >
               <div className="relative">
                 <Heart className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-                {wishlist.length > 0 && (
+                {isCustomerLoggedIn && wishlistCount > 0 && (
                   <span className={theme.badges.counterGold}>
-                    {wishlist.length}
+                    {wishlistCount}
                   </span>
                 )}
               </div>
@@ -264,12 +305,21 @@ export function Header() {
             </Link>
             <Link
               to="/cart"
+              onClick={(e) => {
+                if (!isCustomerLoggedIn) {
+                  e.preventDefault();
+                  openCustomerLogin(
+                    "Sign in with your Gmail OTP to view your Shopping Cart.",
+                    () => navigate("/cart")
+                  );
+                }
+              }}
               className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Shopping cart"
             >
               <div className="relative">
                 <ShoppingCart className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-                {cartCount > 0 && (
+                {isCustomerLoggedIn && cartCount > 0 && (
                   <span className={theme.badges.counterMaroon}>
                     {cartCount}
                   </span>
@@ -398,19 +448,21 @@ export function Header() {
                           prod.image ||
                           (Array.isArray(prod.gallery) && prod.gallery[0]) ||
                           (Array.isArray(prod.images) && prod.images[0]) ||
-                          "/banners/saree-banner-1.jpg";
+                          "";
                         return (
                           <Link
                             key={pId}
                             to={`/product/${pId}`}
                             onClick={() => setShopMenuOpen(false)}
-                            className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] shadow-xs hover:shadow-md transition-all duration-300"
+                            className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] bg-[#1C150C] shadow-xs hover:shadow-md transition-all duration-300"
                           >
-                            <img
-                              src={pImg}
-                              alt={prod.name}
-                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
+                            {pImg && (
+                              <img
+                                src={pImg}
+                                alt={prod.name}
+                                className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                            )}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
                               <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8] truncate">
                                 {prod.category || "CF Handlooms"}
@@ -534,9 +586,10 @@ export function Header() {
                     <Link
                       to="/shop"
                       onClick={() => setMobileOpen(false)}
-                      className="block pt-1 text-xs font-semibold text-[#B87D14] uppercase tracking-wider underline"
+                      className="group inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[#B87D14] uppercase tracking-wider underline"
                     >
-                      View All CF Handlooms Sarees →
+                      <span>View All CF Handlooms Sarees</span>
+                      <span className={`inline-block ${theme.icons.arrowForward}`} aria-hidden="true">→</span>
                     </Link>
                   </div>
                 )}
@@ -557,10 +610,21 @@ export function Header() {
               <li>
                 <Link
                   to="/profile"
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => {
+                    setMobileOpen(false);
+                    if (!isCustomerLoggedIn) {
+                      e.preventDefault();
+                      openCustomerLogin(
+                        "Sign in with your Gmail OTP to view your account, saved address, and order history.",
+                        () => navigate("/profile")
+                      );
+                    }
+                  }}
                   className="block border-b border-border/50 py-3 text-sm tracking-wide uppercase text-[#B87D14] font-medium"
                 >
-                  My Address &amp; Profile
+                  {isCustomerLoggedIn
+                    ? `${customerDisplayName || "Account"} — Orders & Profile`
+                    : "Sign In"}
                 </Link>
               </li>
             </ul>

@@ -37,7 +37,7 @@ export function Touch() {
           />
           <button
             type="submit"
-            className="shrink-0 bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white px-6 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 active:scale-[0.98] cursor-pointer"
+            className={theme.buttons.inputSubmit}
           >
             Subscribe
           </button>

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart, User } from "lucide-react";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -91,12 +91,12 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
           {(discount > 0 || product.isNew) && (
             <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
               {discount > 0 && (
-                <span className="rounded-full bg-[#C89B49] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white shadow-xs">
+                <span className={`${theme.badges.discount} text-[10px] tracking-wider`}>
                   {discount}% OFF
                 </span>
               )}
               {product.isNew && (
-                <span className="rounded-full bg-[#C89B49] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white shadow-xs">
+                <span className={`${theme.badges.newArrival} text-[10px] tracking-wider`}>
                   NEW
                 </span>
               )}
@@ -117,12 +117,12 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
             toggleWishlist(pId);
           }}
           aria-label="Add to wishlist"
-          className="group/wish absolute top-3 right-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-[#E6D5B8]/70 bg-white/90 shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-[#C89B49] hover:bg-[#C89B49] hover:text-white hover:scale-105 cursor-pointer"
+          className={`group/wish absolute top-3 right-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-[#E6D5B8]/70 bg-white/90 shadow-xs backdrop-blur-xs transition-all duration-200 ${theme.badges.goldHover} hover:scale-105 cursor-pointer`}
         >
           <Heart
             className={`h-4 w-4 transition-colors ${wished
-              ? "fill-[#C89B49] text-[#C89B49] group-hover/wish:fill-white group-hover/wish:text-white"
-              : "text-[#12100D] group-hover/wish:text-white"
+              ? "fill-[#C89B49] text-[#C89B49] group-hover/wish:fill-[#4D3004] group-hover/wish:text-[#4D3004]"
+              : "text-[#12100D] group-hover/wish:text-[#4D3004]"
               }`}
           />
         </button>
@@ -139,7 +139,7 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
             title="View on sample model"
             aria-label="View on sample model"
             className={`absolute ${product.inStock ? "bottom-3" : "bottom-9"
-              } right-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-[#E6D5B8]/80 bg-white/95 text-[#12100D] shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-[#C89B49] hover:bg-[#C89B49] hover:text-white hover:scale-105 cursor-pointer`}
+              } right-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-[#E6D5B8]/80 bg-white/95 text-[#12100D] shadow-xs backdrop-blur-xs transition-all duration-200 ${theme.badges.goldHover} hover:scale-105 cursor-pointer`}
           >
             <User className="h-4 w-4" />
           </button>
@@ -211,7 +211,7 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
         </div>
 
         {/* Action Button */}
-        <div>
+        <div className="my-2">
 
           <button
             type="button"

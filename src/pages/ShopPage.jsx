@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { ProductCard } from "@/components/common/ProductCard";
 import { Slider } from "@/components/ui/slider";
 import { theme } from "@/theme";
@@ -139,7 +139,7 @@ const collectUniqueValues = (products, extractFn) => {
 };
 
 export function ShopPage() {
-  const { products } = useStore();
+  const { products, productsLoaded } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get("category") || "";
   const subcategoryParam = searchParams.get("subcategory") || "";
@@ -461,32 +461,42 @@ export function ShopPage() {
 
       {priceBounds.hasPrices && (
         <div>
-          <h3 className={theme.typography.h3Sidebar}>Price</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className={theme.typography.h3Sidebar}>Price</h3>
+            {priceRange && (
+              <button
+                type="button"
+                onClick={() => setPriceRange(null)}
+                className="text-[11px] font-medium text-[#B87D14] underline cursor-pointer hover:text-[#4D3004] transition-colors"
+              >
+                Reset
+              </button>
+            )}
+          </div>
           {priceBounds.max > priceBounds.min ? (
-            <div className="mt-4 space-y-3">
+            <div className="space-y-2">
+              <p className={theme.slider.rangeLabel}>
+                {formatINR(activePriceRange[0])} &ndash;{" "}
+                {formatINR(activePriceRange[1])}
+                {activePriceRange[1] >= priceBounds.max ? "+" : ""}
+              </p>
               <Slider
                 min={priceBounds.min}
                 max={priceBounds.max}
-                step={Math.max(1, Math.round((priceBounds.max - priceBounds.min) / 100))}
+                step={1}
+                minStepsBetweenThumbs={1}
                 value={activePriceRange}
-                onValueChange={(val) => setPriceRange(val)}
+                onValueChange={(val) => {
+                  if (val[0] <= priceBounds.min && val[1] >= priceBounds.max) {
+                    setPriceRange(null);
+                  } else {
+                    setPriceRange(val);
+                  }
+                }}
               />
-              <div className="flex items-center justify-between text-xs font-medium text-foreground">
-                <span>{formatINR(activePriceRange[0])}</span>
-                <span>{formatINR(activePriceRange[1])}</span>
-              </div>
-              {priceRange && (
-                <button
-                  type="button"
-                  onClick={() => setPriceRange(null)}
-                  className="text-xs text-[#B87D14] underline cursor-pointer hover:text-[#0C0A07]"
-                >
-                  Clear price filter
-                </button>
-              )}
             </div>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm font-medium text-foreground">
               {formatINR(priceBounds.min)}
             </p>
           )}
@@ -614,7 +624,7 @@ export function ShopPage() {
                           setSortOpen(false);
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors cursor-pointer ${isSelected
-                          ? "bg-[#B87D14] text-white font-semibold"
+                          ? `${theme.badges.goldShade} font-semibold`
                           : "text-foreground/85 hover:bg-[#FAF7F2] hover:text-[#B87D14]"
                           }`}
                       >
@@ -634,7 +644,14 @@ export function ShopPage() {
             </div>
           )}
 
-          {filtered.length === 0 ? (
+          {!productsLoaded && products.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border py-20 text-center">
+              <p className="font-display text-2xl">Loading sarees...</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Fetching latest catalog from store.
+              </p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border py-20 text-center">
               <p className="font-display text-2xl">No sarees found</p>
               <p className="mt-2 text-sm text-muted-foreground">

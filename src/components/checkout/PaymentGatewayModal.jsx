@@ -9,7 +9,7 @@ import {
   Smartphone,
   X,
 } from "lucide-react";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { detectCardNetwork } from "@/lib/paymentUtils";
 import { theme } from "@/theme";
 

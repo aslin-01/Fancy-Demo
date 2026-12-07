@@ -177,7 +177,7 @@ export function AccessGate() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-md hover:from-[#C98704] hover:to-[#996300] transition-all cursor-pointer disabled:opacity-50"
+              className={theme.buttons.primaryWide}
             >
               <span>{loading ? "Verifying Access..." : "Enter Website"}</span>
               <ArrowRight className="h-4 w-4" />

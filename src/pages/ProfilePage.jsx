@@ -15,9 +15,12 @@ import {
   Trash2,
   User,
   X,
+  LogOut,
+  Mail,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { ProductCard } from "@/components/common/ProductCard";
 import {
   TRACK_STEPS,
@@ -56,6 +59,10 @@ export function ProfilePage() {
     wishlist,
     products,
     cartCount,
+    isCustomerLoggedIn,
+    customerUser,
+    refreshCustomerSession,
+    customerLogout,
   } = useStore();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -77,12 +84,15 @@ export function ProfilePage() {
   }, [tabParam]);
 
   useEffect(() => {
-    if (activeTab === "orders" && customerOrders.length > 0) {
-      syncCustomerOrders();
-      syncCustomerExchanges();
+    if (isCustomerLoggedIn && activeTab === "orders") {
+      refreshCustomerSession();
+      if (customerOrders.length > 0) {
+        syncCustomerOrders();
+        syncCustomerExchanges();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, [activeTab, isCustomerLoggedIn]);
 
   useEffect(() => {
     setForm(customerProfile);
@@ -171,6 +181,16 @@ export function ProfilePage() {
     </div>
   );
 
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Sign In to Your Account"
+        description="Verify your Gmail with a 6-digit OTP to view your orders, wishlist, saved delivery address, and exchange history."
+        reason="Sign in with your Gmail OTP to access your account and order history."
+      />
+    );
+  }
+
   return (
     <div className={theme.layout.pageContainer}>
       {/* Account Header */}
@@ -182,6 +202,12 @@ export function ProfilePage() {
               ? `Welcome, ${customerProfile.name}`
               : "Customer Account & Delivery"}
           </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <span className={theme.auth.verifiedBadge}>
+              <Mail className="h-3.5 w-3.5" />
+              <span>{customerUser?.email || customerProfile.email}</span>
+            </span>
+          </div>
           <div className={theme.dividers.goldLeft} />
         </div>
 
@@ -192,6 +218,17 @@ export function ProfilePage() {
               <span>Checkout ({cartCount})</span>
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              customerLogout();
+              toast.info("Signed out of your account.");
+            }}
+            className={theme.buttons.dangerOutlineSm}
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
         </div>
       </div>
 
@@ -213,7 +250,7 @@ export function ProfilePage() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${isActive
-                ? "bg-[#B87D14] text-white shadow-md shadow-[#B87D14]/20"
+                ? theme.badges.goldShade
                 : "bg-white text-muted-foreground border border-[#E6D5B8] hover:border-[#B87D14] hover:text-[#B87D14]"
                 }`}
             >
@@ -222,7 +259,7 @@ export function ProfilePage() {
               {count !== null && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isActive
-                    ? "bg-white/20 text-white"
+                    ? "bg-[#4D3004]/15 text-[#4D3004]"
                     : "bg-[#FAF7F2] text-[#B87D14]"
                     }`}
                 >
@@ -270,9 +307,11 @@ export function ProfilePage() {
 
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 {field("Full Name", "name", { placeholder: "Meera Krishnan" })}
-                {field("Email", "email", {
+                {field("Email (Verified)", "email", {
                   type: "email",
-                  placeholder: "you@example.com",
+                  placeholder: "you@gmail.com",
+                  readOnly: true,
+                  disabled: true,
                 })}
                 {field("Phone", "phone", {
                   type: "tel",
@@ -525,6 +564,21 @@ export function ProfilePage() {
                     String(ex.orderNumber || "").toUpperCase() ===
                     String(order.orderId || "").toUpperCase()
                 );
+                const replacementExchange = customerExchanges.find(
+                  (ex) =>
+                    (order.exchangeId &&
+                      String(ex.exchangeId || "").toUpperCase() ===
+                        String(order.exchangeId || "").toUpperCase()) ||
+                    String(ex.replacementOrderNumber || "").toUpperCase() ===
+                      String(order.orderId || "").toUpperCase()
+                );
+                const exchangeCredit = Number(
+                  order.exchangeCreditUsed ||
+                    (replacementExchange ? replacementExchange.originalAmount : 0) ||
+                    0
+                );
+                const extraPaid = Number(order.totalAmount || 0);
+                const totalPaidIncludingExchange = extraPaid + exchangeCredit;
 
                 return (
                   <div
@@ -607,7 +661,7 @@ export function ProfilePage() {
                             {TRACK_STEPS.map((st, idx) => (
                               <span
                                 key={st.key}
-                                className={`h-1.5 flex-1 rounded-full ${idx <= stepIdx ? "bg-[#B87D14]" : "bg-[#F5EEDB]"
+                                className={`h-1.5 flex-1 rounded-full ${idx <= stepIdx ? theme.badges.goldBar : "bg-[#F5EEDB]"
                                   }`}
                               />
                             ))}
@@ -619,7 +673,22 @@ export function ProfilePage() {
                       )}
 
                       {/* 5-Day Exchange Status / Window Info for Delivered Orders */}
-                      {orderExchange ? (
+                      {replacementExchange || order.exchangeId ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#B87D14]/45 bg-[#FAF7F2] px-3 py-2 text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-medium text-[#8B5E0B]">
+                            <ArrowLeftRight className="h-3 w-3" />
+                            <span>
+                              Exchange Replacement
+                              {replacementExchange?.productName
+                                ? ` (${replacementExchange.productName})`
+                                : ""}
+                            </span>
+                          </span>
+                          <span className="font-mono font-semibold text-foreground">
+                            {order.exchangeId || replacementExchange?.exchangeId}
+                          </span>
+                        </div>
+                      ) : orderExchange ? (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/80 px-3 py-2 text-[11px]">
                           <span className="font-mono font-semibold text-foreground">
                             {orderExchange.exchangeId || orderExchange.requestNumber}
@@ -644,24 +713,33 @@ export function ProfilePage() {
                       )}
                     </div>
 
-                    {/* Card Footer: Price, Exchange CTA (5-day window), & Track CTA */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                      <span className="text-base font-bold text-[#12100D]">
-                        {formatINR(order.totalAmount)}
-                      </span>
-                      <div className="flex items-center gap-2.5">
+                    {/* Card Footer: Price Breakdown, Exchange CTA, & Track CTA */}
+                    <div className="mt-4 flex items-center justify-between gap-1.5 border-t border-border pt-3">
+                      <div className="min-w-0 shrink-0">
+                        <span className="block text-[15px] leading-tight font-bold text-[#12100D] whitespace-nowrap">
+                          {formatINR(totalPaidIncludingExchange)}
+                        </span>
+                        {exchangeCredit > 0 && (
+                          <span className="block text-[9.5px] leading-tight text-[#6E5D47] whitespace-nowrap mt-0.5">
+                            Exch. {formatINR(exchangeCredit)}
+                            {extraPaid > 0 ? ` + Extra ${formatINR(extraPaid)}` : " (Full Credit)"}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {orderExchange ? (
                           <Link
                             to={`/exchange/${encodeURIComponent(
                               orderExchange.requestNumber || orderExchange._id
                             )}`}
                             onClick={(e) => e.stopPropagation()}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${isExchangeActionRequired(orderExchange)
-                              ? "border-[#B87D14] bg-[#B87D14] text-white hover:bg-[#9E6910]"
-                              : "border-[#B87D14] bg-[#FAF7F2] text-[#8B5E0B] hover:bg-[#B87D14] hover:text-white"
-                              }`}
+                            className={
+                              isExchangeActionRequired(orderExchange)
+                                ? `${theme.buttons.primarySm} !py-1 !px-2.5 !text-[10px] whitespace-nowrap`
+                                : `inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#B87D14]/60 bg-[#FAF7F2] text-[#8B5E0B] ${theme.badges.goldHover} px-2 py-1 text-[10px] font-semibold transition-colors`
+                            }
                           >
-                            <ArrowLeftRight className="h-3 w-3" />
+                            <ArrowLeftRight className="h-2.5 w-2.5 shrink-0" />
                             <span>
                               {isExchangeActionRequired(orderExchange)
                                 ? "Select Replacement"
@@ -675,16 +753,16 @@ export function ProfilePage() {
                                 order.orderId
                               )}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 rounded-full border border-[#B87D14] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#B87D14] hover:bg-[#B87D14] hover:text-white transition-colors"
+                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#B87D14]/60 bg-white px-2 py-1 text-[10px] font-semibold text-[#8B5E0B] ${theme.badges.goldHover} transition-colors`}
                             >
-                              <ArrowLeftRight className="h-3 w-3" />
+                              <ArrowLeftRight className="h-2.5 w-2.5 shrink-0" />
                               <span>Exchange</span>
                             </Link>
                           )
                         )}
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground group-hover:text-[#B87D14] transition-colors">
+                        <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold text-foreground group-hover:text-[#B87D14] transition-colors">
                           <span>Track Timeline</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
                         </span>
                       </div>
                     </div>

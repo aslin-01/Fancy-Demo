@@ -13,6 +13,7 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatINR } from "@/lib/utils";
 import {
   EXCHANGE_WINDOW_DAYS,
   formatShortDate,
@@ -92,7 +93,12 @@ function formatTimelineDate(iso) {
 }
 
 export function OrderTracker({ order, onOrderChange }) {
-  const { cancelCustomerOrder, customerExchanges, fetchOrderExchanges } = useStore();
+  const {
+    cancelCustomerOrder,
+    customerExchanges,
+    fetchOrderExchanges,
+    fetchExchangeById,
+  } = useStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedReason, setSelectedReason] = useState(CANCEL_REASONS[0]);
   const [customReason, setCustomReason] = useState("");
@@ -107,13 +113,30 @@ export function OrderTracker({ order, onOrderChange }) {
       String(ex.orderNumber || "").toUpperCase() ===
       String(order?.orderId || "").toUpperCase()
   );
+  const replacementExchange = customerExchanges.find(
+    (ex) =>
+      (order?.exchangeId &&
+        String(ex.exchangeId || "").toUpperCase() ===
+          String(order.exchangeId || "").toUpperCase()) ||
+      String(ex.replacementOrderNumber || "").toUpperCase() ===
+        String(order?.orderId || "").toUpperCase()
+  );
+  const exchangeHistory =
+    replacementExchange ||
+    (orderExchange &&
+    (orderExchange.replacementProductName || orderExchange.replacementOrderNumber)
+      ? orderExchange
+      : null);
 
   useEffect(() => {
     if (status === "Delivered" && order?.orderId) {
       fetchOrderExchanges(order.orderId);
     }
+    if (order?.exchangeId && !replacementExchange) {
+      fetchExchangeById(order.exchangeId).catch(() => {});
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, order?.orderId]);
+  }, [status, order?.orderId, order?.exchangeId]);
 
   const activeIdx = TRACK_STEPS.findIndex((s) => s.key === status);
   const resolvedStepIdx = activeIdx >= 0 ? activeIdx : 0;
@@ -162,7 +185,7 @@ export function OrderTracker({ order, onOrderChange }) {
           <div className="h-2 w-full overflow-hidden rounded-full bg-white border border-[#E6D5B8]">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isCancelled ? "bg-rose-500" : "bg-gradient-to-r from-[#B87D14] to-[#E5A922]"
+                isCancelled ? "bg-rose-500" : theme.badges.goldBar
               }`}
               style={{ width: `${progressPercent}%` }}
             />
@@ -178,7 +201,7 @@ export function OrderTracker({ order, onOrderChange }) {
                 aria-hidden="true"
                 className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-rose-300"
               />
-              <div className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#B87D14] text-white shadow-xs">
+              <div className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full shadow-xs ${theme.badges.goldShade}`}>
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div className="pt-0.5">
@@ -239,7 +262,7 @@ export function OrderTracker({ order, onOrderChange }) {
                     <div
                       aria-hidden="true"
                       className={`absolute left-[15px] top-8 bottom-0 w-0.5 transition-colors ${
-                        idx < resolvedStepIdx ? "bg-[#B87D14]" : "bg-[#E6D5B8]"
+                        idx < resolvedStepIdx ? theme.badges.goldBar : "bg-[#E6D5B8]"
                       }`}
                     />
                   )}
@@ -248,9 +271,9 @@ export function OrderTracker({ order, onOrderChange }) {
                   <div
                     className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all ${
                       isCurrent
-                        ? "border-[#B87D14] bg-[#B87D14] text-white ring-4 ring-[#F5EEDB]"
+                        ? `${theme.badges.goldShade} ring-4 ring-[#F5EEDB]`
                         : isCompleted
-                          ? "border-[#B87D14] bg-[#B87D14] text-white"
+                          ? theme.badges.goldShade
                           : "border-[#E6D5B8] bg-white text-muted-foreground"
                     }`}
                   >
@@ -273,7 +296,7 @@ export function OrderTracker({ order, onOrderChange }) {
                       </p>
                       {isCurrent ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF7F2] border border-[#E6D5B8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B87D14]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#B87D14] animate-pulse" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#C89B49] animate-pulse" />
                           Current Stage
                         </span>
                       ) : isCompleted ? (
@@ -324,6 +347,225 @@ export function OrderTracker({ order, onOrderChange }) {
         )}
       </div>
 
+      {/* Exchange History: Previously Returned Product vs Replaced Product */}
+      {exchangeHistory && (
+        <div className="rounded-xl border border-[#B87D14]/55 bg-[#FAF7F2]/80 p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6D5B8] pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className={`grid h-7 w-7 place-items-center rounded-full shrink-0 ${theme.badges.goldShade}`}>
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Exchange Details &mdash; Returned &amp; Replaced
+                </p>
+                {exchangeHistory.exchangeId && (
+                  <p className="text-[11px] font-mono font-semibold text-[#8B5E0B]">
+                    {exchangeHistory.exchangeId}
+                    {exchangeHistory.requestNumber
+                      ? ` • ${exchangeHistory.requestNumber}`
+                      : ""}
+                  </p>
+                )}
+              </div>
+            </div>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getExchangeStatusBadgeClasses(
+                exchangeHistory.status
+              )}`}
+            >
+              {normalizeExchangeStatus(exchangeHistory.status)}
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* Previously Returned Product */}
+            <div className="rounded-lg border border-[#E6D5B8] bg-white p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 rounded-full px-2 py-0.5">
+                  Previously Returned
+                </span>
+                {exchangeHistory.orderNumber && (
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    Order: {exchangeHistory.orderNumber}
+                  </span>
+                )}
+              </div>
+
+              {Array.isArray(exchangeHistory.selectedItems) &&
+              exchangeHistory.selectedItems.length > 0 ? (
+                <div className="space-y-2">
+                  {exchangeHistory.selectedItems.map((retItem, rIdx) => (
+                    <div key={rIdx} className="flex items-center gap-2.5">
+                      {retItem.itemImage ? (
+                        <img
+                          src={retItem.itemImage}
+                          alt={retItem.productName}
+                          className="h-11 w-11 rounded-md border border-[#E6D5B8] object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="grid h-11 w-11 place-items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] shrink-0">
+                          <Package className="h-4 w-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {retItem.productName}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Qty: {retItem.qty || 1} &bull; {formatINR(retItem.lineTotal || retItem.unitPrice || 0)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  {exchangeHistory.itemImage ? (
+                    <img
+                      src={exchangeHistory.itemImage}
+                      alt={exchangeHistory.productName}
+                      className="h-11 w-11 rounded-md border border-[#E6D5B8] object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="grid h-11 w-11 place-items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] shrink-0">
+                      <Package className="h-4 w-4" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {exchangeHistory.productName}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Qty: {exchangeHistory.qty || 1} &bull; Credit:{" "}
+                      {formatINR(exchangeHistory.originalAmount || 0)}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {exchangeHistory.reason && (
+                <p className="text-[11px] text-muted-foreground border-t border-[#F2E8D5] pt-1.5">
+                  <strong className="text-foreground">Return Reason:</strong>{" "}
+                  {exchangeHistory.reason}
+                </p>
+              )}
+
+              {replacementExchange && exchangeHistory.orderNumber && (
+                <Link
+                  to={`/track-order?order=${encodeURIComponent(
+                    exchangeHistory.orderNumber
+                  )}`}
+                  className="group inline-flex items-center gap-1 text-[11px] font-semibold text-[#B87D14] hover:underline"
+                >
+                  <span>View Original Order ({exchangeHistory.orderNumber})</span>
+                  <span className={`inline-block ${theme.icons.arrowForward}`} aria-hidden="true">&rarr;</span>
+                </Link>
+              )}
+            </div>
+
+            {/* Replacement Product */}
+            <div className="rounded-lg border border-[#E6D5B8] bg-white p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                  Replaced With
+                </span>
+                {(exchangeHistory.replacementOrderNumber || replacementExchange) && (
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    Order: {exchangeHistory.replacementOrderNumber || order?.orderId}
+                  </span>
+                )}
+              </div>
+
+              {replacementExchange && Array.isArray(order?.items) && order.items.length > 0 ? (
+                <div className="space-y-2">
+                  {order.items.map((repItem, rIdx) => (
+                    <div key={rIdx} className="flex items-center gap-2.5">
+                      {repItem.image ? (
+                        <img
+                          src={repItem.image}
+                          alt={repItem.name}
+                          className="h-11 w-11 rounded-md border border-[#E6D5B8] object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="grid h-11 w-11 place-items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] shrink-0">
+                          <Package className="h-4 w-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {repItem.name}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Qty: {repItem.qty || 1} &bull; {formatINR((repItem.price || 0) * (repItem.qty || 1))}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  {exchangeHistory.replacementProductImage ? (
+                    <img
+                      src={exchangeHistory.replacementProductImage}
+                      alt={exchangeHistory.replacementProductName}
+                      className="h-11 w-11 rounded-md border border-[#E6D5B8] object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="grid h-11 w-11 place-items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2] text-[#8B5E0B] shrink-0">
+                      <Package className="h-4 w-4" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {exchangeHistory.replacementProductName || "Replacement Order"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Total Value:{" "}
+                      {formatINR(
+                        Number(
+                          exchangeHistory.replacementAmount ||
+                            Number(exchangeHistory.originalAmount || 0) +
+                              Number(exchangeHistory.extraAmountPaid || 0)
+                        )
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-[11px] text-muted-foreground border-t border-[#F2E8D5] pt-1.5">
+                <strong className="text-foreground">Paid Breakdown:</strong>{" "}
+                Exchange {formatINR(exchangeHistory.originalAmount || 0)}
+                {Number(
+                  replacementExchange
+                    ? order?.totalAmount
+                    : exchangeHistory.extraAmountPaid
+                ) > 0
+                  ? ` + Extra ${formatINR(
+                      replacementExchange
+                        ? order?.totalAmount || 0
+                        : exchangeHistory.extraAmountPaid || 0
+                    )}`
+                  : " (No Extra Charge)"}
+              </p>
+
+              {!replacementExchange && exchangeHistory.replacementOrderNumber && (
+                <Link
+                  to={`/track-order?order=${encodeURIComponent(
+                    exchangeHistory.replacementOrderNumber
+                  )}`}
+                  className="group inline-flex items-center gap-1 text-[11px] font-semibold text-[#B87D14] hover:underline"
+                >
+                  <span>Track Replacement Order ({exchangeHistory.replacementOrderNumber})</span>
+                  <span className={`inline-block ${theme.icons.arrowForward}`} aria-hidden="true">&rarr;</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Cancel Order Action / Confirmation */}
       {!isCancelled && (
         <div>
@@ -336,7 +578,7 @@ export function OrderTracker({ order, onOrderChange }) {
                 <button
                   type="button"
                   onClick={() => setConfirmOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                 >
                   <Ban className="h-3.5 w-3.5" />
                   <span>Cancel Order</span>
@@ -362,7 +604,7 @@ export function OrderTracker({ order, onOrderChange }) {
                       onClick={() => setSelectedReason(reason)}
                       className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         selectedReason === reason
-                          ? "border-[#B87D14] bg-[#B87D14] text-white"
+                          ? theme.badges.goldShade
                           : "border-border bg-white text-foreground hover:border-[#E6D5B8]"
                       }`}
                     >
@@ -392,7 +634,7 @@ export function OrderTracker({ order, onOrderChange }) {
                     type="button"
                     disabled={cancelling}
                     onClick={handleConfirmCancel}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {cancelling ? (
                       <>

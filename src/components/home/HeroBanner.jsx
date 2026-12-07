@@ -1,45 +1,16 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
-
-const sanitizeBannerImage = (img) => {
-  const s = String(img || "").trim();
-  if (!s || /^\/banners\/banner-\d+\.jpg/i.test(s)) {
-    return "/banners/saree-banner-1.jpg";
-  }
-  return s;
-};
-
 export function HeroBanner() {
-  const [slides, setSlides] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { banners: slides = [], bannersLoaded } = useStore();
+  const loading = !bannersLoaded;
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
   const sliderRef = useRef(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch(`${API_BASE}/banners`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!isMounted) return;
-        const list = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
-        setSlides(list.filter((b) => b.isActive !== false));
-      })
-      .catch((err) => {
-        console.error("Failed to load hero banners:", err);
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const slideCount = slides.length;
 
@@ -95,6 +66,10 @@ export function HeroBanner() {
     }
   };
 
+  if (!loading && slideCount === 0) {
+    return null;
+  }
+
   return (
     <section
       id="hero"
@@ -110,8 +85,9 @@ export function HeroBanner() {
     >
       {/* Slides Container */}
       <div className="relative h-[78vh] min-h-[580px] sm:min-h-[600px] w-full overflow-hidden">
-        {!loading && slideCount === 0 ? null : slides.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === current;
+          const slideImage = String(slide.image || "").trim();
           return (
             <div
               key={slide._id || slide.id || index}
@@ -119,16 +95,18 @@ export function HeroBanner() {
                 }`}
               aria-hidden={!isActive}
             >
-              {/* Background Image — Right aligned to highlight the saree weave showcase */}
-              <img
-                src={sanitizeBannerImage(slide.image)}
-                alt={slide.alt || slide.title}
-                width={1920}
-                height={1080}
-                className={`h-full w-full object-cover object-right sm:object-center md:object-right transition-transform duration-[7000ms] ease-out ${isActive ? "scale-105" : "scale-100"
-                  }`}
-                loading={index === 0 ? "eager" : "lazy"}
-              />
+              {/* Background Image — strictly from DB */}
+              {slideImage && (
+                <img
+                  src={slideImage}
+                  alt={slide.alt || slide.title}
+                  width={1920}
+                  height={1080}
+                  className={`h-full w-full object-cover object-right sm:object-center md:object-right transition-transform duration-[7000ms] ease-out ${isActive ? "scale-105" : "scale-100"
+                    }`}
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
+              )}
 
               {/* Soft Gradient for text legibility on the left while preserving vivid background colors */}
               <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />

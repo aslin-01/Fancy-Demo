@@ -22,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PaymentGatewayModal } from "@/components/checkout/PaymentGatewayModal";
 import { getPaymentSummary, validatePaymentState } from "@/lib/paymentUtils";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/exchangeUtils";
 import { normalizeOrderStatus } from "@/components/orders/OrderTracker";
 import { useStore } from "@/lib/store";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
 
 function formatDateTime(iso) {
@@ -349,7 +350,7 @@ function ExchangeDetailView({ exchangeId }) {
                             navigator.clipboard?.writeText(exchange.exchangeId);
                             toast.success(`Copied Exchange Product ID ${exchange.exchangeId}`);
                           }}
-                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-[#E6D5B8] text-[#B87D14] hover:bg-[#B87D14] hover:text-white transition-colors cursor-pointer"
+                          className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-[#E6D5B8] text-[#8B5E0B] ${theme.badges.goldHover} transition-colors cursor-pointer`}
                         >
                           <Copy className="h-3 w-3" />
                           <span>Copy</span>
@@ -441,7 +442,7 @@ function ExchangeDetailView({ exchangeId }) {
                               navigator.clipboard?.writeText(exchange.exchangeId);
                               toast.success(`Copied ${exchange.exchangeId}`);
                             }}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E6D5B8] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#B87D14] hover:bg-[#B87D14] hover:text-white transition-colors cursor-pointer"
+                            className={`inline-flex items-center gap-1 rounded-md border border-[#E6D5B8] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#8B5E0B] ${theme.badges.goldHover} transition-colors cursor-pointer`}
                           >
                             <Copy className="h-3 w-3" />
                             <span>Copy ID</span>
@@ -512,7 +513,7 @@ function ExchangeDetailView({ exchangeId }) {
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-white border border-[#E6D5B8]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#B87D14] to-[#E5A922] transition-all duration-500"
+                          className={`h-full rounded-full ${theme.badges.goldBar} transition-all duration-500`}
                           style={{ width: `${progressPercent}%` }}
                         />
                       </div>
@@ -539,7 +540,7 @@ function ExchangeDetailView({ exchangeId }) {
                                 aria-hidden="true"
                                 className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${
                                   idx < activeStepIdx
-                                    ? "bg-[#B87D14]"
+                                    ? theme.badges.goldBar
                                     : "bg-[#E6D5B8]"
                                 }`}
                               />
@@ -547,9 +548,9 @@ function ExchangeDetailView({ exchangeId }) {
                             <div
                               className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border ${
                                 isCurrent
-                                  ? "border-[#B87D14] bg-[#B87D14] text-white ring-4 ring-[#F5EEDB]"
+                                  ? `${theme.badges.goldShade} ring-4 ring-[#F5EEDB]`
                                   : isCompleted
-                                    ? "border-[#B87D14] bg-[#B87D14] text-white"
+                                    ? theme.badges.goldShade
                                     : "border-[#E6D5B8] bg-white text-muted-foreground"
                               }`}
                             >
@@ -608,7 +609,7 @@ function ExchangeDetailView({ exchangeId }) {
                                         navigator.clipboard?.writeText(exchange.exchangeId);
                                         toast.success(`Copied ${exchange.exchangeId}`);
                                       }}
-                                      className="inline-flex items-center gap-1 rounded bg-white border border-[#E6D5B8] px-2 py-0.5 text-[10px] font-semibold text-[#B87D14] hover:bg-[#B87D14] hover:text-white transition-colors cursor-pointer"
+                                      className={`inline-flex items-center gap-1 rounded bg-white border border-[#E6D5B8] px-2 py-0.5 text-[10px] font-semibold text-[#8B5E0B] ${theme.badges.goldHover} transition-colors cursor-pointer`}
                                     >
                                       <Copy className="h-2.5 w-2.5" />
                                       <span>Copy</span>
@@ -850,7 +851,7 @@ function ExchangeDetailView({ exchangeId }) {
                           onClick={() => setSelectedCategory(cat)}
                           className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                             selectedCategory === cat
-                              ? "border-[#B87D14] bg-[#B87D14] text-white"
+                              ? theme.badges.goldShade
                               : "border-border bg-white text-muted-foreground hover:border-[#B87D14]"
                           }`}
                         >
@@ -936,7 +937,7 @@ function ExchangeDetailView({ exchangeId }) {
                             )}
 
                             {isPicked && (
-                              <span className="rounded-full bg-[#B87D14] px-2 py-0.5 text-white">
+                              <span className={`rounded-full px-2 py-0.5 ${theme.badges.goldShade}`}>
                                 Selected
                               </span>
                             )}
@@ -1624,7 +1625,7 @@ function ExchangeRequestView({ orderIdParam }) {
                         onClick={() => setReason(r)}
                         className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           reason === r
-                            ? "border-[#B87D14] bg-[#B87D14] text-white"
+                            ? theme.badges.goldShade
                             : "border-border bg-white text-foreground hover:border-[#B87D14]"
                         }`}
                       >
@@ -1696,6 +1697,32 @@ function ExchangeRequestView({ orderIdParam }) {
                   </p>
                 </div>
 
+                {/* Return & Replacement Courier Note */}
+                <div className="rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/85 p-4 space-y-1.5 text-xs text-[#6E5D47]">
+                  <p className="font-semibold text-[#8B5E0B] flex items-center gap-1.5">
+                    <Truck className="h-4 w-4 text-[#B87D14]" />
+                    <span>Return &amp; Replacement Courier Note</span>
+                  </p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    <li>
+                      <strong className="text-[#12100D]">
+                        Sending back the exchanged product:
+                      </strong>{" "}
+                      Free (covered by CF Handlooms).
+                    </li>
+                    <li>
+                      <strong className="text-[#12100D]">
+                        Replacement product delivery:
+                      </strong>{" "}
+                      Courier charge is payable by the customer{" "}
+                      <span className="italic">
+                        (free only when the defect or wrong product is from CF Handlooms)
+                      </span>
+                      .
+                    </li>
+                  </ul>
+                </div>
+
                 <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                   <Link
                     to="/profile?tab=orders"
@@ -1731,9 +1758,20 @@ function ExchangeRequestView({ orderIdParam }) {
 }
 
 export function ExchangePage() {
+  const { isCustomerLoggedIn } = useStore();
   const { exchangeId } = useParams();
   const [searchParams] = useSearchParams();
   const orderIdParam = searchParams.get("order") || "";
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Sign In for Saree Exchange"
+        description="Verify your Gmail with a 6-digit OTP to view your exchange requests and select replacements."
+        reason="Sign in with your Gmail OTP to access your exchange history."
+      />
+    );
+  }
 
   if (exchangeId) {
     return <ExchangeDetailView exchangeId={exchangeId} />;

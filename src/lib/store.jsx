@@ -1,9 +1,38 @@
-import { createContext, useCallback, useContext, useEffect, useState, useMemo } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useMemo, useRef } from "react";
 import { productService } from "@/services/productService";
 
 const API_BASE = "http://localhost:5000/api";
+const CUSTOMER_TOKEN_KEY = "cf_customer_token";
+const CUSTOMER_USER_KEY = "cf_customer_user";
 
 const StoreContext = createContext(null);
+
+const normalizeServerOrder = (remote) => ({
+  orderId: remote.orderNumber || remote.orderId,
+  orderStatus: remote.orderStatus || "Pending",
+  status: remote.orderStatus || remote.status || "Pending",
+  paymentMethod: remote.paymentMethod,
+  paymentStatus: remote.paymentStatus,
+  trackingNumber: remote.trackingNumber || "",
+  notes: remote.notes || "",
+  customerName: remote.customerName,
+  customerPhone: remote.customerPhone,
+  customerEmail: remote.customerEmail,
+  shippingAddress: remote.shippingAddress,
+  items: Array.isArray(remote.items) ? remote.items : [],
+  subtotal: remote.subtotal,
+  shippingFee: remote.shippingFee,
+  totalAmount: remote.totalAmount,
+  exchangeId: remote.exchangeId || "",
+  exchangeCreditUsed: remote.exchangeCreditUsed ?? 0,
+  deliveredAt:
+    remote.deliveredAt ||
+    (remote.orderStatus === "Delivered"
+      ? remote.updatedAt || new Date().toISOString()
+      : null),
+  createdAt: remote.createdAt,
+  updatedAt: remote.updatedAt,
+});
 
 function read(key, fallback) {
   if (typeof window === "undefined") return fallback;
@@ -39,8 +68,11 @@ const isProfileComplete = (p) =>
 
 export function StoreProvider({ children }) {
   const [allProducts, setAllProducts] = useState(() => productService.getAllProducts());
+  const [productsLoaded, setProductsLoaded] = useState(() => Boolean(productService.productsLoaded));
   const [categories, setCategories] = useState(() => productService.getAllCategories());
   const [activeOffers, setActiveOffers] = useState([]);
+  const [banners, setBanners] = useState([]);
+  const [bannersLoaded, setBannersLoaded] = useState(false);
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [customerProfile, setCustomerProfile] = useState(EMPTY_PROFILE);
@@ -48,9 +80,234 @@ export function StoreProvider({ children }) {
   const [customerExchanges, setCustomerExchanges] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
+  const [customerToken, setCustomerToken] = useState(() =>
+    typeof window !== "undefined" ? window.localStorage.getItem(CUSTOMER_TOKEN_KEY) || "" : ""
+  );
+  const [customerUser, setCustomerUser] = useState(() => read(CUSTOMER_USER_KEY, null));
+  const [authModalState, setAuthModalState] = useState({ open: false, reason: "" });
+
+  const tokenRef = useRef(customerToken);
+  const cartRef = useRef(cart);
+  const wishlistRef = useRef(wishlist);
+  const pendingAuthCallbackRef = useRef(null);
+
+  useEffect(() => {
+    tokenRef.current = customerToken;
+  }, [customerToken]);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+
+  useEffect(() => {
+    wishlistRef.current = wishlist;
+  }, [wishlist]);
+
+  const isCustomerLoggedIn = Boolean(customerToken && customerUser?.email);
+
+  const syncCustomerStateToServer = useCallback(async (token, patch) => {
+    const activeToken = token || tokenRef.current;
+    if (!activeToken) return;
+    try {
+      await fetch(`${API_BASE}/auth/customer-state`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${activeToken}`,
+        },
+        body: JSON.stringify(patch),
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch {
+      // keep local state on transient offline failure
+    }
+  }, []);
+
+  const customerLogout = useCallback(() => {
+    pendingAuthCallbackRef.current = null;
+    tokenRef.current = "";
+    cartRef.current = [];
+    wishlistRef.current = [];
+    setCustomerToken("");
+    setCustomerUser(null);
+    setCart([]);
+    setWishlist([]);
+    setCustomerProfile(EMPTY_PROFILE);
+    setCustomerOrders([]);
+    setCustomerExchanges([]);
+    setAuthModalState({ open: false, reason: "" });
+    if (typeof window !== "undefined") {
+      [
+        CUSTOMER_TOKEN_KEY,
+        CUSTOMER_USER_KEY,
+        "cf-cart",
+        "vk-cart",
+        "cf-wishlist",
+        "vk-wishlist",
+        "mf_customer_profile",
+        "mf_customer_orders",
+        "mf_customer_exchanges",
+      ].forEach((k) => window.localStorage.removeItem(k));
+    }
+  }, []);
+
+  const hydrateCustomerSession = useCallback((payload) => {
+    if (!payload) return;
+    const { token, user, orders, exchanges } = payload;
+
+    if (token) {
+      tokenRef.current = token;
+      setCustomerToken(token);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
+      }
+    }
+
+    if (user) {
+      setCustomerUser(user);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(user));
+      }
+
+      const nextProfile = {
+        name: String(user.name || "").trim(),
+        email: String(user.email || "").trim(),
+        phone: String(user.phone || "").replace(/\D/g, "").slice(0, 10),
+        address: String(user.address?.street || "").trim(),
+        city: String(user.address?.city || "").trim(),
+        state: String(user.address?.state || "").trim(),
+        pin: String(user.address?.pin || "").replace(/\D/g, "").slice(0, 6),
+      };
+      setCustomerProfile(nextProfile);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("mf_customer_profile", JSON.stringify(nextProfile));
+      }
+
+      const nextWishlist = Array.isArray(user.wishlist) ? user.wishlist : [];
+      const nextCart = Array.isArray(user.cart) ? user.cart : [];
+      wishlistRef.current = nextWishlist;
+      cartRef.current = nextCart;
+      setWishlist(nextWishlist);
+      setCart(nextCart);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("cf-wishlist", JSON.stringify(nextWishlist));
+        window.localStorage.setItem("cf-cart", JSON.stringify(nextCart));
+      }
+    }
+
+    if (Array.isArray(orders)) {
+      const normalizedOrders = orders.map(normalizeServerOrder);
+      setCustomerOrders(normalizedOrders);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("mf_customer_orders", JSON.stringify(normalizedOrders));
+      }
+    }
+
+    if (Array.isArray(exchanges)) {
+      setCustomerExchanges(exchanges);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("mf_customer_exchanges", JSON.stringify(exchanges));
+      }
+    }
+  }, []);
+
+  const refreshCustomerSession = useCallback(
+    async (explicitToken = "") => {
+      const activeToken = explicitToken || tokenRef.current;
+      if (!activeToken) return null;
+      try {
+        const res = await fetch(`${API_BASE}/auth/customer-me`, {
+          headers: { Authorization: `Bearer ${activeToken}` },
+          cache: "no-cache",
+          signal: AbortSignal.timeout(35000),
+        });
+        if (res.status === 401 || res.status === 403) {
+          customerLogout();
+          return null;
+        }
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json?.success && json.data) {
+          hydrateCustomerSession(json.data);
+          return json.data;
+        }
+      } catch {
+        // Keep current session on temporary network issue
+      }
+      return null;
+    },
+    [customerLogout, hydrateCustomerSession]
+  );
+
+  const openCustomerLogin = useCallback((reason = "", onAuthenticated = null) => {
+    pendingAuthCallbackRef.current =
+      typeof onAuthenticated === "function" ? onAuthenticated : null;
+    setAuthModalState({ open: true, reason });
+  }, []);
+
+  const closeCustomerLogin = useCallback(() => {
+    pendingAuthCallbackRef.current = null;
+    setAuthModalState({ open: false, reason: "" });
+  }, []);
+
+  const requireCustomerAuth = useCallback(
+    (actionFn, reason = "Sign in with your Gmail OTP to continue.") => {
+      if (tokenRef.current) {
+        if (typeof actionFn === "function") actionFn();
+        return true;
+      }
+      openCustomerLogin(reason, actionFn);
+      return false;
+    },
+    [openCustomerLogin]
+  );
+
+  const sendCustomerOtp = useCallback(async (email) => {
+    const cleanEmail = String(email || "").toLowerCase().trim();
+    const res = await fetch(`${API_BASE}/auth/customer-send-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: cleanEmail }),
+      signal: AbortSignal.timeout(35000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || "Could not send OTP to your Gmail.");
+    }
+    return data;
+  }, []);
+
+  const verifyCustomerOtp = useCallback(
+    async (email, otp) => {
+      const cleanEmail = String(email || "").toLowerCase().trim();
+      const cleanOtp = String(otp || "").trim();
+      const res = await fetch(`${API_BASE}/auth/customer-verify-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
+        signal: AbortSignal.timeout(35000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        throw new Error(data.message || "Invalid or expired OTP.");
+      }
+      hydrateCustomerSession(data.data);
+      const pendingFn = pendingAuthCallbackRef.current;
+      pendingAuthCallbackRef.current = null;
+      setAuthModalState({ open: false, reason: "" });
+      if (typeof pendingFn === "function") {
+        setTimeout(() => pendingFn(data.data), 0);
+      }
+      return data.data;
+    },
+    [hydrateCustomerSession]
+  );
+
   const refreshOffers = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/offers`, { cache: "no-store" });
+      const res = await fetch(`${API_BASE}/offers`, {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(30000),
+      });
       if (!res.ok) return [];
       const json = await res.json();
       if (json?.success && Array.isArray(json.data)) {
@@ -63,16 +320,38 @@ export function StoreProvider({ children }) {
     return null;
   }, []);
 
-  // Subscribe to productService updates and load active storefront offers
+  const refreshBanners = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/banners`, {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(35000),
+      });
+      if (!res.ok) return [];
+      const json = await res.json();
+      const list = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+      const activeList = list.filter((b) => b.isActive !== false);
+      setBanners(activeList);
+      return activeList;
+    } catch {
+      return null;
+    } finally {
+      setBannersLoaded(true);
+    }
+  }, []);
+
+  // Subscribe to productService updates and load active storefront offers & hero banners
   useEffect(() => {
-    const unsubscribe = productService.subscribe(({ products: updatedProducts, categories: updatedCategories }) => {
+    const unsubscribe = productService.subscribe(({ products: updatedProducts, categories: updatedCategories, productsLoaded: loaded }) => {
       setAllProducts(updatedProducts);
       setCategories(updatedCategories);
+      if (loaded !== undefined) setProductsLoaded(Boolean(loaded));
     });
 
     refreshOffers();
+    refreshBanners();
     const handleFocus = () => {
       refreshOffers();
+      refreshBanners();
     };
     window.addEventListener("focus", handleFocus);
 
@@ -80,19 +359,35 @@ export function StoreProvider({ children }) {
       window.removeEventListener("focus", handleFocus);
       unsubscribe();
     };
-  }, [refreshOffers]);
+  }, [refreshOffers, refreshBanners]);
 
-  // Hydrate cart, wishlist, customer delivery profile, and orders
+  // Hydrate authenticated customer session & history only when logged in
   useEffect(() => {
-    const savedCart = read("cf-cart", null) || read("vk-cart", []);
-    const savedWishlist = read("cf-wishlist", null) || read("vk-wishlist", []);
+    const savedToken =
+      typeof window !== "undefined" ? window.localStorage.getItem(CUSTOMER_TOKEN_KEY) || "" : "";
+    const savedUser = read(CUSTOMER_USER_KEY, null);
+
+    if (!savedToken || !savedUser?.email) {
+      customerLogout();
+      setHydrated(true);
+      return;
+    }
+
+    const savedCart = read("cf-cart", []);
+    const savedWishlist = read("cf-wishlist", []);
     const savedProfile = read("mf_customer_profile", null);
     const savedOrders = read("mf_customer_orders", []);
     const savedExchanges = read("mf_customer_exchanges", []);
-    setCart(savedCart);
-    setWishlist(savedWishlist);
+    const validCart = Array.isArray(savedCart) ? savedCart : [];
+    const validWishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
+    cartRef.current = validCart;
+    wishlistRef.current = validWishlist;
+    setCart(validCart);
+    setWishlist(validWishlist);
     if (savedProfile && typeof savedProfile === "object") {
-      setCustomerProfile({ ...EMPTY_PROFILE, ...savedProfile });
+      setCustomerProfile({ ...EMPTY_PROFILE, ...savedProfile, email: savedUser.email });
+    } else {
+      setCustomerProfile({ ...EMPTY_PROFILE, name: savedUser.name || "", email: savedUser.email });
     }
     if (Array.isArray(savedOrders)) {
       setCustomerOrders(savedOrders);
@@ -101,19 +396,20 @@ export function StoreProvider({ children }) {
       setCustomerExchanges(savedExchanges);
     }
     setHydrated(true);
-  }, []);
+    refreshCustomerSession(savedToken);
+  }, [customerLogout, refreshCustomerSession]);
 
   useEffect(() => {
-    if (hydrated) {
+    if (hydrated && customerToken) {
       window.localStorage.setItem("cf-cart", JSON.stringify(cart));
     }
-  }, [cart, hydrated]);
+  }, [cart, hydrated, customerToken]);
 
   useEffect(() => {
-    if (hydrated) {
+    if (hydrated && customerToken) {
       window.localStorage.setItem("cf-wishlist", JSON.stringify(wishlist));
     }
-  }, [wishlist, hydrated]);
+  }, [wishlist, hydrated, customerToken]);
 
   // Active products for the public storefront (with live non-expired offer prices applied)
   const products = useMemo(() => {
@@ -213,33 +509,64 @@ export function StoreProvider({ children }) {
     return await productService.deleteCategory(slug);
   };
 
-  // Cart and Wishlist actions
-  const addToCart = (productId, qty = 1) =>
-    setCart((prev) => {
-      const line = prev.find((l) => l.productId === productId);
-      if (line)
-        return prev.map((l) =>
-          l.productId === productId ? { ...l, qty: l.qty + qty } : l,
-        );
-      return [...prev, { productId, qty }];
-    });
+  // Cart and Wishlist actions (protected by Gmail OTP login)
+  const addToCart = (productId, qty = 1) => {
+    const performAdd = () => {
+      const current = Array.isArray(cartRef.current) ? cartRef.current : [];
+      const line = current.find((l) => String(l.productId) === String(productId));
+      const next = line
+        ? current.map((l) =>
+            String(l.productId) === String(productId) ? { ...l, qty: l.qty + qty } : l
+          )
+        : [...current, { productId, qty }];
+      cartRef.current = next;
+      setCart(next);
+      syncCustomerStateToServer(tokenRef.current, { cart: next });
+    };
 
-  const removeFromCart = (productId) =>
-    setCart((prev) => prev.filter((l) => l.productId !== productId));
+    if (!tokenRef.current) {
+      openCustomerLogin(
+        "Sign in with your Gmail OTP to add items to your Cart.",
+        performAdd
+      );
+      return false;
+    }
+    performAdd();
+    return true;
+  };
 
-  const setQty = (productId, qty) =>
-    setCart((prev) =>
+  const removeFromCart = (productId) => {
+    const current = Array.isArray(cartRef.current) ? cartRef.current : [];
+    const next = current.filter((l) => String(l.productId) !== String(productId));
+    cartRef.current = next;
+    setCart(next);
+    syncCustomerStateToServer(tokenRef.current, { cart: next });
+  };
+
+  const setQty = (productId, qty) => {
+    const current = Array.isArray(cartRef.current) ? cartRef.current : [];
+    const next =
       qty <= 0
-        ? prev.filter((l) => l.productId !== productId)
-        : prev.map((l) => (l.productId === productId ? { ...l, qty } : l)),
-    );
+        ? current.filter((l) => String(l.productId) !== String(productId))
+        : current.map((l) =>
+            String(l.productId) === String(productId) ? { ...l, qty } : l
+          );
+    cartRef.current = next;
+    setCart(next);
+    syncCustomerStateToServer(tokenRef.current, { cart: next });
+  };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    cartRef.current = [];
+    setCart([]);
+    syncCustomerStateToServer(tokenRef.current, { cart: [] });
+  };
 
   const saveCustomerProfile = (profileData) => {
+    const verifiedEmail = customerUser?.email || profileData.email || "";
     const clean = {
       name: String(profileData.name || "").trim(),
-      email: String(profileData.email || "").trim(),
+      email: String(verifiedEmail).trim(),
       phone: String(profileData.phone || "").replace(/\D/g, "").slice(0, 10),
       address: String(profileData.address || "").trim(),
       city: String(profileData.city || "").trim(),
@@ -250,14 +577,21 @@ export function StoreProvider({ children }) {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("mf_customer_profile", JSON.stringify(clean));
     }
+    syncCustomerStateToServer(tokenRef.current, { profile: clean });
     return clean;
   };
 
   const clearCustomerProfile = () => {
-    setCustomerProfile(EMPTY_PROFILE);
+    const reset = {
+      ...EMPTY_PROFILE,
+      name: customerUser?.name || "",
+      email: customerUser?.email || "",
+    };
+    setCustomerProfile(reset);
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem("mf_customer_profile");
+      window.localStorage.setItem("mf_customer_profile", JSON.stringify(reset));
     }
+    syncCustomerStateToServer(tokenRef.current, { profile: reset });
   };
 
   const hasSavedAddress = useMemo(
@@ -302,7 +636,7 @@ export function StoreProvider({ children }) {
 
       try {
         const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(targetId)}`, {
-          signal: AbortSignal.timeout(4000),
+          signal: AbortSignal.timeout(35000),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.data) {
@@ -327,6 +661,9 @@ export function StoreProvider({ children }) {
             subtotal: remote.subtotal ?? localMatch?.subtotal,
             shippingFee: remote.shippingFee ?? localMatch?.shippingFee,
             totalAmount: remote.totalAmount ?? localMatch?.totalAmount,
+            exchangeId: remote.exchangeId || localMatch?.exchangeId || "",
+            exchangeCreditUsed:
+              remote.exchangeCreditUsed ?? localMatch?.exchangeCreditUsed ?? 0,
             deliveredAt:
               remote.deliveredAt ||
               localMatch?.deliveredAt ||
@@ -364,7 +701,7 @@ export function StoreProvider({ children }) {
       customerOrders.map(async (ord) => {
         const res = await fetch(
           `${API_BASE}/orders/${encodeURIComponent(ord.orderId)}`,
-          { signal: AbortSignal.timeout(3500) }
+          { signal: AbortSignal.timeout(35000) }
         );
         if (!res.ok) return null;
         const json = await res.json().catch(() => null);
@@ -377,6 +714,10 @@ export function StoreProvider({ children }) {
               paymentStatus: json.data.paymentStatus || ord.paymentStatus,
               trackingNumber: json.data.trackingNumber || "",
               notes: json.data.notes || ord.notes || "",
+              exchangeId: json.data.exchangeId || ord.exchangeId || "",
+              exchangeCreditUsed:
+                json.data.exchangeCreditUsed ?? ord.exchangeCreditUsed ?? 0,
+              totalAmount: json.data.totalAmount ?? ord.totalAmount,
               deliveredAt:
                 json.data.deliveredAt ||
                 ord.deliveredAt ||
@@ -428,7 +769,7 @@ export function StoreProvider({ children }) {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ reason }),
-            signal: AbortSignal.timeout(5000),
+            signal: AbortSignal.timeout(35000),
           }
         );
         const data = await res.json().catch(() => ({}));
@@ -532,7 +873,7 @@ export function StoreProvider({ children }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(5000),
+          signal: AbortSignal.timeout(45000),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.data) {
@@ -613,7 +954,7 @@ export function StoreProvider({ children }) {
       try {
         const res = await fetch(
           `${API_BASE}/exchanges/${encodeURIComponent(target)}`,
-          { signal: AbortSignal.timeout(4000) }
+          { signal: AbortSignal.timeout(35000) }
         );
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.data) {
@@ -636,7 +977,7 @@ export function StoreProvider({ children }) {
       try {
         const res = await fetch(
           `${API_BASE}/exchanges?orderNumber=${encodeURIComponent(cleanOrder)}`,
-          { signal: AbortSignal.timeout(4000) }
+          { signal: AbortSignal.timeout(35000) }
         );
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && Array.isArray(data.data)) {
@@ -666,7 +1007,7 @@ export function StoreProvider({ children }) {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(5000),
+            signal: AbortSignal.timeout(35000),
           }
         );
         const data = await res.json().catch(() => ({}));
@@ -757,7 +1098,7 @@ export function StoreProvider({ children }) {
           `${API_BASE}/exchanges/code/${encodeURIComponent(cleanCode)}?subtotal=${Number(
             cartSubtotal || 0
           )}`,
-          { signal: AbortSignal.timeout(4500) }
+          { signal: AbortSignal.timeout(35000) }
         );
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.data) {
@@ -842,33 +1183,70 @@ export function StoreProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
 
-  const toggleWishlist = (productId) =>
-    setWishlist((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId],
-    );
+  const toggleWishlist = (productId) => {
+    const performToggle = () => {
+      const current = Array.isArray(wishlistRef.current) ? wishlistRef.current : [];
+      const exists = current.some((id) => String(id) === String(productId));
+      const next = exists
+        ? current.filter((id) => String(id) !== String(productId))
+        : [...current, productId];
+      wishlistRef.current = next;
+      setWishlist(next);
+      syncCustomerStateToServer(tokenRef.current, { wishlist: next });
+    };
 
-  const cartCount = cart.reduce((s, l) => s + l.qty, 0);
+    if (!tokenRef.current) {
+      openCustomerLogin(
+        "Sign in with your Gmail OTP to save sarees to your Wishlist.",
+        performToggle
+      );
+      return false;
+    }
+    performToggle();
+    return true;
+  };
+
+  const cartCount = useMemo(() => {
+    return cart.reduce((s, l) => {
+      const exists = products.some(
+        (p) => String(p.id) === String(l.productId) || String(p._id) === String(l.productId),
+      );
+      return s + (exists ? Number(l.qty || 0) : 0);
+    }, 0);
+  }, [cart, products]);
+
+  const wishlistCount = useMemo(() => {
+    return products.filter((p) =>
+      wishlist.some(
+        (wId) => String(p.id) === String(wId) || String(p._id) === String(wId),
+      ),
+    ).length;
+  }, [wishlist, products]);
 
   const subtotal = useMemo(() => {
     return cart.reduce((s, l) => {
-      const p = allProducts.find((pr) => pr.id === l.productId || pr._id === l.productId);
+      const p = products.find(
+        (pr) => String(pr.id) === String(l.productId) || String(pr._id) === String(l.productId),
+      );
       return s + (p ? p.price * l.qty : 0);
     }, 0);
-  }, [cart, allProducts]);
+  }, [cart, products]);
 
   return (
     <StoreContext.Provider
       value={{
         // Public reactive products (active only)
         products,
+        productsLoaded,
         // All products (for admin management)
         allProducts,
         // Dynamic categories
         categories,
         offers: activeOffers,
         refreshOffers,
+        banners,
+        bannersLoaded,
+        refreshBanners,
         // Product CRUD operations
         addProduct,
         updateProduct,
@@ -882,6 +1260,7 @@ export function StoreProvider({ children }) {
         // Cart & Wishlist
         cart,
         wishlist,
+        wishlistCount,
         addToCart,
         removeFromCart,
         setQty,
@@ -889,6 +1268,18 @@ export function StoreProvider({ children }) {
         toggleWishlist,
         cartCount,
         subtotal,
+        // Customer Auth & Session
+        customerUser,
+        customerToken,
+        isCustomerLoggedIn,
+        authModalState,
+        openCustomerLogin,
+        closeCustomerLogin,
+        requireCustomerAuth,
+        sendCustomerOtp,
+        verifyCustomerOtp,
+        refreshCustomerSession,
+        customerLogout,
         // Customer Personal Info, Delivery Address & Orders
         customerProfile,
         hasSavedAddress,

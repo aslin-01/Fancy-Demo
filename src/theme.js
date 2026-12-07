@@ -9,6 +9,15 @@
  * - Champagne Neutral: #F8F0E3  (matches Saree Virtual Drape #F4EAD6/55)
  */
 
+const GOLD_PILL_GRADIENT =
+  "rounded-full border border-[#B87D14]/60 bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_25%,#C89B49_50%,#ECD7AC_75%,#FAF7F2_100%)] bg-[length:200%_100%] bg-[position:0%_0%] hover:bg-[position:100%_0%] font-body font-semibold text-[#4D3004] shadow-xs transition-[background-position,border-color,box-shadow,transform] duration-500 ease-out hover:border-[#8B5E0B] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer text-center";
+
+const GOLD_STATIC_SHADE =
+  "border border-[#B87D14]/60 bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_50%,#C89B49_100%)] text-[#4D3004] shadow-2xs";
+
+const GOLD_HOVER_SHADE =
+  "hover:border-[#8B5E0B] hover:bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_50%,#C89B49_100%)] hover:text-[#4D3004]";
+
 export const theme = {
   // 1. Color Palette Tokens
   colors: {
@@ -93,6 +102,9 @@ export const theme = {
     priceDisplay: "font-display text-3xl font-semibold text-[#12100D]",
     bodyMuted: "text-sm text-muted-foreground",
     bodyBase: "text-sm leading-relaxed text-foreground/80",
+    heroLead: "text-sm sm:text-base text-white/85 leading-relaxed font-light",
+    itemTitle: "text-sm font-semibold text-foreground",
+    linkGold: "hover:text-[#B87D14] transition-colors",
   },
 
   // 3. Spacing, Radius & Shadows
@@ -124,6 +136,7 @@ export const theme = {
   layout: {
     pageContainer: "mx-auto max-w-7xl px-4 py-10",
     sectionContainer: "mx-auto max-w-7xl px-4 py-20",
+    sectionCompact: "mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:py-20",
     narrowContainer: "mx-auto max-w-2xl px-4 py-20 text-center",
     emptyState: "mx-auto max-w-2xl px-4 py-24 text-center",
 
@@ -136,30 +149,35 @@ export const theme = {
     grid4Cols: "grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4",
     grid3Cols: "grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3",
     gridFeatures: "grid gap-8 sm:grid-cols-2 lg:grid-cols-4",
+    gridFeaturesResponsive: "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8",
+    splitWorkspace: "py-4 sm:py-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8 items-stretch",
+    formGrid2: "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5",
+    stackEqualCol: "flex flex-col gap-6 h-full",
+    actionRowResponsive: "flex flex-col sm:flex-row gap-3",
   },
 
   // 5. Buttons & Interactive Controls
   buttons: {
-    primary:
-      "inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
-    primaryWide:
-      "w-full inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
-    gold:
-      "inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer text-center shadow-md",
+    primary: `group inline-flex items-center justify-center gap-2 px-7 py-3 text-xs sm:text-sm tracking-[0.06em] uppercase ${GOLD_PILL_GRADIENT}`,
+    primaryWide: `group w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm tracking-[0.06em] uppercase ${GOLD_PILL_GRADIENT}`,
+    primarySm: `group inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs tracking-[0.05em] uppercase ${GOLD_PILL_GRADIENT}`,
+    gold: `group inline-flex items-center justify-center gap-2 px-7 py-3 text-xs sm:text-sm tracking-[0.06em] uppercase ${GOLD_PILL_GRADIENT}`,
     outlineMaroon:
-      "inline-flex items-center justify-center gap-2 rounded-md border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 hover:bg-[#B87D14] hover:text-white hover:shadow-md hover:shadow-[#B87D14]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      `group inline-flex items-center justify-center gap-2 rounded-full border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 ${GOLD_HOVER_SHADE} hover:shadow-md active:scale-[0.98] cursor-pointer text-center`,
     outline:
-      "inline-flex items-center justify-center gap-2 rounded-md border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 hover:bg-[#B87D14] hover:text-white hover:shadow-md hover:shadow-[#B87D14]/25 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      `group inline-flex items-center justify-center gap-2 rounded-full border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 ${GOLD_HOVER_SHADE} hover:shadow-md active:scale-[0.98] cursor-pointer text-center`,
     outlineLight:
-      "inline-flex items-center justify-center gap-2 rounded-md border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white transition-all duration-200 hover:bg-white hover:text-[#B87D14] hover:border-white hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
-    actionCard:
-      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
-    actionDark:
-      "flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#B87D14] to-[#8B5E0B] text-white border border-[#E5A922]/30 py-2.5 text-xs font-medium tracking-[0.08em] uppercase transition-all duration-200 hover:from-[#C98704] hover:to-[#7A5108] hover:shadow-lg hover:shadow-[#B87D14]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-md",
+      "group inline-flex items-center justify-center gap-2 rounded-full border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white transition-all duration-200 hover:bg-white hover:text-[#B87D14] hover:border-white hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+    actionCard: `group w-full flex h-9 items-center justify-center gap-2 px-3.5 text-[13px] tracking-[0.04em] ${GOLD_PILL_GRADIENT}`,
+    actionDark: `group w-full flex h-9 items-center justify-center gap-2 px-3.5 text-[13px] tracking-[0.04em] ${GOLD_PILL_GRADIENT}`,
+    inputSubmit:
+      "group shrink-0 inline-flex items-center justify-center px-6 border-l border-[#B87D14]/60 bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_25%,#C89B49_50%,#ECD7AC_75%,#FAF7F2_100%)] bg-[length:200%_100%] bg-[position:0%_0%] hover:bg-[position:100%_0%] font-body text-xs sm:text-sm font-semibold tracking-[0.06em] uppercase text-[#4D3004] transition-[background-position,box-shadow] duration-500 ease-out cursor-pointer",
     iconRound:
-      "grid place-items-center rounded-full bg-card/90 shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer hover:bg-[#B87D14] hover:text-white hover:scale-110",
+      `group grid place-items-center rounded-full bg-card/90 shadow-md backdrop-blur-sm transition-all duration-200 cursor-pointer ${GOLD_HOVER_SHADE} hover:scale-110`,
     secondarySm:
-      "rounded-md border border-border bg-card px-4 py-2 text-sm text-foreground transition-all duration-200 hover:border-[#B87D14] hover:text-[#B87D14] hover:shadow-sm active:scale-[0.98] cursor-pointer",
+      "group rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground transition-all duration-200 hover:border-[#B87D14] hover:text-[#B87D14] hover:shadow-sm active:scale-[0.98] cursor-pointer",
+    dangerOutlineSm:
+      "group inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-destructive transition-colors hover:border-destructive/60 hover:bg-destructive/5 cursor-pointer",
   },
 
   // 6. Form Elements
@@ -180,10 +198,22 @@ export const theme = {
     errorText: "mt-1 text-xs text-destructive",
   },
 
+  slider: {
+    root: "relative flex w-full touch-none select-none items-center py-2",
+    track: "relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#E6D5B8]",
+    range: "absolute h-full bg-[linear-gradient(90deg,#8B5E0B_0%,#B87D14_55%,#C89B49_100%)]",
+    thumb:
+      "block h-6 w-6 rounded-full border-[6px] border-[#B87D14] bg-white shadow-[0_2px_8px_rgba(184,125,20,0.3)] transition-all duration-150 hover:border-[#8B5E0B] hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A922] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-grab active:cursor-grabbing",
+    rangeLabel:
+      "mt-2 text-sm sm:text-[15px] font-semibold text-foreground tabular-nums tracking-wide",
+  },
+
   // 7. Cards, Modals & Tables
   cards: {
     base: "rounded-lg border border-border bg-card",
     padded: "rounded-lg border border-border bg-card p-6",
+    paddedEqual: "rounded-lg border border-border bg-card p-5 sm:p-6 flex flex-col h-full",
+    champagneEqual: "rounded-lg border border-border bg-[#F8F0E3]/70 p-5 sm:p-6 flex flex-1 flex-col justify-between",
     interactive:
       "group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow duration-300 hover:shadow-[0_16px_40px_-16px_rgba(184,125,20,0.25)]",
     feature:
@@ -206,20 +236,20 @@ export const theme = {
 
   // 8. Badges & Chips
   badges: {
-    discount:
-      "rounded-sm bg-[#8B5E0B] text-white border border-[#E5A922]/30 px-2 py-1 text-[11px] font-semibold tracking-wide",
-    newArrival:
-      "rounded-sm bg-[#B87D14] text-white px-2 py-1 text-[11px] font-bold tracking-wide shadow-sm",
+    discount: `rounded-full ${GOLD_STATIC_SHADE} px-2.5 py-0.5 text-[11px] font-semibold tracking-wide`,
+    newArrival: `rounded-full ${GOLD_STATIC_SHADE} px-2.5 py-0.5 text-[11px] font-bold tracking-wide`,
+    goldShade: GOLD_STATIC_SHADE,
+    goldHover: GOLD_HOVER_SHADE,
+    goldBar: "bg-[linear-gradient(90deg,#ECD7AC_0%,#C89B49_100%)]",
     outOfStock:
       "absolute inset-x-0 bottom-0 bg-[#12100D]/80 py-2 text-center text-xs tracking-widest text-[#FAF7F2] uppercase",
-    counterMaroon:
-      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#B87D14] text-[10px] font-bold text-white shadow",
-    counterGold:
-      "absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#B87D14] text-[10px] font-bold text-white shadow",
-    filterChipActive:
-      "rounded-full border border-[#B87D14] bg-[#B87D14] text-white px-3 py-1 text-xs font-medium transition-colors cursor-pointer shadow-sm",
+    counterMaroon: `absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full ${GOLD_STATIC_SHADE} text-[10px] font-bold`,
+    counterGold: `absolute -top-2 -right-2 grid h-4 w-4 place-items-center rounded-full ${GOLD_STATIC_SHADE} text-[10px] font-bold`,
+    filterChipActive: `rounded-full px-3 py-1 text-xs ${GOLD_PILL_GRADIENT}`,
     filterChipInactive:
-      "rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-[#B87D14] hover:text-[#B87D14] transition-colors cursor-pointer",
+      "rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:border-[#B87D14] hover:text-[#4D3004] transition-colors cursor-pointer",
+    heroPill:
+      "inline-flex items-center gap-2 rounded-full border border-[#E6D5B8]/40 bg-white/10 px-3.5 sm:px-4 py-1 text-[11px] sm:text-xs font-semibold tracking-widest text-[#E6D5B8] backdrop-blur-md",
   },
 
   // 9. Dividers
@@ -227,6 +257,49 @@ export const theme = {
     gold: "divider-gold w-24",
     goldCentered: "divider-gold mx-auto mt-4 w-24",
     goldLeft: "divider-gold mt-3 w-24",
+  },
+
+  // 10. Page Sections & Icon Wrappers
+  sections: {
+    pageRoot: "bg-[#FAF7F2] text-foreground",
+    heroDark:
+      "relative overflow-hidden bg-[#0C0A07] text-white py-12 sm:py-16 lg:py-20 border-b border-[#E6D5B8]/30",
+    heroDarkOverlay:
+      "absolute inset-0 bg-gradient-to-r from-[#0C0A07] via-[#1C150C]/90 to-[#2A1E10]/70",
+    champagneBand: "bg-[#F8F0E3] border-b border-[#E6D5B8]/60",
+    sectionHeaderCenter: "text-center max-w-2xl mx-auto mb-8 sm:mb-12",
+    cardHeaderBordered: "border-b border-border pb-4 mb-5 sm:mb-6",
+    cardFooterBordered: "mt-auto pt-4 sm:pt-5 border-t border-border",
+  },
+
+  icons: {
+    circleGold:
+      "mx-auto grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-full bg-[#F5EEDB] border border-[#E6D5B8]",
+    goldListIcon: "h-5 w-5 text-[#B87D14] shrink-0 mt-0.5",
+    arrowForward:
+      "arrow-slide arrow-slide-right transition-transform duration-200 ease-out group-hover:translate-x-1",
+    arrowBack:
+      "arrow-slide arrow-slide-left transition-transform duration-200 ease-out group-hover:-translate-x-1",
+  },
+
+  // 11. Customer Auth Modal & Account Gates
+  auth: {
+    modalBackdrop:
+      "fixed inset-0 z-[90] flex items-center justify-center bg-[#0C0A07]/75 p-4 backdrop-blur-sm",
+    modalPanel:
+      "relative w-full max-w-md overflow-hidden rounded-xl border border-[#E6D5B8] bg-card shadow-2xl",
+    modalHeader:
+      "bg-[#FAF7F2] px-5 py-5 sm:px-6 border-b border-border flex items-start justify-between gap-3",
+    modalBody: "p-5 sm:p-6 space-y-5",
+    otpInput:
+      "w-full rounded-sm border border-input bg-[#FAF7F2] px-4 py-3 text-center font-mono text-xl sm:text-2xl font-bold tracking-[0.45em] text-[#12100D] outline-none focus:border-[#B87D14] focus:ring-1 focus:ring-[#E5A922]",
+    noticeBanner:
+      "rounded-sm border border-[#E6D5B8] bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-foreground/85 leading-relaxed flex items-start gap-2.5",
+    gateContainer: "mx-auto max-w-lg px-4 py-14 sm:py-20",
+    gateCard:
+      "rounded-xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm space-y-5",
+    verifiedBadge:
+      "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800",
   },
 };
 

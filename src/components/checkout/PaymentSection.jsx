@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import {
   OTHER_BANKS,
   PAYMENT_METHODS,
@@ -222,7 +222,7 @@ export function PaymentSection({
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 font-medium transition-colors cursor-pointer ${
                     paymentState.upiMode === "id"
-                      ? "bg-[#B87D14] text-white"
+                      ? theme.badges.goldShade
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -238,7 +238,7 @@ export function PaymentSection({
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 font-medium transition-colors cursor-pointer ${
                     paymentState.upiMode === "qr"
-                      ? "bg-[#B87D14] text-white"
+                      ? theme.badges.goldShade
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -401,7 +401,7 @@ export function PaymentSection({
                     key={brand}
                     className={`rounded px-2 py-0.5 text-[10px] font-bold border transition-colors ${
                       detectedNetwork === brand
-                        ? "border-[#B87D14] bg-[#B87D14] text-white"
+                        ? theme.badges.goldShade
                         : "border-border bg-white text-muted-foreground"
                     }`}
                   >
@@ -587,7 +587,7 @@ export function PaymentSection({
                       <span
                         className={`inline-flex h-8 min-w-[3.25rem] shrink-0 items-center justify-center rounded-md px-2 text-[10px] font-bold tracking-wide ${
                           selected
-                            ? "bg-[#B87D14] text-white"
+                            ? theme.badges.goldShade
                             : "bg-[#FAF7F2] text-[#8B5E0B] border border-[#E6D5B8]"
                         }`}
                       >

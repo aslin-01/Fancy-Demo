@@ -18,8 +18,9 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
 
 function getColorSwatchHex(colorText = "") {
@@ -43,7 +44,18 @@ export function CartPage() {
     wishlist,
     subtotal,
     products,
+    isCustomerLoggedIn,
   } = useStore();
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Your Shopping Cart"
+        description="Sign in with your Gmail OTP to view your saved cart items and proceed to checkout."
+        reason="Sign in with your Gmail OTP to view your Shopping Cart."
+      />
+    );
+  }
 
   const lines = cart
     .map((l) => ({
@@ -96,20 +108,20 @@ export function CartPage() {
   return (
     <div className="bg-[#FBF7EE]">
       {/* Top Ornate Banner Header */}
-      <section className="border-b border-[#E6D5B8] bg-gradient-to-b from-[#F4EAD6]/85 via-[#FBF7EE] to-[#FBF7EE] py-9 sm:py-11 text-center px-4">
-        <div className="mx-auto flex max-w-md items-center justify-center gap-3 text-[#B47816]">
+      <section className="bg-gradient-to-b from-[#F4EAD6]/85 via-[#FBF7EE] to-[#FBF7EE] pt-9 pb-4 sm:pt-11 sm:pb-5 text-center px-4">
+        <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#12100D]">
+          Shopping Cart
+        </h1>
+        <p className="mt-2 text-sm text-[#6E5D47]">
+          Review your selected sarees &amp; textiles before checkout
+        </p>
+        <div className="mx-auto mt-4 flex max-w-md items-center justify-center gap-3 text-[#B47816]">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9912A]" />
           <span className="grid h-8 w-8 place-items-center rounded-full border border-[#E6D5B8] bg-white shadow-xs">
             <Sparkles className="h-4 w-4 text-[#B47816]" />
           </span>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9912A]" />
         </div>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#12100D]">
-          Shopping Cart
-        </h1>
-        <p className="mt-2 text-sm text-[#6E5D47]">
-          Review your selected sarees &amp; textiles before checkout
-        </p>
       </section>
 
       {/* Main Cart & Order Summary Workspace */}
@@ -256,7 +268,7 @@ export function CartPage() {
               <button
                 type="button"
                 onClick={handleMoveAllToWishlist}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#E6D5B8] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#12100D] hover:border-[#B47816] hover:bg-[#F4EAD6] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D5B8] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#12100D] hover:border-[#B47816] hover:bg-[#F4EAD6] transition-colors cursor-pointer"
               >
                 <Heart className="h-3.5 w-3.5 text-[#B47816]" />
                 <span>Move All to Wishlist</span>

@@ -8,7 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { SectionHeading } from "@/components/common/SectionHeading";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -51,7 +51,7 @@ function SareeSideCard({ item, side, isActive, onHover, onLeave, onSelect }) {
             isLeft ? "right-2.5" : "left-2.5"
           } inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-md ${
             isActive
-              ? "bg-[#B87D14] text-white"
+              ? theme.badges.goldShade
               : "bg-black/65 text-white opacity-90"
           }`}
         >
@@ -111,7 +111,7 @@ export function InstagramReels() {
           p.image ||
           (Array.isArray(p.gallery) && p.gallery[0]) ||
           (Array.isArray(p.images) && p.images[0]) ||
-          "/banners/saree-banner-1.jpg";
+          "";
         return {
           id: pid,
           productId: pid,
@@ -319,7 +319,7 @@ export function InstagramReels() {
                       <Link
                         to={activeSaree.productUrl}
                         onClick={(e) => e.stopPropagation()}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#B87D14] hover:bg-[#C98704] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+                        className={`shrink-0 ${theme.buttons.primarySm}`}
                       >
                         <ShoppingBag className="h-3.5 w-3.5" />
                         <span>Shop Look</span>
@@ -376,7 +376,7 @@ export function InstagramReels() {
               type="button"
               onClick={() => setModalSareeId(null)}
               aria-label="Close full view"
-              className="absolute right-3 top-3 z-20 rounded-full bg-black/70 p-2 text-white hover:bg-[#B87D14] transition-colors cursor-pointer"
+              className={`absolute right-3 top-3 z-20 rounded-full bg-black/70 p-2 text-white ${theme.badges.goldHover} transition-colors cursor-pointer`}
             >
               <X className="h-4 w-4" />
             </button>

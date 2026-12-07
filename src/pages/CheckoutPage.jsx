@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import {
   PAYMENT_METHODS,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/paymentUtils";
 import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PaymentGatewayModal } from "@/components/checkout/PaymentGatewayModal";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
 
 export function CheckoutPage() {
@@ -36,6 +37,8 @@ export function CheckoutPage() {
     customerExchanges,
     verifyExchangeCode,
     markExchangeRedeemed,
+    isCustomerLoggedIn,
+    customerToken,
   } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -212,9 +215,13 @@ export function CheckoutPage() {
     let redeemedExchangeDoc = null;
 
     try {
+      const headers = { "Content-Type": "application/json" };
+      if (customerToken) {
+        headers.Authorization = `Bearer ${customerToken}`;
+      }
       const response = await fetch("http://localhost:5000/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(orderPayload),
       });
       const data = await response.json();
@@ -326,6 +333,16 @@ export function CheckoutPage() {
   const missingRequirement = Object.values(liveValidationErrors)[0] || "";
   const canProceed =
     hasSavedAddress && !missingRequirement && !exchangeRangeMismatch;
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Sign In to Checkout"
+        description="Verify your Gmail with a 6-digit OTP to place your order and keep track of your order history."
+        reason="Sign in with your Gmail OTP to complete your purchase."
+      />
+    );
+  }
 
   if (lines.length === 0) {
     return (
@@ -577,6 +594,28 @@ export function CheckoutPage() {
               <dd className="text-[#12100D]">{formatINR(total)}</dd>
             </div>
           </dl>
+
+          {/* Exchange & Courier Policy Note */}
+          <div className="mt-4 rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/80 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#6E5D47]">
+            <p className="font-semibold text-[#8B5E0B]">
+              Exchange &amp; Courier Policy Note:
+            </p>
+            <p className="mt-0.5">
+              5-day easy exchange after delivery. For verified exchanges,{" "}
+              <strong className="text-[#12100D]">
+                returning the original product is covered by CF Handlooms
+              </strong>
+              , while the{" "}
+              <strong className="text-[#12100D]">
+                replacement delivery courier charge is payable by the customer
+              </strong>
+              .{" "}
+              <span className="italic">
+                (If a defective, damaged, or wrong product was sent from CF Handlooms, all return &amp; replacement courier charges are completely free.)
+              </span>
+            </p>
+          </div>
+
           {exchangeRangeMismatch && (
             <p className="mt-2.5 text-xs font-medium text-rose-600 text-center">
               Add {formatINR(exchangeCredit - orderSubtotal)} more in products/qty to match your Exchange ID minimum ({formatINR(exchangeCredit)}).

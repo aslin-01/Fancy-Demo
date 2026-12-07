@@ -1,6 +1,8 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { cn } from "@/lib/utils";
+import { theme } from "@/theme";
+
 const Slider = React.forwardRef(({ className, ...props }, ref) => {
   const thumbCount = Array.isArray(props.value)
     ? props.value.length
@@ -11,19 +13,17 @@ const Slider = React.forwardRef(({ className, ...props }, ref) => {
   return (
     <SliderPrimitive.Root
       ref={ref}
-      className={cn(
-        "relative flex w-full touch-none select-none items-center",
-        className,
-      )}
+      className={cn(theme.slider.root, className)}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-primary/20">
-        <SliderPrimitive.Range className="absolute h-full bg-primary" />
+      <SliderPrimitive.Track className={theme.slider.track}>
+        <SliderPrimitive.Range className={theme.slider.range} />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbCount }).map((_, idx) => (
         <SliderPrimitive.Thumb
           key={idx}
-          className="block h-4 w-4 rounded-full border border-primary/50 bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+          aria-label={idx === 0 ? "Minimum price" : "Maximum price"}
+          className={theme.slider.thumb}
         />
       ))}
     </SliderPrimitive.Root>

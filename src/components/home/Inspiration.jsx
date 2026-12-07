@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Award, Sparkles, ShieldCheck, Star, Truck } from "lucide-react";
+import { useStore } from "@/lib/store";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { theme } from "@/theme";
 
@@ -12,7 +14,7 @@ const features = [
   {
     icon: Sparkles,
     title: "Wholesale & Retail Pricing",
-    text: "Direct textile mill pricing from ₹880 floral cottons and ₹1,250 Luxury Soft Silk to bulk boutique export packs.",
+    text: "Direct textile mill pricing across floral cottons, Luxury Soft Silk, and bulk boutique export packs.",
   },
   {
     icon: ShieldCheck,
@@ -47,16 +49,13 @@ const testimonials = [
   },
 ];
 
-const galleryImages = [
-  "/sarees/floral-ivory.jpg",
-  "/sarees/soft-silk-stack.jpg",
-  "/sarees/mustard-temple.jpg",
-  "/sarees/navy-powerloom.jpg",
-  "/sarees/saree-maroon.jpg",
-  "/sarees/saree-emerald.jpg",
-];
-
 export function Inspiration() {
+  const { products = [] } = useStore();
+  const galleryItems = useMemo(
+    () => products.filter((p) => p && p.image).slice(0, 6),
+    [products]
+  );
+
   return (
     <div id="inspiration">
       {/* Why shop with us */}
@@ -117,26 +116,32 @@ export function Inspiration() {
         </div>
       </section>
 
-      {/* Style Inspiration Gallery */}
-      <section className="bg-[#FFFDF9]">
-        <div className={theme.layout.sectionContainer}>
-        <SectionHeading eyebrow="@cfhandlooms" title="Woven in Heritage Grace" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {galleryImages.map((img, i) => (
-            <div key={i} className="group overflow-hidden rounded-lg">
-              <img
-                src={img}
-                alt={`CF Handlooms saree collection ${i + 1}`}
-                loading="lazy"
-                width={1024}
-                height={1280}
-                className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-108"
-              />
-            </div>
-          ))}
-        </div>
-        </div>
-      </section>
+      {/* Style Inspiration Gallery (strictly from live DB products) */}
+      {galleryItems.length > 0 && (
+        <section className="bg-[#FFFDF9]">
+          <div className={theme.layout.sectionContainer}>
+          <SectionHeading eyebrow="@cfhandlooms" title="Woven in Heritage Grace" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {galleryItems.map((p, i) => (
+              <Link
+                key={p.id || p._id || i}
+                to={`/product/${p.id || p._id}`}
+                className="group overflow-hidden rounded-lg"
+              >
+                <img
+                  src={p.image}
+                  alt={p.name || `CF Handlooms saree collection ${i + 1}`}
+                  loading="lazy"
+                  width={1024}
+                  height={1280}
+                  className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                />
+              </Link>
+            ))}
+          </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -3,10 +3,22 @@ import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
+import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
 
 export function WishlistPage() {
-  const { wishlist, products } = useStore();
+  const { wishlist, products, isCustomerLoggedIn } = useStore();
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <CustomerAuthGate
+        title="Your Saved Wishlist"
+        description="Sign in with your Gmail OTP to view and manage your saved sarees."
+        reason="Sign in with your Gmail OTP to view your Wishlist."
+      />
+    );
+  }
+
   const items = products.filter((p) => wishlist.includes(p.id) || wishlist.includes(p._id));
 
   return (

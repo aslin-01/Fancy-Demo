@@ -15,14 +15,14 @@ import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
 import { theme } from "@/theme";
 
-const FALLBACK_OFFER_BANNER = "/banners/saree-banner-1.jpg";
-
 export function OfferPage() {
   const {
     products: storeProducts,
     offers: storeOffers = [],
+    banners = [],
     refreshOffers,
   } = useStore();
+  const headerBannerImage = banners.find((b) => b.image)?.image || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState("");
@@ -114,12 +114,14 @@ export function OfferPage() {
     <div className="bg-[#FAF7F2] text-foreground select-none">
       {/* Page Header */}
       <section className="relative overflow-hidden bg-[#0C0A07] text-white py-14 sm:py-20 border-b border-[#E6D5B8]/30">
-        <img
-          src="/banners/saree-banner-1.jpg"
-          alt="CF Handlooms Offers"
-          className="absolute inset-0 h-full w-full object-cover object-right"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C0A07]/95 via-[#1C150C]/80 to-[#1C150C]/25 z-10" />
+        {headerBannerImage && (
+          <img
+            src={headerBannerImage}
+            alt="CF Handlooms Offers"
+            className="absolute inset-0 h-full w-full object-cover object-right"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0C0A07]/95 via-[#1C150C]/85 to-[#1C150C]/45 z-10" />
         <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-[#B87D14]/20 rounded-full blur-3xl pointer-events-none z-10" />
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 text-center sm:text-left">
@@ -178,10 +180,10 @@ export function OfferPage() {
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer shrink-0 ${
+                    className={`px-4 py-2 text-xs font-semibold tracking-wider uppercase cursor-pointer shrink-0 ${
                       selectedCategory === cat
-                        ? "bg-[#B87D14] text-white shadow-md shadow-[#B87D14]/20"
-                        : "bg-white text-muted-foreground border border-[#E6D5B8] hover:border-[#B87D14] hover:text-[#B87D14]"
+                        ? theme.badges.filterChipActive
+                        : "rounded-full bg-white text-muted-foreground border border-[#E6D5B8] hover:border-[#B87D14] hover:text-[#4D3004] transition-all duration-200"
                     }`}
                   >
                     {cat === "All" ? "All Offers" : cat}
@@ -226,21 +228,21 @@ export function OfferPage() {
                         key={offer._id || offer.title}
                         className="bg-white rounded-xl border border-[#E6D5B8] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group"
                       >
-                        <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-[#120E09]">
-                          <img
-                            src={offer.image || FALLBACK_OFFER_BANNER}
-                            alt={offer.title}
-                            onError={(e) => {
-                              if (e.currentTarget.src !== window.location.origin + FALLBACK_OFFER_BANNER) {
-                                e.currentTarget.src = FALLBACK_OFFER_BANNER;
-                              }
-                            }}
-                            className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-700"
-                          />
+                        <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gradient-to-br from-[#1C150C] via-[#120E09] to-[#2A1E10]">
+                          {offer.image && (
+                            <img
+                              src={offer.image}
+                              alt={offer.title}
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                              className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-700"
+                            />
+                          )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
                           <div className="absolute top-4 left-4 z-10">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-[#B87D14] text-white shadow-md">
+                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase ${theme.badges.goldShade}`}>
                               <Sparkles className="w-3 h-3" />
                               <span>{offer.badge || "SPECIAL OFFER"}</span>
                             </span>
@@ -292,11 +294,11 @@ export function OfferPage() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyCode(offer.code)}
-                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors ${
+                                className={
                                   isCopied
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-[#B87D14] hover:bg-[#8B5E0B] text-white"
-                                }`}
+                                    ? "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors bg-emerald-600 text-white"
+                                    : theme.buttons.primarySm
+                                }
                               >
                                 {isCopied ? (
                                   <>
@@ -378,7 +380,7 @@ export function OfferPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("All")}
-                  className="mt-2 px-6 py-2.5 rounded-md bg-[#B87D14] hover:bg-[#8B5E0B] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors"
+                  className={`mt-2 ${theme.buttons.primarySm}`}
                 >
                   Show All Offers
                 </button>

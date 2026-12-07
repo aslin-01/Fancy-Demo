@@ -1,8 +1,21 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Instagram, Mail, MapPin, Phone, MessageCircle } from "lucide-react";
+import { useStore } from "@/lib/store";
 
 export function Footer() {
+  const { products = [] } = useStore();
+
+  const collectionCategories = useMemo(() => {
+    const map = new Map();
+    products.forEach((p) => {
+      const cat = String(p?.category || "").trim();
+      if (!cat) return;
+      const key = cat.toLowerCase();
+      if (!map.has(key)) map.set(key, cat);
+    });
+    return Array.from(map.values()).slice(0, 6);
+  }, [products]);
   return (
     <footer className="bg-[#0C0A07] text-[#FAF7F2] border-t border-[#B87D14]/30">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -50,34 +63,19 @@ export function Footer() {
                 Shop All Sarees
               </Link>
             </li>
+            {collectionCategories.map((cat) => (
+              <li key={cat}>
+                <Link
+                  to={`/shop?category=${encodeURIComponent(cat)}`}
+                  className="hover:text-gold"
+                >
+                  {cat}
+                </Link>
+              </li>
+            ))}
             <li>
-              <Link to="/shop?category=Luxury%20Soft%20Silk" className="hover:text-gold">
-                Luxury Soft Silk
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop?category=Floral%20%26%20Organza" className="hover:text-gold">
-                Floral &amp; Organza
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop?category=Handloom%20Cotton" className="hover:text-gold">
-                Handloom Cotton
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop?category=Kanchipuram%20Silk" className="hover:text-gold">
-                Kanchipuram Silk
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop?category=Powerloom%20Sarees" className="hover:text-gold">
-                Powerloom Sarees
-              </Link>
-            </li>
-            <li>
-              <Link to="/shop?category=Wholesale%20Packs" className="hover:text-gold">
-                Wholesale Packs
+              <Link to="/offers" className="hover:text-gold">
+                Exclusive Offers
               </Link>
             </li>
             <li>
@@ -104,7 +102,7 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/shop?category=Wholesale%20Packs" className="hover:text-gold">
+              <Link to="/shop" className="hover:text-gold">
                 Wholesale &amp; Export Inquiries
               </Link>
             </li>
