@@ -53,6 +53,19 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    wishlist: {
+      type: [String],
+      default: [],
+    },
+    cart: {
+      type: [
+        {
+          productId: { type: String, required: true },
+          qty: { type: Number, default: 1, min: 1 },
+        },
+      ],
+      default: [],
+    },
     passwordSet: {
       type: Boolean,
       default: false,

@@ -53,16 +53,7 @@ const getBanners = async (req, res) => {
       query.isActive = true;
     }
 
-    let banners = await HeroBanner.find(query).sort({ order: 1, createdAt: 1 });
-
-    // Auto-seed default banners if collection is completely empty
-    if (banners.length === 0) {
-      const count = await HeroBanner.countDocuments();
-      if (count === 0) {
-        await HeroBanner.insertMany(DEFAULT_SLIDES);
-        banners = await HeroBanner.find(query).sort({ order: 1, createdAt: 1 });
-      }
-    }
+    const banners = await HeroBanner.find(query).sort({ order: 1, createdAt: 1 }).lean();
 
     res.json({
       success: true,

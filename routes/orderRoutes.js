@@ -8,8 +8,9 @@ const {
   cancelOrder,
   getMyOrders,
 } = require('../controllers/orderController');
+const { optionalCustomerAuth } = require('../middleware/authMiddleware');
 router.route('/')
-  .post(createOrder)
+  .post(optionalCustomerAuth, createOrder)
   .get(getAllOrders);
 
 router.get('/myorders', getMyOrders);

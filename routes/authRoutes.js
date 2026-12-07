@@ -8,6 +8,10 @@ const {
   adminOtpLogin,
   adminVerifyOtp,
   adminVerifyOtpAndSetPassword,
+  customerSendOtp,
+  customerVerifyOtp,
+  getCustomerSessionAndHistory,
+  updateCustomerState,
   getUserProfile,
   getCustomers,
   verifyWebsiteAccess,
@@ -16,7 +20,7 @@ const {
   updateUserAccess,
   deleteAuthorizedUser,
 } = require('../controllers/authController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
+const { protect, customerProtect } = require('../middleware/authMiddleware');
 
 // Standard Auth
 router.post('/register', registerUser);
@@ -28,6 +32,12 @@ router.post('/admin-verify-otp', adminVerifyOtp);
 router.post('/admin-verify-otp-set-password', adminVerifyOtpAndSetPassword);
 router.get('/profile', protect, getUserProfile);
 router.get('/customers', getCustomers);
+
+// Customer Storefront Gmail OTP Login & History Sync
+router.post('/customer-send-otp', customerSendOtp);
+router.post('/customer-verify-otp', customerVerifyOtp);
+router.get('/customer-me', customerProtect, getCustomerSessionAndHistory);
+router.put('/customer-state', customerProtect, updateCustomerState);
 
 // Website Entry Access Verification (Public endpoint for storefront)
 router.get('/verify-access', verifyWebsiteAccess);

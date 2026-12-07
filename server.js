@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
@@ -27,8 +28,10 @@ process.on('unhandledRejection', (reason, promise) => {
 connectDB();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Middlewares
+app.use(compression({ threshold: 1024 }));
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

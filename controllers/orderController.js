@@ -64,9 +64,9 @@ const createOrder = async (req, res) => {
 
     const order = await Order.create({
       orderNumber,
-      user: req.user ? req.user._id : null,
+      user: req.customer?._id || (req.user ? req.user._id : null),
       customerName,
-      customerEmail,
+      customerEmail: req.customer?.email || customerEmail,
       customerPhone,
       shippingAddress,
       items,
