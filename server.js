@@ -34,7 +34,8 @@ app.set('trust proxy', 1);
 // Middlewares
 app.use(compression({ threshold: 1024 }));
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => callback(null, origin || true),
+  credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));

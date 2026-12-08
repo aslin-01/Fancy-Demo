@@ -810,11 +810,20 @@ const customerVerifyOtp = async (req, res) => {
     await user.save();
 
     const { orders, exchanges } = await fetchUserHistory(user);
+    const token = generateToken(user._id);
+    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+
+    res.cookie('cf_customer_session', token, {
+      httpOnly: true,
+      secure: isHttps,
+      sameSite: isHttps ? 'none' : 'lax',
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      path: '/',
+    });
 
     return res.json({
       success: true,
       data: {
-        token: generateToken(user._id),
         user: formatCustomerPayload(user),
         orders,
         exchanges,
@@ -824,6 +833,20 @@ const customerVerifyOtp = async (req, res) => {
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
+};
+
+// @desc    Clear customer HttpOnly session cookie
+// @route   POST /api/auth/customer-logout
+// @access  Public
+const customerLogoutSession = (req, res) => {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.clearCookie('cf_customer_session', {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? 'none' : 'lax',
+    path: '/',
+  });
+  return res.json({ success: true, message: 'Signed out.' });
 };
 
 // @desc    Get authenticated customer session, wishlist, cart, and order/exchange history
@@ -911,6 +934,7 @@ module.exports = {
   adminVerifyOtpAndSetPassword,
   customerSendOtp,
   customerVerifyOtp,
+  customerLogoutSession,
   getCustomerSessionAndHistory,
   updateCustomerState,
   getUserProfile,

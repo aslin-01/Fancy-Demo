@@ -10,6 +10,7 @@ const {
   adminVerifyOtpAndSetPassword,
   customerSendOtp,
   customerVerifyOtp,
+  customerLogoutSession,
   getCustomerSessionAndHistory,
   updateCustomerState,
   getUserProfile,
@@ -36,6 +37,7 @@ router.get('/customers', getCustomers);
 // Customer Storefront Gmail OTP Login & History Sync
 router.post('/customer-send-otp', customerSendOtp);
 router.post('/customer-verify-otp', customerVerifyOtp);
+router.post('/customer-logout', customerLogoutSession);
 router.get('/customer-me', customerProtect, getCustomerSessionAndHistory);
 router.put('/customer-state', customerProtect, updateCustomerState);
 

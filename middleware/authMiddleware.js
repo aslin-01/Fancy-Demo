@@ -35,11 +35,38 @@ const adminOnly = (req, res, next) => {
   return next();
 };
 
-const customerProtect = async (req, res, next) => {
+const CUSTOMER_COOKIE_NAME = 'cf_customer_session';
+
+const parseCookie = (req, name) => {
+  const raw = String(req?.headers?.cookie || '');
+  if (!raw) return '';
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    if (part.slice(0, idx).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      } catch {
+        return part.slice(idx + 1).trim();
+      }
+    }
+  }
+  return '';
+};
+
+const extractCustomerToken = (req) => {
   if (
-    !req.headers.authorization ||
-    !req.headers.authorization.startsWith('Bearer ')
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer ')
   ) {
+    return req.headers.authorization.split(' ')[1];
+  }
+  return parseCookie(req, CUSTOMER_COOKIE_NAME);
+};
+
+const customerProtect = async (req, res, next) => {
+  const token = extractCustomerToken(req);
+  if (!token) {
     return res.status(401).json({
       success: false,
       message: 'Please sign in with your Gmail OTP to continue.',
@@ -47,7 +74,6 @@ const customerProtect = async (req, res, next) => {
   }
 
   try {
-    const token = req.headers.authorization.split(' ')[1];
     const decoded = jwt.verify(
       token,
       process.env.JWT_SECRET || 'cfhandlooms_super_secret_jwt_key_2026_luxury_secure'
@@ -76,12 +102,9 @@ const customerProtect = async (req, res, next) => {
 };
 
 const optionalCustomerAuth = async (req, res, next) => {
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer ')
-  ) {
+  const token = extractCustomerToken(req);
+  if (token) {
     try {
-      const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(
         token,
         process.env.JWT_SECRET || 'cfhandlooms_super_secret_jwt_key_2026_luxury_secure'
