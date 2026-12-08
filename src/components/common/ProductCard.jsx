@@ -26,7 +26,11 @@ function resolveSwatchHex(name = "", explicitCode = null) {
   return match ? match[1] : "#B87D14";
 }
 
-export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
+export function ProductCard({
+  product,
+  imageAspect = "aspect-[9/10]",
+  priceClassName = "text-[14px] sm:text-[17px]",
+}) {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, wishlist } = useStore();
   const pId = product?.id || product?._id;
@@ -147,71 +151,64 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
       </div>
 
       {/* Clean Split Left/Right Info Area */}
-      <div className="flex flex-1 flex-col p-3 bg-white">
-        <div className="mt-auto flex items-stretch justify-between gap-3 mb-2.5">
-          {/* Left: Fabric Badge, Title & Amount */}
-          <div className="flex min-w-0 flex-1 flex-col justify-between">
-            <div className="space-y-1.5">
-              <span className="inline-block max-w-full truncate rounded-full border border-[#E6D5B8]/80 bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase text-[#8B5E0B]">
-                {product.fabric || product.category}
-              </span>
-              <Link
-                to={`/product/${pId}`}
-                title={product.name}
-                className="block font-display text-[17px] sm:text-[18px] leading-snug font-semibold text-[#12100D] line-clamp-1"
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3 bg-white">
+        {/* Top Row: Fabric Badge & Rating */}
+        <div className="flex items-center justify-between gap-1.5 mb-1.5">
+          <span className="inline-block min-w-0 truncate rounded-full border border-[#E6D5B8]/80 bg-[#FAF7F2] px-2 py-0.5 sm:px-2.5 text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase text-[#8B5E0B]">
+            {product.fabric || product.category}
+          </span>
+          {Number(product.rating) > 0 && (
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px]">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 fill-[#E5A922]"
               >
-                {product.name}
-              </Link>
-            </div>
+                <polygon points="12 1.5 15.1 8.3 22.5 9.2 17 14.3 18.5 21.6 12 18 5.5 21.6 7 14.3 1.5 9.2 8.9 8.3 12 1.5" />
+              </svg>
+              <span className="font-semibold text-[#12100D]">{product.rating}</span>
+            </span>
+          )}
+        </div>
 
-            <div className="flex items-baseline gap-1.5 pt-1.5">
-              <span className="text-[17px] font-bold tracking-tight text-[#12100D]">
-                {formatINR(product.price)}
+        {/* Product Title */}
+        <Link
+          to={`/product/${pId}`}
+          title={product.name}
+          className="block truncate font-display text-[15px] sm:text-[18px] leading-snug font-semibold text-[#12100D]"
+        >
+          {product.name}
+        </Link>
+
+        {/* Price & Color Swatches Row */}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2 mb-2.5">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-1 sm:gap-1.5">
+            <span className={`${priceClassName} font-bold tracking-tight text-[#12100D]`}>
+              {formatINR(product.price)}
+            </span>
+            {product.mrp && Number(product.mrp) > Number(product.price) && (
+              <span className="text-[10px] sm:text-[11px] text-[#6E5D47] line-through">
+                {formatINR(product.mrp)}
               </span>
-              {product.mrp && Number(product.mrp) > Number(product.price) && (
-                <span className="text-[11px] text-[#6E5D47] line-through">
-                  {formatINR(product.mrp)}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Right: Sharp Rating Pill & Color Swatches Pill */}
-          <div className="flex shrink-0 flex-col items-end justify-between text-right">
-            {Number(product.rating) > 0 ? (
-              <span className="inline-flex items-center gap-1 text-[11px]">
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 fill-[#E5A922]"
-                >
-                  <polygon points="12 1.5 15.1 8.3 22.5 9.2 17 14.3 18.5 21.6 12 18 5.5 21.6 7 14.3 1.5 9.2 8.9 8.3 12 1.5" />
-                </svg>
-                <span className="font-semibold text-[#12100D]">{product.rating}</span>
-              </span>
-            ) : (
-              <span />
-            )}
-
-            {colorsList.length > 0 && (
-              <div className="pt-1.5">
-                <div className="inline-flex items-center gap-1 rounded-full border border-[#E6D5B8]/80 bg-[#FAF7F2] p-1">
-                  {colorsList.slice(0, 4).map((c, i) => (
-                    <span
-                      key={i}
-                      title={c.name}
-                      className="h-3 w-3 rounded-full ring-1 ring-[#C89B49]/60 shadow-2xs shrink-0"
-                      style={{ backgroundColor: c.code || '#B87D14' }}
-                    />
-                  ))}
-                </div>
-              </div>
             )}
           </div>
+
+          {colorsList.length > 0 && (
+            <div className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[#E6D5B8]/80 bg-[#FAF7F2] p-0.5 sm:p-1">
+              {colorsList.slice(0, 4).map((c, i) => (
+                <span
+                  key={i}
+                  title={c.name}
+                  className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full ring-1 ring-[#C89B49]/60 shadow-2xs shrink-0"
+                  style={{ backgroundColor: c.code || '#B87D14' }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Action Button */}
-        <div className="my-2">
+        <div className="my-0.5 sm:my-1">
 
           <button
             type="button"
@@ -221,7 +218,7 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
               addToCart(pId);
             }}
             disabled={!product.inStock}
-            className="group/btn relative flex h-9 w-full items-center overflow-hidden rounded-full border border-[#B87D14]/60 bg-gradient-to-r from-[#FAF7F2] via-[#ECD7AC] to-[#C89B49] px-3.5 font-body text-[13px] font-semibold tracking-[0.04em] text-[#4D3004] shadow-xs transition-all duration-300 hover:border-[#8B5E0B] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+            className="group/btn relative flex h-8 sm:h-9 w-full items-center overflow-hidden rounded-full border border-[#B87D14]/60 bg-gradient-to-r from-[#FAF7F2] via-[#ECD7AC] to-[#C89B49] px-2.5 sm:px-3.5 font-body text-[11.5px] sm:text-[13px] font-semibold tracking-[0.03em] sm:tracking-[0.04em] text-[#4D3004] shadow-xs transition-all duration-300 hover:border-[#8B5E0B] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
           >
             <span
               aria-hidden="true"
@@ -231,7 +228,7 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
               aria-hidden="true"
               className="grow-0 basis-0 transition-[flex-grow] duration-500 ease-out group-hover/btn:grow"
             />
-            <ShoppingCart className="relative z-10 h-3.5 w-3.5 shrink-0 stroke-[2.1] text-[#6B4506]" />
+            <ShoppingCart className="relative z-10 h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 stroke-[2.1] text-[#6B4506]" />
             <span
               aria-hidden="true"
               className="grow basis-1.5 shrink-0 transition-[flex-grow] duration-500 ease-out group-hover/btn:grow-0"
@@ -241,7 +238,7 @@ export function ProductCard({ product, imageAspect = "aspect-[9/10]" }) {
             </span>
             <span
               aria-hidden="true"
-              className="grow basis-5 shrink-0 transition-[flex-basis,flex-grow] duration-500 ease-out group-hover/btn:basis-0"
+              className="grow basis-3 sm:basis-5 shrink-0 transition-[flex-basis,flex-grow] duration-500 ease-out group-hover/btn:basis-0"
             />
           </button>
         </div>

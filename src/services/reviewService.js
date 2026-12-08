@@ -9,6 +9,7 @@ export async function fetchProductReviews(productId, token = "") {
     `${API_BASE}/reviews/product/${encodeURIComponent(productId)}`,
     {
       headers,
+      credentials: "include",
       signal: AbortSignal.timeout(30000),
     }
   );
@@ -22,6 +23,7 @@ export async function fetchProductReviews(productId, token = "") {
 export async function submitProductReview({ productId, rating, title, comment }, token) {
   const res = await fetch(`${API_BASE}/reviews`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

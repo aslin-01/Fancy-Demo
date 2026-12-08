@@ -31,7 +31,7 @@ export function ScrollToTop() {
       onClick={scrollUp}
       aria-label="Scroll back to top"
       title="Back to top"
-      className={`fixed bottom-8 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#E5A922]/40 bg-[#0C0A07] text-white shadow-lg shadow-[#B87D14]/30 transition-all duration-300 ${theme.badges.goldHover} hover:scale-110 hover:shadow-[#B87D14]/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#E5A922] ${
+      className={`fixed bottom-[5.25rem] right-[26px] z-50 flex h-11 w-11 items-center justify-center rounded-full border border-[#E5A922]/40 bg-[#0C0A07] text-white shadow-lg shadow-[#B87D14]/30 transition-all duration-300 ${theme.badges.goldHover} hover:scale-110 hover:shadow-[#B87D14]/50 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#E5A922] ${
         visible
           ? "opacity-100 translate-y-0 pointer-events-auto"
           : "opacity-0 translate-y-4 pointer-events-none"

@@ -135,7 +135,7 @@ export const theme = {
   // 4. Layouts & Section Containers
   layout: {
     pageContainer: "mx-auto max-w-7xl px-4 py-10",
-    sectionContainer: "mx-auto max-w-7xl px-4 py-20",
+    sectionContainer: "mx-auto max-w-7xl px-4 py-12 sm:py-20",
     sectionCompact: "mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:py-20",
     narrowContainer: "mx-auto max-w-2xl px-4 py-20 text-center",
     emptyState: "mx-auto max-w-2xl px-4 py-24 text-center",
@@ -167,7 +167,7 @@ export const theme = {
     outline:
       `group inline-flex items-center justify-center gap-2 rounded-full border border-[#B87D14] px-8 py-3 text-sm font-medium tracking-[0.08em] uppercase text-[#B87D14] bg-transparent transition-all duration-200 ${GOLD_HOVER_SHADE} hover:shadow-md active:scale-[0.98] cursor-pointer text-center`,
     outlineLight:
-      "group inline-flex items-center justify-center gap-2 rounded-full border border-white/60 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-white transition-all duration-200 hover:bg-white hover:text-[#B87D14] hover:border-white hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
+      "group inline-flex items-center justify-center gap-2 rounded-full border border-[#ECD7AC]/75 bg-white/10 backdrop-blur-sm px-8 py-3.5 text-sm font-medium tracking-[0.08em] uppercase text-[#FAF7F2] transition-all duration-200 hover:border-[#8B5E0B] hover:bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_50%,#C89B49_100%)] hover:text-[#4D3004] hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer text-center",
     actionCard: `group w-full flex h-9 items-center justify-center gap-2 px-3.5 text-[13px] tracking-[0.04em] ${GOLD_PILL_GRADIENT}`,
     actionDark: `group w-full flex h-9 items-center justify-center gap-2 px-3.5 text-[13px] tracking-[0.04em] ${GOLD_PILL_GRADIENT}`,
     inputSubmit:
@@ -276,7 +276,7 @@ export const theme = {
   sections: {
     pageRoot: "bg-[#FAF7F2] text-foreground",
     heroDark:
-      "relative overflow-hidden bg-[#0C0A07] text-white py-12 sm:py-16 lg:py-20 border-b border-[#E6D5B8]/30",
+      "relative overflow-hidden bg-[#0C0A07] text-white py-12 sm:py-16 lg:py-20 min-h-[310px] sm:min-h-[350px] lg:min-h-[390px] flex items-center border-b border-[#E6D5B8]/30",
     heroDarkOverlay:
       "absolute inset-0 bg-gradient-to-r from-[#0C0A07] via-[#1C150C]/90 to-[#2A1E10]/70",
     champagneBand: "bg-[#F8F0E3] border-b border-[#E6D5B8]/60",
@@ -312,7 +312,7 @@ export const theme = {
     gateCard:
       "rounded-xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm space-y-5",
     verifiedBadge:
-      "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800",
+      "inline-flex items-center gap-1.5 rounded-full border border-[#B87D14]/55 bg-[linear-gradient(90deg,#FAF7F2_0%,#F4E6CE_55%,#ECD7AC_100%)] px-3 py-1 text-xs font-medium text-[#6B4506]",
   },
 };
 

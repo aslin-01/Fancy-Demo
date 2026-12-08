@@ -34,6 +34,11 @@ const INITIAL_FORM = {
   message: "",
 };
 
+const REACH_CARD_CLASS =
+  "rounded-lg border border-border bg-card p-4 flex items-start gap-4 text-left transition-shadow hover:shadow-lg hover:border-[#E6D5B8] sm:block sm:p-6 sm:text-center";
+const REACH_ICON_CLASS =
+  "shrink-0 grid h-11 w-11 place-items-center rounded-full bg-[#F5EEDB] border border-[#E6D5B8] sm:mx-auto sm:h-14 sm:w-14";
+
 export function ContactPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -87,7 +92,7 @@ export function ContactPage() {
         <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-[#B87D14]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -right-20 -top-20 w-72 h-72 bg-[#E5A922]/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:text-left">
+        <div className="relative z-10 w-full mx-auto max-w-7xl px-4 text-center sm:text-left">
           <div className="max-w-2xl space-y-3">
             <div className={theme.badges.heroPill}>
               <Sparkles className="w-3.5 h-3.5 text-[#F5D061] shrink-0" />
@@ -114,75 +119,83 @@ export function ContactPage() {
           </div>
 
           <div className={theme.layout.gridFeaturesResponsive}>
-            <div className={theme.cards.feature}>
-              <div className={theme.icons.circleGold}>
-                <MapPin className="h-6 w-6 text-[#B87D14]" />
+            <div className={REACH_CARD_CLASS}>
+              <div className={REACH_ICON_CLASS}>
+                <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-[#B87D14]" />
               </div>
-              <h3 className={`mt-4 ${theme.typography.h3Card}`}>Visit Showroom</h3>
-              <p className={`mt-2 ${theme.typography.bodyMuted} leading-relaxed`}>
-                CF Handlooms — Arumanai, Kanyakumari District, Tamil Nadu
-              </p>
-            </div>
-
-            <div className={theme.cards.feature}>
-              <div className={theme.icons.circleGold}>
-                <Phone className="h-6 w-6 text-[#B87D14]" />
-              </div>
-              <h3 className={`mt-4 ${theme.typography.h3Card}`}>Call Our Desk</h3>
-              <div className={`mt-2 ${theme.typography.bodyMuted} space-y-1`}>
-                <a href="tel:+918722152721" className={`block ${theme.typography.linkGold}`}>
-                  +91 87221 52721
-                </a>
-                <a href="tel:+919488333520" className={`block ${theme.typography.linkGold}`}>
-                  +91 94883 33520
-                </a>
+              <div className="min-w-0 flex-1 sm:mt-4">
+                <h3 className={theme.typography.h3Card}>Visit Showroom</h3>
+                <p className={`mt-1 sm:mt-2 ${theme.typography.bodyMuted} leading-relaxed`}>
+                  CF Handlooms — Arumanai, Kanyakumari District, Tamil Nadu
+                </p>
               </div>
             </div>
 
-            <div className={theme.cards.feature}>
-              <div className={theme.icons.circleGold}>
-                <MessageCircle className="h-6 w-6 text-[#B87D14]" />
+            <div className={REACH_CARD_CLASS}>
+              <div className={REACH_ICON_CLASS}>
+                <Phone className="h-5 w-5 sm:h-6 sm:w-6 text-[#B87D14]" />
               </div>
-              <h3 className={`mt-4 ${theme.typography.h3Card}`}>WhatsApp Catalog</h3>
-              <p className={`mt-2 ${theme.typography.bodyMuted}`}>
-                <a
-                  href="https://wa.me/c/919025457770"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`underline underline-offset-4 ${theme.typography.linkGold}`}
-                >
-                  +91 90254 57770
-                </a>
-              </p>
-              <p className={`mt-1 ${theme.typography.bodyMuted} text-xs`}>
-                Quick booking &amp; wholesale photos
-              </p>
+              <div className="min-w-0 flex-1 sm:mt-4">
+                <h3 className={theme.typography.h3Card}>Call Our Desk</h3>
+                <div className={`mt-1 sm:mt-2 ${theme.typography.bodyMuted} space-y-1`}>
+                  <a href="tel:+918722152721" className={`block ${theme.typography.linkGold}`}>
+                    +91 87221 52721
+                  </a>
+                  <a href="tel:+919488333520" className={`block ${theme.typography.linkGold}`}>
+                    +91 94883 33520
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <div className={theme.cards.feature}>
-              <div className={theme.icons.circleGold}>
-                <Mail className="h-6 w-6 text-[#B87D14]" />
+            <div className={REACH_CARD_CLASS}>
+              <div className={REACH_ICON_CLASS}>
+                <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6 text-[#B87D14]" />
               </div>
-              <h3 className={`mt-4 ${theme.typography.h3Card}`}>Email &amp; Social</h3>
-              <p className={`mt-2 ${theme.typography.bodyMuted} break-all`}>
-                <a
-                  href="mailto:orders@cfhandlooms.com"
-                  className={theme.typography.linkGold}
-                >
-                  orders@cfhandlooms.com
-                </a>
-              </p>
-              <p className={`mt-1 ${theme.typography.bodyMuted} text-xs`}>
-                <a
-                  href="https://www.instagram.com/cfhandlooms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1 ${theme.typography.linkGold}`}
-                >
-                  <Instagram className="h-3.5 w-3.5" />
-                  <span>@cfhandlooms</span>
-                </a>
-              </p>
+              <div className="min-w-0 flex-1 sm:mt-4">
+                <h3 className={theme.typography.h3Card}>WhatsApp Catalog</h3>
+                <p className={`mt-1 sm:mt-2 ${theme.typography.bodyMuted}`}>
+                  <a
+                    href="https://wa.me/c/919025457770"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`underline underline-offset-4 ${theme.typography.linkGold}`}
+                  >
+                    +91 90254 57770
+                  </a>
+                </p>
+                <p className={`mt-1 ${theme.typography.bodyMuted} text-xs`}>
+                  Quick booking &amp; wholesale photos
+                </p>
+              </div>
+            </div>
+
+            <div className={REACH_CARD_CLASS}>
+              <div className={REACH_ICON_CLASS}>
+                <Mail className="h-5 w-5 sm:h-6 sm:w-6 text-[#B87D14]" />
+              </div>
+              <div className="min-w-0 flex-1 sm:mt-4">
+                <h3 className={theme.typography.h3Card}>Email &amp; Social</h3>
+                <p className={`mt-1 sm:mt-2 ${theme.typography.bodyMuted} break-all`}>
+                  <a
+                    href="mailto:orders@cfhandlooms.com"
+                    className={theme.typography.linkGold}
+                  >
+                    orders@cfhandlooms.com
+                  </a>
+                </p>
+                <p className={`mt-1 ${theme.typography.bodyMuted} text-xs`}>
+                  <a
+                    href="https://www.instagram.com/cfhandlooms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1 ${theme.typography.linkGold}`}
+                  >
+                    <Instagram className="h-3.5 w-3.5" />
+                    <span>@cfhandlooms</span>
+                  </a>
+                </p>
+              </div>
             </div>
           </div>
         </div>

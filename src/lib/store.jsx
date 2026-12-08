@@ -2,8 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useState, useMemo, u
 import { productService } from "@/services/productService";
 
 const API_BASE = "http://localhost:5000/api";
-const CUSTOMER_TOKEN_KEY = "cf_customer_token";
-const CUSTOMER_USER_KEY = "cf_customer_user";
 
 const StoreContext = createContext(null);
 
@@ -33,16 +31,6 @@ const normalizeServerOrder = (remote) => ({
   createdAt: remote.createdAt,
   updatedAt: remote.updatedAt,
 });
-
-function read(key, fallback) {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const EMPTY_PROFILE = {
   name: "",
@@ -80,13 +68,12 @@ export function StoreProvider({ children }) {
   const [customerExchanges, setCustomerExchanges] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
-  const [customerToken, setCustomerToken] = useState(() =>
-    typeof window !== "undefined" ? window.localStorage.getItem(CUSTOMER_TOKEN_KEY) || "" : ""
-  );
-  const [customerUser, setCustomerUser] = useState(() => read(CUSTOMER_USER_KEY, null));
+  const [customerToken, setCustomerToken] = useState("");
+  const [customerUser, setCustomerUser] = useState(null);
   const [authModalState, setAuthModalState] = useState({ open: false, reason: "" });
 
-  const tokenRef = useRef(customerToken);
+  const tokenRef = useRef("");
+  const customerUserRef = useRef(null);
   const cartRef = useRef(cart);
   const wishlistRef = useRef(wishlist);
   const pendingAuthCallbackRef = useRef(null);
@@ -96,6 +83,10 @@ export function StoreProvider({ children }) {
   }, [customerToken]);
 
   useEffect(() => {
+    customerUserRef.current = customerUser;
+  }, [customerUser]);
+
+  useEffect(() => {
     cartRef.current = cart;
   }, [cart]);
 
@@ -103,17 +94,18 @@ export function StoreProvider({ children }) {
     wishlistRef.current = wishlist;
   }, [wishlist]);
 
-  const isCustomerLoggedIn = Boolean(customerToken && customerUser?.email);
+  const isCustomerLoggedIn = Boolean(customerUser?.email);
 
   const syncCustomerStateToServer = useCallback(async (token, patch) => {
     const activeToken = token || tokenRef.current;
-    if (!activeToken) return;
+    if (!activeToken && !customerUserRef.current?.email) return;
     try {
       await fetch(`${API_BASE}/auth/customer-state`, {
         method: "PUT",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${activeToken}`,
+          ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
         },
         body: JSON.stringify(patch),
         signal: AbortSignal.timeout(30000),
@@ -123,9 +115,10 @@ export function StoreProvider({ children }) {
     }
   }, []);
 
-  const customerLogout = useCallback(() => {
+  const clearInMemorySession = useCallback(() => {
     pendingAuthCallbackRef.current = null;
     tokenRef.current = "";
+    customerUserRef.current = null;
     cartRef.current = [];
     wishlistRef.current = [];
     setCustomerToken("");
@@ -136,20 +129,16 @@ export function StoreProvider({ children }) {
     setCustomerOrders([]);
     setCustomerExchanges([]);
     setAuthModalState({ open: false, reason: "" });
-    if (typeof window !== "undefined") {
-      [
-        CUSTOMER_TOKEN_KEY,
-        CUSTOMER_USER_KEY,
-        "cf-cart",
-        "vk-cart",
-        "cf-wishlist",
-        "vk-wishlist",
-        "mf_customer_profile",
-        "mf_customer_orders",
-        "mf_customer_exchanges",
-      ].forEach((k) => window.localStorage.removeItem(k));
-    }
   }, []);
+
+  const customerLogout = useCallback(() => {
+    clearInMemorySession();
+    fetch(`${API_BASE}/auth/customer-logout`, {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+    }).catch(() => {});
+  }, [clearInMemorySession]);
 
   const hydrateCustomerSession = useCallback((payload) => {
     if (!payload) return;
@@ -158,16 +147,11 @@ export function StoreProvider({ children }) {
     if (token) {
       tokenRef.current = token;
       setCustomerToken(token);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
-      }
     }
 
     if (user) {
+      customerUserRef.current = user;
       setCustomerUser(user);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(user));
-      }
 
       const nextProfile = {
         name: String(user.name || "").trim(),
@@ -179,9 +163,6 @@ export function StoreProvider({ children }) {
         pin: String(user.address?.pin || "").replace(/\D/g, "").slice(0, 6),
       };
       setCustomerProfile(nextProfile);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mf_customer_profile", JSON.stringify(nextProfile));
-      }
 
       const nextWishlist = Array.isArray(user.wishlist) ? user.wishlist : [];
       const nextCart = Array.isArray(user.cart) ? user.cart : [];
@@ -189,40 +170,30 @@ export function StoreProvider({ children }) {
       cartRef.current = nextCart;
       setWishlist(nextWishlist);
       setCart(nextCart);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("cf-wishlist", JSON.stringify(nextWishlist));
-        window.localStorage.setItem("cf-cart", JSON.stringify(nextCart));
-      }
     }
 
     if (Array.isArray(orders)) {
       const normalizedOrders = orders.map(normalizeServerOrder);
       setCustomerOrders(normalizedOrders);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mf_customer_orders", JSON.stringify(normalizedOrders));
-      }
     }
 
     if (Array.isArray(exchanges)) {
       setCustomerExchanges(exchanges);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mf_customer_exchanges", JSON.stringify(exchanges));
-      }
     }
   }, []);
 
   const refreshCustomerSession = useCallback(
     async (explicitToken = "") => {
       const activeToken = explicitToken || tokenRef.current;
-      if (!activeToken) return null;
       try {
         const res = await fetch(`${API_BASE}/auth/customer-me`, {
-          headers: { Authorization: `Bearer ${activeToken}` },
+          credentials: "include",
+          headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
           cache: "no-cache",
           signal: AbortSignal.timeout(35000),
         });
         if (res.status === 401 || res.status === 403) {
-          customerLogout();
+          clearInMemorySession();
           return null;
         }
         const json = await res.json().catch(() => ({}));
@@ -235,7 +206,7 @@ export function StoreProvider({ children }) {
       }
       return null;
     },
-    [customerLogout, hydrateCustomerSession]
+    [clearInMemorySession, hydrateCustomerSession]
   );
 
   const openCustomerLogin = useCallback((reason = "", onAuthenticated = null) => {
@@ -251,7 +222,7 @@ export function StoreProvider({ children }) {
 
   const requireCustomerAuth = useCallback(
     (actionFn, reason = "Sign in with your Gmail OTP to continue.") => {
-      if (tokenRef.current) {
+      if (tokenRef.current || customerUserRef.current?.email) {
         if (typeof actionFn === "function") actionFn();
         return true;
       }
@@ -265,6 +236,7 @@ export function StoreProvider({ children }) {
     const cleanEmail = String(email || "").toLowerCase().trim();
     const res = await fetch(`${API_BASE}/auth/customer-send-otp`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: cleanEmail }),
       signal: AbortSignal.timeout(35000),
@@ -282,6 +254,7 @@ export function StoreProvider({ children }) {
       const cleanOtp = String(otp || "").trim();
       const res = await fetch(`${API_BASE}/auth/customer-verify-otp`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
         signal: AbortSignal.timeout(35000),
@@ -361,55 +334,17 @@ export function StoreProvider({ children }) {
     };
   }, [refreshOffers, refreshBanners]);
 
-  // Hydrate authenticated customer session & history only when logged in
+  // Hydrate authenticated customer session & history from HttpOnly cookie (no localStorage)
   useEffect(() => {
-    const savedToken =
-      typeof window !== "undefined" ? window.localStorage.getItem(CUSTOMER_TOKEN_KEY) || "" : "";
-    const savedUser = read(CUSTOMER_USER_KEY, null);
-
-    if (!savedToken || !savedUser?.email) {
-      customerLogout();
-      setHydrated(true);
-      return;
-    }
-
-    const savedCart = read("cf-cart", []);
-    const savedWishlist = read("cf-wishlist", []);
-    const savedProfile = read("mf_customer_profile", null);
-    const savedOrders = read("mf_customer_orders", []);
-    const savedExchanges = read("mf_customer_exchanges", []);
-    const validCart = Array.isArray(savedCart) ? savedCart : [];
-    const validWishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
-    cartRef.current = validCart;
-    wishlistRef.current = validWishlist;
-    setCart(validCart);
-    setWishlist(validWishlist);
-    if (savedProfile && typeof savedProfile === "object") {
-      setCustomerProfile({ ...EMPTY_PROFILE, ...savedProfile, email: savedUser.email });
-    } else {
-      setCustomerProfile({ ...EMPTY_PROFILE, name: savedUser.name || "", email: savedUser.email });
-    }
-    if (Array.isArray(savedOrders)) {
-      setCustomerOrders(savedOrders);
-    }
-    if (Array.isArray(savedExchanges)) {
-      setCustomerExchanges(savedExchanges);
-    }
-    setHydrated(true);
-    refreshCustomerSession(savedToken);
-  }, [customerLogout, refreshCustomerSession]);
-
-  useEffect(() => {
-    if (hydrated && customerToken) {
-      window.localStorage.setItem("cf-cart", JSON.stringify(cart));
-    }
-  }, [cart, hydrated, customerToken]);
-
-  useEffect(() => {
-    if (hydrated && customerToken) {
-      window.localStorage.setItem("cf-wishlist", JSON.stringify(wishlist));
-    }
-  }, [wishlist, hydrated, customerToken]);
+    let active = true;
+    (async () => {
+      await refreshCustomerSession();
+      if (active) setHydrated(true);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [refreshCustomerSession]);
 
   // Active products for the public storefront (with live non-expired offer prices applied)
   const products = useMemo(() => {
@@ -524,7 +459,7 @@ export function StoreProvider({ children }) {
       syncCustomerStateToServer(tokenRef.current, { cart: next });
     };
 
-    if (!tokenRef.current) {
+    if (!tokenRef.current && !customerUserRef.current?.email) {
       openCustomerLogin(
         "Sign in with your Gmail OTP to add items to your Cart.",
         performAdd
@@ -574,9 +509,6 @@ export function StoreProvider({ children }) {
       pin: String(profileData.pin || "").replace(/\D/g, "").slice(0, 6),
     };
     setCustomerProfile(clean);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("mf_customer_profile", JSON.stringify(clean));
-    }
     syncCustomerStateToServer(tokenRef.current, { profile: clean });
     return clean;
   };
@@ -588,9 +520,6 @@ export function StoreProvider({ children }) {
       email: customerUser?.email || "",
     };
     setCustomerProfile(reset);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("mf_customer_profile", JSON.stringify(reset));
-    }
     syncCustomerStateToServer(tokenRef.current, { profile: reset });
   };
 
@@ -600,27 +529,17 @@ export function StoreProvider({ children }) {
   );
 
   const addCustomerOrder = (order) => {
-    setCustomerOrders((prev) => {
-      const next = [order, ...prev];
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mf_customer_orders", JSON.stringify(next));
-      }
-      return next;
-    });
+    setCustomerOrders((prev) => [order, ...prev]);
   };
 
   const updateCustomerOrder = useCallback((orderId, updates) => {
-    setCustomerOrders((prev) => {
-      const next = prev.map((ord) =>
+    setCustomerOrders((prev) =>
+      prev.map((ord) =>
         String(ord.orderId).toUpperCase() === String(orderId).toUpperCase()
           ? { ...ord, ...updates }
           : ord
-      );
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mf_customer_orders", JSON.stringify(next));
-      }
-      return next;
-    });
+      )
+    );
   }, []);
 
   const fetchOrderTracking = useCallback(
@@ -740,16 +659,12 @@ export function StoreProvider({ children }) {
     });
 
     if (patches.size > 0) {
-      setCustomerOrders((prev) => {
-        const next = prev.map((ord) => {
+      setCustomerOrders((prev) =>
+        prev.map((ord) => {
           const patch = patches.get(String(ord.orderId).toUpperCase());
           return patch ? { ...ord, ...patch } : ord;
-        });
-        if (typeof window !== "undefined") {
-          window.localStorage.setItem("mf_customer_orders", JSON.stringify(next));
-        }
-        return next;
-      });
+        })
+      );
     }
     return patches;
   }, [customerOrders]);
@@ -850,17 +765,9 @@ export function StoreProvider({ children }) {
         (ex) =>
           String(ex.requestNumber || ex._id || "").toUpperCase() === key
       );
-      const next =
-        idx >= 0
-          ? prev.map((ex, i) => (i === idx ? { ...ex, ...exchangeDoc } : ex))
-          : [exchangeDoc, ...prev];
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(
-          "mf_customer_exchanges",
-          JSON.stringify(next)
-        );
-      }
-      return next;
+      return idx >= 0
+        ? prev.map((ex, i) => (i === idx ? { ...ex, ...exchangeDoc } : ex))
+        : [exchangeDoc, ...prev];
     });
     return exchangeDoc;
   }, []);
@@ -1195,7 +1102,7 @@ export function StoreProvider({ children }) {
       syncCustomerStateToServer(tokenRef.current, { wishlist: next });
     };
 
-    if (!tokenRef.current) {
+    if (!tokenRef.current && !customerUserRef.current?.email) {
       openCustomerLogin(
         "Sign in with your Gmail OTP to save sarees to your Wishlist.",
         performToggle
@@ -1269,6 +1176,7 @@ export function StoreProvider({ children }) {
         cartCount,
         subtotal,
         // Customer Auth & Session
+        authHydrated: hydrated,
         customerUser,
         customerToken,
         isCustomerLoggedIn,

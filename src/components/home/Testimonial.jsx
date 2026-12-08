@@ -97,7 +97,7 @@ export function Testimonial() {
   }, [isPaused]);
 
   return (
-    <section id="testimonials" className="relative py-20 bg-[#F8F0E3] border-b border-[#E6D5B8]/60 overflow-hidden">
+    <section id="testimonials" className="relative py-12 sm:py-20 bg-[#F8F0E3] border-b border-[#E6D5B8]/60 overflow-hidden">
       {/* Decorative ambient background glows using brand pink */}
       <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-[#E5A922]/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 -right-20 w-96 h-96 rounded-full bg-[#B87D14]/5 blur-3xl pointer-events-none" />

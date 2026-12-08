@@ -6,49 +6,22 @@ import { theme } from "@/theme";
 const DEFAULT_ALLOWED_EMAILS = ["admin@cfhandlooms.com", "orders@cfhandlooms.com", "priya.sharma@example.com"];
 
 export function AccessGate() {
-  const [authorizedEmail, setAuthorizedEmail] = useState(() => {
-    let email = localStorage.getItem("mf_authorized_email") || "";
-    const oldEmail = localStorage.getItem("cf_authorized_email") || "";
-    if (!email && oldEmail) {
-      email = oldEmail;
-    }
-    // Normalize legacy local emails to CF Handlooms
-    if (email && /madha/i.test(email)) {
-      email = "orders@cfhandlooms.com";
-    }
-    // Always persist clean email and purge old keys
-    if (email) {
-      localStorage.setItem("mf_authorized_email", email);
-    }
-    localStorage.removeItem("cf_authorized_email");
-    localStorage.removeItem("cf_authorized_user");
-    return email;
-  });
+  const [authorizedEmail, setAuthorizedEmail] = useState("");
   const [inputEmail, setInputEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Listen for storage changes if updated in another tab
   useEffect(() => {
-    const handleStorage = () => {
-      let email = localStorage.getItem("mf_authorized_email") || "";
-      const oldEmail = localStorage.getItem("cf_authorized_email") || "";
-      if (!email && oldEmail) email = oldEmail;
-      if (email && /madha/i.test(email)) {
-        email = "orders@cfhandlooms.com";
-        localStorage.setItem("mf_authorized_email", email);
+    const handleAuthChanged = (event) => {
+      if (event?.detail?.email !== undefined) {
+        setAuthorizedEmail(event.detail.email);
       }
-      localStorage.removeItem("cf_authorized_email");
-      localStorage.removeItem("cf_authorized_user");
-      setAuthorizedEmail(email);
     };
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("mf_auth_state_changed", handleStorage);
-    window.addEventListener("cf_auth_state_changed", handleStorage);
+    window.addEventListener("mf_auth_state_changed", handleAuthChanged);
+    window.addEventListener("cf_auth_state_changed", handleAuthChanged);
     return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("mf_auth_state_changed", handleStorage);
-      window.removeEventListener("cf_auth_state_changed", handleStorage);
+      window.removeEventListener("mf_auth_state_changed", handleAuthChanged);
+      window.removeEventListener("cf_auth_state_changed", handleAuthChanged);
     };
   }, []);
 
@@ -74,37 +47,20 @@ export function AccessGate() {
       if (res && res.ok) {
         const data = await res.json();
         if (data.allowed) {
-          localStorage.setItem("mf_authorized_email", clean);
-          localStorage.setItem("mf_authorized_user", JSON.stringify(data.user || { email: clean }));
-          localStorage.removeItem("cf_authorized_email");
-          localStorage.removeItem("cf_authorized_user");
           setAuthorizedEmail(clean);
-          window.dispatchEvent(new Event("mf_auth_state_changed"));
-          window.dispatchEvent(new Event("cf_auth_state_changed"));
+          window.dispatchEvent(new CustomEvent("mf_auth_state_changed", { detail: { email: clean } }));
+          window.dispatchEvent(new CustomEvent("cf_auth_state_changed", { detail: { email: clean } }));
           return;
         }
       }
 
-      // 2. Fallback check against default pre-authorized & local admin-created authorized user list
+      // 2. Fallback check against default pre-authorized emails
       const allowedSet = new Set(DEFAULT_ALLOWED_EMAILS);
-      try {
-        const savedList = localStorage.getItem("mf_user_access_list") || localStorage.getItem("cf_user_access_list");
-        if (savedList) {
-          const parsed = JSON.parse(savedList);
-          parsed
-            .filter((u) => u.status === "Active" && u.canAccessWebsite !== false)
-            .forEach((u) => allowedSet.add(u.email.toLowerCase().trim()));
-        }
-      } catch {
-        // use fallback
-      }
 
       if (allowedSet.has(clean)) {
-        localStorage.setItem("mf_authorized_email", clean);
-        localStorage.removeItem("cf_authorized_email");
         setAuthorizedEmail(clean);
-        window.dispatchEvent(new Event("mf_auth_state_changed"));
-        window.dispatchEvent(new Event("cf_auth_state_changed"));
+        window.dispatchEvent(new CustomEvent("mf_auth_state_changed", { detail: { email: clean } }));
+        window.dispatchEvent(new CustomEvent("cf_auth_state_changed", { detail: { email: clean } }));
       } else {
         setErrorMsg(
           `Access Denied: The email "${clean}" is not authorized to enter the website. Please contact the administrator.`

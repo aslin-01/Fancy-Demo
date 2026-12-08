@@ -4,6 +4,7 @@ import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatINR } from "@/lib/utils";
 import { ProductCard } from "@/components/common/ProductCard";
+import { ZariDivider } from "@/components/common/ZariDivider";
 import { Slider } from "@/components/ui/slider";
 import { theme } from "@/theme";
 
@@ -578,13 +579,14 @@ export function ShopPage() {
 
   return (
     <div className={theme.layout.pageContainer}>
-      <div className="mb-8">
+      <div className="mb-8 text-center">
         <p className={theme.typography.cursiveEyebrow}>Our Collection</p>
         <h1 className={`mt-1 ${theme.typography.h1Page}`}>
           {categoryParam || "Shop All Sarees"}
         </h1>
+        <ZariDivider className="mx-auto mt-3.5 max-w-xs sm:max-w-sm" />
         {subcategoryParam && (
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2 flex items-center justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5A922]/20 px-3 py-1 text-xs font-medium text-[#B87D14]">
               Subcategory: <strong>{subcategoryParam}</strong>
               <button

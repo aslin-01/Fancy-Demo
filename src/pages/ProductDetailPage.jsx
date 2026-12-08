@@ -38,6 +38,7 @@ export function ProductDetailPage() {
     wishlist,
     requireCustomerAuth,
     customerToken,
+    isCustomerLoggedIn,
   } = useStore();
 
   // Live product state directly fetched from backend to ensure all latest colors & gallery images are loaded
@@ -299,7 +300,7 @@ export function ProductDetailPage() {
     return () => {
       active = false;
     };
-  }, [product?._id, product?.sku, id, customerToken]);
+  }, [product?._id, product?.sku, id, customerToken, isCustomerLoggedIn]);
 
   const handleOpenReviewForm = () => {
     requireCustomerAuth(

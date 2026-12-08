@@ -168,7 +168,7 @@ export function OrderTracker({ order, onOrderChange }) {
   return (
     <div className="space-y-5">
       {/* Timeline Header & Progress Bar */}
-      <div className="rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/65 p-5 space-y-5">
+      <div className="space-y-5 sm:rounded-xl sm:border sm:border-[#E6D5B8] sm:bg-[#FAF7F2]/65 sm:p-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold uppercase tracking-wider text-foreground">

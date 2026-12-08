@@ -242,3 +242,84 @@ a:hover .arrow-slide-left,
     transform: none;
   }
 }
+
+/* Override Sonner success toasts to match CF Handlooms warm ivory & champagne-gold palette */
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  --success-bg: #FAF7F2;
+  --success-border: rgba(184, 125, 20, 0.55);
+  --success-text: #4D3004;
+  background: linear-gradient(90deg, #FAF7F2 0%, #F4E6CE 65%, #ECD7AC 100%) !important;
+  border-color: rgba(184, 125, 20, 0.55) !important;
+  color: #4D3004 !important;
+  box-shadow: 0 10px 26px -12px rgba(184, 125, 20, 0.35);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] svg {
+  color: #B87D14;
+}
+
+/* Lock background page scroll whenever any modal/dialog overlay is open */
+html:has([role="dialog"], [aria-modal="true"], .fixed.inset-0),
+body:has([role="dialog"], [aria-modal="true"], .fixed.inset-0) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Floating WhatsApp button subtle luxury motion & pulse halo */
+@keyframes wa-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes wa-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75%, 100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes wa-wiggle {
+  0%, 72%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  78% {
+    transform: rotate(-10deg) scale(1.06);
+  }
+  84% {
+    transform: rotate(10deg) scale(1.06);
+  }
+  90% {
+    transform: rotate(-6deg) scale(1.03);
+  }
+  95% {
+    transform: rotate(4deg);
+  }
+}
+
+.animate-wa-float {
+  animation: wa-float 3.2s ease-in-out infinite;
+}
+
+.animate-wa-pulse {
+  animation: wa-pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-wa-wiggle {
+  animation: wa-wiggle 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wa-float,
+  .animate-wa-pulse,
+  .animate-wa-wiggle {
+    animation: none;
+  }
+}

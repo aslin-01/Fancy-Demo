@@ -108,7 +108,7 @@ export function About() {
             </div>
 
             {/* CTA */}
-            <div className="pt-2 flex flex-wrap items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-4">
               <Link to="/shop" className={theme.buttons.primary}>
                 <span>Explore Saree Catalog</span>
                 <ArrowRight className="h-4 w-4" />

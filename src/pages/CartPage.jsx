@@ -97,7 +97,7 @@ export function CartPage() {
   return (
     <div className="bg-[#FBF7EE]">
       {/* Top Ornate Banner Header */}
-      <section className="bg-gradient-to-b from-[#F4EAD6]/85 via-[#FBF7EE] to-[#FBF7EE] pt-9 pb-4 sm:pt-11 sm:pb-5 text-center px-4">
+      <section className="bg-gradient-to-b from-[#F4EAD6]/85 via-[#FBF7EE] to-[#FBF7EE] pt-7 pb-2.5 sm:pt-11 sm:pb-5 text-center px-4">
         <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#12100D]">
           Shopping Cart
         </h1>
@@ -114,12 +114,12 @@ export function CartPage() {
       </section>
 
       {/* Main Cart & Order Summary Workspace */}
-      <div className="mx-auto max-w-7xl px-4 py-10">
-        <div className="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
+      <div className="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:py-10">
+        <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1fr_380px] items-start">
           {/* LEFT: Unified Your Cart Container */}
           <div className="overflow-hidden rounded-2xl border border-[#E6D5B8] bg-white shadow-sm">
             {/* Cart Card Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6D5B8]/80 bg-[#FFFDF9] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6D5B8]/80 bg-[#FFFDF9] px-4 py-3.5 sm:px-6 sm:py-4">
               <h2 className="font-display text-2xl font-bold text-[#12100D]">
                 Your Cart{" "}
                 <span className="text-base font-normal text-[#6E5D47]">
@@ -145,12 +145,12 @@ export function CartPage() {
                 return (
                   <div
                     key={pid}
-                    className="py-5 grid grid-cols-1 sm:grid-cols-[96px_1fr_auto_auto] gap-4 items-center"
+                    className="relative py-4 sm:py-5 grid grid-cols-[84px_1fr] sm:grid-cols-[96px_1fr_auto_auto] gap-x-3.5 gap-y-3 sm:gap-4 items-start sm:items-center"
                   >
                     {/* Thumbnail */}
                     <Link
                       to={`/product/${pid}`}
-                      className="shrink-0 overflow-hidden rounded-xl border border-[#E6D5B8] bg-[#FAF7F2] w-24 h-24"
+                      className="shrink-0 overflow-hidden rounded-xl border border-[#E6D5B8] bg-[#FAF7F2] w-[84px] h-[84px] sm:w-24 sm:h-24"
                     >
                       <img
                         src={product.image}
@@ -162,17 +162,17 @@ export function CartPage() {
                     </Link>
 
                     {/* Item Details */}
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 pr-7 sm:pr-0 space-y-1">
                       <Link
                         to={`/product/${pid}`}
-                        className="block font-display text-lg font-semibold text-[#12100D] hover:text-[#B47816] transition-colors leading-snug"
+                        className="block font-display text-[17px] sm:text-lg font-semibold text-[#12100D] hover:text-[#B47816] transition-colors leading-snug"
                       >
                         {product.name}
                       </Link>
-                      <p className="text-xs text-[#6E5D47]">
+                      <p className="text-xs text-[#6E5D47] truncate">
                         {product.fabric || "Handloom Weave"} &bull; {product.category}
                       </p>
-                      <div className="pt-1 space-y-0.5 text-xs text-[#6E5D47]">
+                      <div className="pt-0.5 sm:pt-1 space-y-0.5 text-xs text-[#6E5D47]">
                         <p className="flex items-center gap-2">
                           <span
                             className="inline-block h-3 w-3 rounded-full border border-black/15 shrink-0"
@@ -194,51 +194,54 @@ export function CartPage() {
                       </div>
                     </div>
 
-                    {/* Quantity Stepper */}
-                    <div className="flex items-center justify-between sm:justify-center gap-4">
-                      <div className="inline-flex h-9 items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2]">
-                        <button
-                          type="button"
-                          onClick={() => setQty(pid, qty - 1)}
-                          className="grid h-full w-8 place-items-center text-[#12100D] hover:bg-[#F4EAD6] rounded-l-md transition-colors cursor-pointer"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="w-9 text-center text-sm font-semibold text-[#12100D]">
-                          {qty}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setQty(pid, qty + 1)}
-                          className="grid h-full w-8 place-items-center text-[#12100D] hover:bg-[#F4EAD6] rounded-r-md transition-colors cursor-pointer"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
+                    {/* Quantity Stepper & Line Total (Side-by-side on mobile, grid cols on sm+) */}
+                    <div className="col-span-2 flex items-center justify-between gap-3 pt-1 sm:contents">
+                      {/* Quantity Stepper */}
+                      <div className="flex items-center sm:justify-center gap-4">
+                        <div className="inline-flex h-8 sm:h-9 items-center rounded-md border border-[#E6D5B8] bg-[#FAF7F2]">
+                          <button
+                            type="button"
+                            onClick={() => setQty(pid, qty - 1)}
+                            className="grid h-full w-8 place-items-center text-[#12100D] hover:bg-[#F4EAD6] rounded-l-md transition-colors cursor-pointer"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-8 sm:w-9 text-center text-sm font-semibold text-[#12100D]">
+                            {qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQty(pid, qty + 1)}
+                            className="grid h-full w-8 place-items-center text-[#12100D] hover:bg-[#F4EAD6] rounded-r-md transition-colors cursor-pointer"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Line Total & Remove X */}
-                    <div className="flex items-center justify-between sm:justify-end gap-4">
-                      <div className="text-left sm:text-right min-w-[92px]">
-                        <p className="text-base sm:text-lg font-bold text-[#12100D]">
-                          {formatINR(product.price * qty)}
-                        </p>
-                        {qty > 1 && (
-                          <p className="text-[11px] text-[#6E5D47]">
-                            ({formatINR(product.price)} &times; {qty})
+                      {/* Line Total & Remove X */}
+                      <div className="flex items-center justify-end gap-4">
+                        <div className="text-right min-w-[80px] sm:min-w-[92px]">
+                          <p className="text-[15px] sm:text-lg font-bold text-[#12100D]">
+                            {formatINR(product.price * qty)}
                           </p>
-                        )}
+                          {qty > 1 && (
+                            <p className="text-[11px] text-[#6E5D47]">
+                              ({formatINR(product.price)} &times; {qty})
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(pid)}
+                          aria-label={`Remove ${product.name}`}
+                          className="absolute top-3.5 right-0 sm:static rounded-full p-1.5 text-[#6E5D47] hover:bg-rose-50 hover:text-destructive transition-colors cursor-pointer"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(pid)}
-                        aria-label={`Remove ${product.name}`}
-                        className="rounded-full p-1.5 text-[#6E5D47] hover:bg-rose-50 hover:text-destructive transition-colors cursor-pointer"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
                     </div>
                   </div>
                 );
@@ -246,7 +249,7 @@ export function CartPage() {
             </div>
 
             {/* Bottom Actions Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6D5B8]/80 bg-[#FFFDF9] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6D5B8]/80 bg-[#FFFDF9] px-4 py-3.5 sm:px-6 sm:py-4">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#12100D] hover:text-[#B47816] transition-colors"
@@ -267,7 +270,7 @@ export function CartPage() {
           </div>
 
           {/* RIGHT: Order Summary Card */}
-          <aside className="rounded-2xl border border-[#E6D5B8] bg-white p-6 shadow-sm h-fit">
+          <aside className="rounded-2xl border border-[#E6D5B8] bg-white p-4 sm:p-6 shadow-sm h-fit">
             <h2 className="border-b border-[#E6D5B8]/80 pb-3 font-display text-2xl font-bold text-[#12100D]">
               Order Summary
             </h2>
@@ -350,7 +353,7 @@ export function CartPage() {
         </div>
 
         {/* Bottom 4-Column Trust & Feature Strip */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 rounded-2xl border border-[#E6D5B8] bg-[#F4EAD6]/55 px-6 py-5">
+        <div className="mt-6 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 rounded-2xl border border-[#E6D5B8] bg-[#F4EAD6]/55 px-4 py-4 sm:px-6 sm:py-5">
           {[
             {
               icon: ShieldCheck,

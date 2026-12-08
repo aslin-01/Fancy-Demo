@@ -1,6 +1,31 @@
-const STORAGE_PRODUCTS_KEY = 'cf_db_products_cache_v1';
-const STORAGE_CATEGORIES_KEY = 'cf_db_categories_cache_v1';
-const LEGACY_STORAGE_KEYS = ['cf_products_list_v5', 'cf_categories_list_v5'];
+const LEGACY_STORAGE_KEYS = [
+  'cf-cart',
+  'vk-cart',
+  'cf-wishlist',
+  'vk-wishlist',
+  'cf_customer_token',
+  'cf_customer_user',
+  'mf_customer_profile',
+  'mf_customer_orders',
+  'mf_customer_exchanges',
+  'mf_customer_addresses',
+  'mf_authorized_email',
+  'mf_authorized_user',
+  'cf_authorized_email',
+  'cf_authorized_user',
+  'mf_user_access_list',
+  'cf_user_access_list',
+  'cf_db_products_cache_v1',
+  'cf_db_categories_cache_v1',
+  'cf_products_list_v2',
+  'cf_categories_list_v2',
+  'cf_products_list_v5',
+  'cf_categories_list_v5',
+  'mf_categories_list_v1',
+  'mf_categories_list_v2',
+  'mf_categories_list_v3',
+  'mf_categories_list_v4',
+];
 const API_URL = 'http://localhost:5000/api';
 
 class ProductService {
@@ -20,20 +45,8 @@ class ProductService {
     } catch { }
   }
 
-  // Load previously synced DB products cache (empty array until DB syncs)
+  // Keep products strictly in memory (synced from backend DB)
   loadProducts() {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = window.localStorage.getItem(STORAGE_PRODUCTS_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to parse cached products:', e);
-    }
     return [];
   }
 
@@ -57,37 +70,15 @@ class ProductService {
   }
 
   loadCategories() {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = window.localStorage.getItem(STORAGE_CATEGORIES_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to parse cached categories:', e);
-    }
     return [];
   }
 
-  saveProducts(list) {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(list));
-    } catch (e) {
-      console.warn('Products cache exceeded localStorage quota, skipping cache write:', e);
-    }
+  saveProducts() {
+    // In-memory only: never persist catalog data to localStorage
   }
 
-  saveCategories(list) {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(list));
-    } catch (e) {
-      console.error('Failed to save categories to localStorage:', e);
-    }
+  saveCategories() {
+    // In-memory only: never persist category data to localStorage
   }
 
   notify() {

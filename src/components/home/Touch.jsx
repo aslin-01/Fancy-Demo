@@ -15,7 +15,7 @@ export function Touch() {
 
   return (
     <section id="touch" className="bg-[#FFFDF9]">
-      <div className={theme.layout.narrowContainer}>
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:py-20 text-center">
         <p className={theme.typography.cursiveBanner}>Stay in Touch</p>
         <h2 className={`mt-2 ${theme.typography.h2Section}`}>
           Join the CF Handlooms Family

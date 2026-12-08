@@ -182,9 +182,9 @@ export function HeroBanner() {
             <button
               key={dotIdx}
               onClick={() => setCurrent(dotIdx)}
-              className={`transition-all duration-300 rounded-full ${dotIdx === current
-                ? "w-8 h-2 bg-[#E5A922]"
-                : "w-2 h-2 bg-white/40 hover:bg-white/70"
+              className={`transition-all duration-300 rounded-full cursor-pointer ${dotIdx === current
+                ? "w-8 h-2 bg-[linear-gradient(90deg,#FAF7F2_0%,#ECD7AC_45%,#C89B49_100%)] shadow-xs"
+                : "w-2 h-2 bg-[#FAF7F2]/45 hover:bg-[#ECD7AC]/85"
                 }`}
               aria-label={`Go to slide ${dotIdx + 1}`}
             />

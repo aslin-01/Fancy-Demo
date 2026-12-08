@@ -1,31 +1,23 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
-  Sparkles,
-  ShoppingBag,
-  Clock,
   ChevronRight,
   Bell,
-  Copy,
-  Check,
   Loader2,
 } from "lucide-react";
-import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/common/ProductCard";
+import { ZariDivider } from "@/components/common/ZariDivider";
 import { theme } from "@/theme";
 
 export function OfferPage() {
   const {
     products: storeProducts,
-    offers: storeOffers = [],
     banners = [],
     refreshOffers,
   } = useStore();
   const headerBannerImage = banners.find((b) => b.image)?.image || "";
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
-  const [copiedCode, setCopiedCode] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -41,79 +33,17 @@ export function OfferPage() {
     };
   }, [refreshOffers]);
 
-  // Only active, non-expired offers created in the Admin dashboard
-  const offers = useMemo(() => {
-    const now = new Date();
-    return (storeOffers || []).filter((o) => {
-      if (o.isActive === false) return false;
-      if (o.validUntilDate && new Date(o.validUntilDate) < now) return false;
-      return true;
-    });
-  }, [storeOffers]);
-
   // Only show products matched by an active Admin offer
-  const allOfferProducts = useMemo(() => {
+  const offerProducts = useMemo(() => {
     return (storeProducts || []).filter((p) => p.hasActiveOffer);
   }, [storeProducts]);
 
-  // Categories derived strictly from live admin offers and offer products
-  const categories = useMemo(() => {
-    const set = new Set(["All"]);
-    offers.forEach((o) => {
-      const cat = String(o.category || "").trim();
-      if (cat && cat.toLowerCase() !== "all") set.add(cat);
-    });
-    allOfferProducts.forEach((p) => {
-      const cat = String(p.category || "").trim();
-      if (cat && cat.toLowerCase() !== "all") set.add(cat);
-    });
-    return Array.from(set);
-  }, [offers, allOfferProducts]);
-
-  // Keep selectedCategory valid if offers change
-  useEffect(() => {
-    if (selectedCategory !== "All" && !categories.includes(selectedCategory)) {
-      setSelectedCategory("All");
-    }
-  }, [categories, selectedCategory]);
-
-  // Active offers filtered by selected category
-  const activeOffers = useMemo(() => {
-    return offers.filter((o) => {
-      if (selectedCategory === "All") return true;
-      const offerCat = String(o.category || "").trim().toLowerCase();
-      return offerCat === selectedCategory.toLowerCase() || offerCat === "all";
-    });
-  }, [offers, selectedCategory]);
-
-  // Discounted products filtered by selected category
-  const offerProducts = useMemo(() => {
-    if (selectedCategory === "All") return allOfferProducts;
-    return allOfferProducts.filter(
-      (p) =>
-        String(p.category || "").trim().toLowerCase() ===
-        selectedCategory.toLowerCase()
-    );
-  }, [allOfferProducts, selectedCategory]);
-
-  const hasAnyLiveOffer = offers.length > 0 || allOfferProducts.length > 0;
-
-  const handleCopyCode = async (code) => {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(code);
-      toast.success(`Coupon code ${code} copied!`);
-      setTimeout(() => setCopiedCode(""), 2200);
-    } catch {
-      toast.info(`Use code ${code} at checkout`);
-    }
-  };
+  const hasAnyLiveOffer = offerProducts.length > 0;
 
   return (
     <div className="bg-[#FAF7F2] text-foreground select-none">
       {/* Page Header */}
-      <section className="relative overflow-hidden bg-[#0C0A07] text-white py-14 sm:py-20 border-b border-[#E6D5B8]/30">
+      <section className={theme.sections.heroDark}>
         {headerBannerImage && (
           <img
             src={headerBannerImage}
@@ -124,24 +54,29 @@ export function OfferPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#0C0A07]/95 via-[#1C150C]/85 to-[#1C150C]/45 z-10" />
         <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-[#B87D14]/20 rounded-full blur-3xl pointer-events-none z-10" />
 
-        <div className="relative z-20 max-w-7xl mx-auto px-4 text-center sm:text-left">
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 text-center sm:text-left">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#E6D5B8]/40 bg-white/10 px-4 py-1 text-xs font-semibold tracking-widest text-[#E6D5B8] backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-[#F5D061]" />
+              <img
+                src="/Golden%20Handlooms%20Heritage%20Emblem.png"
+                alt="CF Handlooms"
+                className="h-4 w-4 shrink-0 rounded-full object-contain bg-[#0C0A07] border border-[#B87D14]/40"
+              />
               <span>CF HANDLOOMS OFFERS</span>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-tight text-white">
+            <p className={theme.typography.cursiveBanner}>Weaver &amp; Festive Deals</p>
+            <h1 className={theme.typography.h1Hero}>
               Exclusive Saree Offers &amp; Deals
             </h1>
-            <p className="text-sm sm:text-base text-white/85 leading-relaxed font-light">
-              Live seasonal deals and handloom saree discounts published directly from our CF Handlooms store.
+            <p className={theme.typography.heroLead}>
+              Explore limited-time privileges on Arumanai handloom cottons, floral organza drapes, Luxury Soft Silks, and wholesale bundles — all with assured 5-day delivery.
             </p>
           </div>
         </div>
       </section>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-14 sm:py-16 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 py-10 sm:py-16 space-y-10 sm:space-y-12">
         {loading && !hasAnyLiveOffer ? (
           <div className="rounded-2xl border border-[#E6D5B8] bg-white py-16 text-center shadow-xs space-y-3">
             <Loader2 className="h-8 w-8 animate-spin text-[#B87D14] mx-auto" />
@@ -172,221 +107,41 @@ export function OfferPage() {
             </div>
           </div>
         ) : (
-          <>
-            {/* Dynamic Category Filter Tabs (shown when offers span categories) */}
-            {categories.length > 1 && (
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pb-4 border-b border-[#E6D5B8]">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 text-xs font-semibold tracking-wider uppercase cursor-pointer shrink-0 ${
-                      selectedCategory === cat
-                        ? theme.badges.filterChipActive
-                        : "rounded-full bg-white text-muted-foreground border border-[#E6D5B8] hover:border-[#B87D14] hover:text-[#4D3004] transition-all duration-200"
-                    }`}
+          <div className="space-y-6 sm:space-y-8">
+            <div>
+              <div className="relative flex flex-col items-center text-center gap-3 pb-4">
+                <div>
+                  <p className={theme.typography.cursiveEyebrow}>Offer Sarees</p>
+                  <h2 className={`mt-1 ${theme.typography.h2Section}`}>
+                    Sarees on Offer
+                  </h2>
+                </div>
+
+                <div className="hidden sm:block sm:absolute sm:right-0 sm:bottom-4">
+                  <Link
+                    to="/shop"
+                    className={theme.buttons.primarySm}
                   >
-                    {cat === "All" ? "All Offers" : cat}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Admin-Created Active Offers */}
-            {activeOffers.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between pb-1">
-                  <div>
-                    <span className="text-[11px] font-bold tracking-[0.2em] text-[#B87D14] uppercase block">
-                      Live Storefront Offers
-                    </span>
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground mt-0.5">
-                      Active Offers
-                    </h2>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                  {activeOffers.map((offer) => {
-                    const discountText =
-                      offer.discountType === "flat"
-                        ? `FLAT ₹${Number(offer.discountValue).toLocaleString("en-IN")} OFF`
-                        : `${offer.discountValue}% OFF`;
-                    const validText =
-                      offer.validTill ||
-                      (offer.validUntilDate
-                        ? `Valid till ${new Date(offer.validUntilDate).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}`
-                        : "");
-                    const isCopied = Boolean(offer.code && copiedCode === offer.code);
-
-                    return (
-                      <div
-                        key={offer._id || offer.title}
-                        className="bg-white rounded-xl border border-[#E6D5B8] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group"
-                      >
-                        <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gradient-to-br from-[#1C150C] via-[#120E09] to-[#2A1E10]">
-                          {offer.image && (
-                            <img
-                              src={offer.image}
-                              alt={offer.title}
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                              className="w-full h-full object-cover object-right group-hover:scale-105 transition-transform duration-700"
-                            />
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-
-                          <div className="absolute top-4 left-4 z-10">
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase ${theme.badges.goldShade}`}>
-                              <Sparkles className="w-3 h-3" />
-                              <span>{offer.badge || "SPECIAL OFFER"}</span>
-                            </span>
-                          </div>
-
-                          <div className="absolute bottom-4 left-4 right-4 z-10 flex items-end justify-between gap-2">
-                            <div>
-                              <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight block drop-shadow-md">
-                                {discountText}
-                              </span>
-                              {offer.category && offer.category !== "All" && (
-                                <p className="text-[11px] text-[#E6D5B8] font-medium">
-                                  Category: {offer.category}
-                                </p>
-                              )}
-                            </div>
-
-                            {validText && (
-                              <span className="text-[10px] text-white/90 flex items-center gap-1 bg-black/55 px-2.5 py-1 rounded-md border border-white/20 backdrop-blur-sm shrink-0">
-                                <Clock className="w-3 h-3 text-[#F5D061]" />
-                                <span>{validText}</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-3">
-                          <div className="space-y-1.5">
-                            <h3 className="font-display text-xl sm:text-2xl font-semibold text-foreground leading-snug">
-                              {offer.title}
-                            </h3>
-                            {offer.subtitle && (
-                              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                                {offer.subtitle}
-                              </p>
-                            )}
-                          </div>
-
-                          {offer.hasCoupon && offer.code && (
-                            <div className="p-3 rounded-lg border border-dashed border-[#B87D14]/45 bg-[#FAF7F2] flex items-center justify-between gap-3">
-                              <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                                  Offer Code
-                                </span>
-                                <span className="font-mono text-sm font-bold text-[#12100D] tracking-widest">
-                                  {offer.code}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleCopyCode(offer.code)}
-                                className={
-                                  isCopied
-                                    ? "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors bg-emerald-600 text-white"
-                                    : theme.buttons.primarySm
-                                }
-                              >
-                                {isCopied ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Copied</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="w-3.5 h-3.5" />
-                                    <span>Copy</span>
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                          )}
-
-                          {offer.terms && (
-                            <p className="text-[11px] text-muted-foreground leading-relaxed pt-2 border-t border-[#E6D5B8]/60">
-                              * {offer.terms}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                    <span>View Full Shop</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
-            )}
 
-            {/* Products Currently Discounted by Live Admin Offers */}
-            {offerProducts.length > 0 && (
-              <div className="space-y-6 pt-6 border-t border-[#E6D5B8]">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold tracking-[0.2em] text-[#B87D14] uppercase block">
-                      Offer Sarees
-                    </span>
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground mt-0.5">
-                      {selectedCategory === "All"
-                        ? "Sarees on Offer"
-                        : `${selectedCategory} on Offer`}
-                    </h2>
-                  </div>
+              {/* Stylish Zari Weave Flourish Divider */}
+              <ZariDivider />
+            </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white text-[#B87D14] border border-[#E6D5B8]">
-                      {offerProducts.length}{" "}
-                      {offerProducts.length === 1 ? "Piece" : "Pieces"} Available
-                    </span>
-                    <Link
-                      to="/shop"
-                      className="text-xs font-semibold text-[#B87D14] hover:text-[#8B5E0B] flex items-center gap-1 hover:underline ml-2"
-                    >
-                      <span>View Full Shop</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className={theme.layout.grid4Cols}>
-                  {offerProducts.map((p) => (
-                    <ProductCard
-                      key={p.id || p._id || p.sku}
-                      product={p}
-                      imageAspect="aspect-square"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Empty category filter state when live offers exist in other categories */}
-            {activeOffers.length === 0 && offerProducts.length === 0 && (
-              <div className="rounded-xl border border-dashed border-[#E6D5B8] py-16 text-center bg-white space-y-3">
-                <ShoppingBag className="w-10 h-10 text-[#B87D14]/40 mx-auto" />
-                <p className="font-display text-2xl font-semibold text-foreground">
-                  No active offers in &ldquo;{selectedCategory}&rdquo;
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory("All")}
-                  className={`mt-2 ${theme.buttons.primarySm}`}
-                >
-                  Show All Offers
-                </button>
-              </div>
-            )}
-          </>
+            <div className={theme.layout.grid4Cols}>
+              {offerProducts.map((p) => (
+                <ProductCard
+                  key={p.id || p._id || p.sku}
+                  product={p}
+                  imageAspect="aspect-square"
+                />
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>

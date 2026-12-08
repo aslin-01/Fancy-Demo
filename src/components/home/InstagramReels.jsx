@@ -229,7 +229,7 @@ export function InstagramReels() {
         >
           <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-3 items-center justify-items-center gap-6 lg:gap-[47px]">
             {/* LEFT SLIDING SLOT */}
-            <div className="order-2 lg:order-1 w-full max-w-[321px] sm:max-w-[347px] overflow-hidden rounded-2xl">
+            <div className="order-1 lg:order-1 w-full max-w-[321px] sm:max-w-[347px] overflow-hidden rounded-2xl">
               <div
                 className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${slideIdx * 100}%)` }}
@@ -250,7 +250,7 @@ export function InstagramReels() {
             </div>
 
             {/* FIXED CENTER MODEL */}
-            <div className="order-1 lg:order-2 w-full flex justify-center">
+            <div className="order-2 lg:order-2 w-full flex justify-center">
               <div
                 onClick={() => openModal(activeSaree?.id || shopDrapeItems[0]?.id)}
                 role="button"

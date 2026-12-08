@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { StoreProvider } from "@/lib/store";
 import { Toaster } from "sonner";
 import ScrollToTop from "@/components/common/ScrollToTop";
+import WhatsAppFloat from "@/components/common/WhatsAppFloat";
 
 // Layout & Storefront Pages
 import Layout from "@/pages/Layout";
@@ -59,6 +60,7 @@ export function App() {
           </Route>
         </Routes>
         <ScrollToTop />
+        <WhatsAppFloat />
       </BrowserRouter>
       <Toaster position="top-right" richColors />
     </StoreProvider>

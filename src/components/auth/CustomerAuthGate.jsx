@@ -1,5 +1,5 @@
 import React from "react";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { theme } from "@/theme";
 
@@ -8,7 +8,17 @@ export function CustomerAuthGate({
   description = "Verify your Gmail address with a quick 6-digit OTP to view your orders, wishlist, cart, and account history.",
   reason = "Sign in with your Gmail OTP to access your account history.",
 }) {
-  const { openCustomerLogin } = useStore();
+  const { openCustomerLogin, authHydrated } = useStore();
+
+  if (!authHydrated) {
+    return (
+      <div className={theme.auth.gateContainer}>
+        <div className={`${theme.auth.gateCard} py-12`}>
+          <Loader2 className="h-6 w-6 animate-spin text-[#B87D14] mx-auto" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={theme.auth.gateContainer}>

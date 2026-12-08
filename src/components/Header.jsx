@@ -53,6 +53,8 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const navContainerRef = useRef(null);
+  const mobileNavRef = useRef(null);
+  const mobileToggleRef = useRef(null);
   const timeoutRef = useRef(null);
 
   // Active in-stock products only
@@ -99,15 +101,6 @@ export function Header() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [activeProducts]);
 
-  // Featured showcase cards derived strictly from real active products
-  const featuredMenuProducts = useMemo(() => {
-    const prioritized = [...activeProducts].sort((a, b) => {
-      const scoreA = (a.isBestSeller ? 2 : 0) + (a.isNew ? 1 : 0);
-      const scoreB = (b.isBestSeller ? 2 : 0) + (b.isNew ? 1 : 0);
-      return scoreB - scoreA;
-    });
-    return prioritized.slice(0, 2);
-  }, [activeProducts]);
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) {
@@ -144,7 +137,7 @@ export function Header() {
     setMobileOpen(false);
   }, [location.pathname, location.search]);
 
-  // Handle click outside to close the sub-menu & Esc key to close
+  // Handle click/tap outside to close menus & Esc key to close
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -153,18 +146,27 @@ export function Header() {
       ) {
         setShopMenuOpen(false);
       }
+      if (
+        mobileNavRef.current &&
+        !mobileNavRef.current.contains(event.target) &&
+        (!mobileToggleRef.current ||
+          !mobileToggleRef.current.contains(event.target))
+      ) {
+        setMobileOpen(false);
+      }
     };
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setShopMenuOpen(false);
+        setMobileOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
@@ -186,16 +188,17 @@ export function Header() {
     <header ref={navContainerRef} className="sticky top-0 z-50">
       {/* Announcement bar - CF Handlooms Palette */}
       <div className="bg-[#8B5E0B] text-white border-b border-[#B87D14]/30">
-        <p className="mx-auto max-w-7xl px-4 py-2 text-center text-xs tracking-[0.18em] uppercase font-medium">
+        <p className="mx-auto max-w-7xl px-3 py-1.5 sm:px-4 sm:py-2 text-center text-[10px] sm:text-xs tracking-[0.08em] sm:tracking-[0.18em] leading-snug uppercase font-medium">
           CF Handlooms @Arumanai &bull; Wholesale, Retail &amp; Import/Export &bull; Delivery in 5 Days
         </p>
       </div>
 
       {/* Main header */}
       <div className="relative border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:gap-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-8 sm:px-4 sm:py-4">
           <button
-            className="shrink-0 lg:hidden"
+            ref={mobileToggleRef}
+            className="shrink-0 p-1 -ml-1 lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -206,17 +209,17 @@ export function Header() {
             )}
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
+          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
             <img
               src="/Golden%20Handlooms%20Heritage%20Emblem.png"
               alt="CF Handlooms Heritage Emblem"
-              className="h-10 w-10 shrink-0 object-contain rounded-lg bg-[#0C0A07] border border-[#B87D14]/40 sm:h-12 sm:w-12"
+              className="h-9 w-9 shrink-0 object-contain rounded-lg bg-[#0C0A07] border border-[#B87D14]/40 sm:h-12 sm:w-12"
             />
             <div className="flex min-w-0 flex-col items-start">
-              <span className={theme.typography.cursiveBrand}>
+              <span className="font-cursive text-[21px] min-[375px]:text-[23px] sm:text-3xl leading-none text-[#B87D14] whitespace-nowrap">
                 CF Handlooms
               </span>
-              <span className="text-[10px] tracking-[0.22em] uppercase text-muted-foreground">
+              <span className="text-[8px] min-[375px]:text-[9px] sm:text-[10px] tracking-[0.11em] sm:tracking-[0.22em] uppercase text-muted-foreground whitespace-nowrap">
                 Our Heritage &bull; Our Pride
               </span>
             </div>
@@ -235,7 +238,7 @@ export function Header() {
             />
           </form>
 
-          <div className="ml-auto flex shrink-0 items-center gap-4 sm:gap-6">
+          <div className="ml-auto flex shrink-0 items-center gap-2.5 min-[375px]:gap-3.5 sm:gap-6">
             <Link
               to="/profile"
               onClick={(e) => {
@@ -247,7 +250,7 @@ export function Header() {
                   );
                 }
               }}
-              className="group flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
+              className="group flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label={isCustomerLoggedIn ? "My Account" : "Sign In"}
               title={
                 isCustomerLoggedIn
@@ -256,7 +259,7 @@ export function Header() {
               }
             >
               <div className="relative">
-                <User className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                <User className="h-4 w-4 min-[375px]:h-5 min-[375px]:w-5 transition-transform duration-200 group-hover:scale-110" />
                 {isCustomerLoggedIn && unlockedExchanges.length > 0 ? (
                   <span className={`absolute -top-1 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full ${theme.badges.goldShade} px-1 text-[9px] font-bold ring-1 ring-white animate-pulse`}>
                     {unlockedExchanges.length}
@@ -266,14 +269,14 @@ export function Header() {
                     className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-1 ring-white ${
                       isCustomerLoggedIn
                         ? hasSavedAddress
-                          ? "bg-emerald-500"
+                          ? "bg-[linear-gradient(135deg,#ECD7AC_0%,#C89B49_50%,#B87D14_100%)]"
                           : "bg-[#C89B49]"
                         : "bg-muted-foreground/40"
                     }`}
                   />
                 )}
               </div>
-              <span className="max-w-[78px] sm:max-w-[115px] truncate text-[10px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
+              <span className="hidden min-[360px]:block max-w-[52px] min-[400px]:max-w-[72px] sm:max-w-[115px] truncate text-[9.5px] sm:text-[11px] font-medium tracking-tight text-[#B87D14]">
                 {isCustomerLoggedIn ? customerDisplayName || "Account" : "Sign In"}
               </span>
             </Link>
@@ -288,18 +291,18 @@ export function Header() {
                   );
                 }
               }}
-              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
+              className="group relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Wishlist"
             >
               <div className="relative">
-                <Heart className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                <Heart className="h-4 w-4 min-[375px]:h-5 min-[375px]:w-5 transition-transform duration-200 group-hover:scale-110" />
                 {isCustomerLoggedIn && wishlistCount > 0 && (
                   <span className={theme.badges.counterGold}>
                     {wishlistCount}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-tight">
+              <span className="hidden min-[360px]:block text-[9.5px] sm:text-[11px] font-medium tracking-tight">
                 Wishlist
               </span>
             </Link>
@@ -314,18 +317,18 @@ export function Header() {
                   );
                 }
               }}
-              className="group relative flex flex-col items-center justify-center gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
+              className="group relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-foreground/85 hover:text-[#B87D14] transition-colors"
               aria-label="Shopping cart"
             >
               <div className="relative">
-                <ShoppingCart className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                <ShoppingCart className="h-4 w-4 min-[375px]:h-5 min-[375px]:w-5 transition-transform duration-200 group-hover:scale-110" />
                 {isCustomerLoggedIn && cartCount > 0 && (
                   <span className={theme.badges.counterMaroon}>
                     {cartCount}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-tight">
+              <span className="hidden min-[360px]:block text-[9.5px] sm:text-[11px] font-medium tracking-tight">
                 Cart
               </span>
             </Link>
@@ -408,75 +411,22 @@ export function Header() {
             <div className="mx-auto max-w-7xl px-6 py-7 sm:px-8">
               {/* Dynamic Categories Grid (categories only; clicking opens matching products on Shop page) */}
               {menuCategories.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
-                  <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 content-start">
-                    {menuCategories.map((cat) => (
-                      <Link
-                        key={cat.name}
-                        to={`/shop?category=${encodeURIComponent(cat.name)}`}
-                        onClick={() => setShopMenuOpen(false)}
-                        className="group block rounded-lg px-2.5 py-2.5 border-b border-[#E6D5B8]/60 transition-all duration-150 hover:bg-[#E5A922]/10 hover:border-[#B87D14]/60"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14] group-hover:text-[#8B5E0B] truncate">
-                            {cat.name}
-                          </p>
-                          <ChevronRight className="shrink-0 h-3.5 w-3.5 text-[#B87D14]/60 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-
-                  {/* Column 4: Live Featured Products */}
-                  {featuredMenuProducts.length > 0 && (
-                    <div className="space-y-3">
-                      <div className="pb-1 border-b border-[#E6D5B8]/60">
-                        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14]">
-                          Featured Highlights
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-4 content-start">
+                  {menuCategories.map((cat) => (
+                    <Link
+                      key={cat.name}
+                      to={`/shop?category=${encodeURIComponent(cat.name)}`}
+                      onClick={() => setShopMenuOpen(false)}
+                      className="group block rounded-lg px-2.5 py-2.5 border-b border-[#E6D5B8]/60 transition-all duration-150 hover:bg-[#E5A922]/10 hover:border-[#B87D14]/60"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B87D14] group-hover:text-[#8B5E0B] truncate">
+                          {cat.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
-                          In-Stock Sarees
-                        </p>
+                        <ChevronRight className="shrink-0 h-3.5 w-3.5 text-[#B87D14]/60 group-hover:text-[#B87D14] group-hover:translate-x-0.5 transition-all" />
                       </div>
-
-                      {featuredMenuProducts.map((prod) => {
-                        const pId = prod.id || prod._id;
-                        const pImg =
-                          prod.image ||
-                          (Array.isArray(prod.gallery) && prod.gallery[0]) ||
-                          (Array.isArray(prod.images) && prod.images[0]) ||
-                          "";
-                        return (
-                          <Link
-                            key={pId}
-                            to={`/product/${pId}`}
-                            onClick={() => setShopMenuOpen(false)}
-                            className="group relative block h-[105px] overflow-hidden rounded-xl border border-[#E6D5B8] bg-[#1C150C] shadow-xs hover:shadow-md transition-all duration-300"
-                          >
-                            {pImg && (
-                              <img
-                                src={pImg}
-                                alt={prod.name}
-                                className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                              />
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 flex flex-col justify-end">
-                              <span className="text-[9px] font-bold tracking-widest uppercase text-[#E6D5B8] truncate">
-                                {prod.category || "CF Handlooms"}
-                              </span>
-                              <h4 className="text-xs font-semibold text-white group-hover:text-[#E6D5B8] transition-colors leading-tight truncate">
-                                {prod.name}
-                              </h4>
-                              <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-white/90">
-                                <span>{formatINR(prod.price || 0)} &bull; Shop Now</span>
-                                <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                              </span>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
+                    </Link>
+                  ))}
                 </div>
               ) : (
                 <div className="py-6 text-center text-sm text-muted-foreground">
@@ -517,7 +467,10 @@ export function Header() {
 
         {/* Mobile nav drawer */}
         {mobileOpen && (
-          <nav className="border-t border-border bg-background lg:hidden">
+          <nav
+            ref={mobileNavRef}
+            className="max-h-[calc(100vh-110px)] overflow-y-auto border-t border-border bg-background lg:hidden"
+          >
             <form
               onSubmit={submitSearch}
               className="flex items-center gap-2 border-b border-border px-4 py-3 md:hidden"
