@@ -1,5 +1,13 @@
-export const API_BASE = 'http://localhost:5000/api';
-export const STORE_URL = 'http://localhost:3000';
+const PROD_API_BASE = 'https://ecommerce-bibin.onrender.com/api';
+const LOCAL_API_BASE = 'http://localhost:5000/api';
+
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+export const API_BASE =
+  import.meta.env.VITE_API_URL || (isLocalhost ? LOCAL_API_BASE : PROD_API_BASE);
+export const STORE_URL = import.meta.env.VITE_STORE_URL || 'http://localhost:3000';
 
 const getHeaders = () => {
   const token = sessionStorage.getItem('cf_admin_token');
