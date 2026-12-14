@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { formatINR } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { API_BASE } from "@/lib/api";
 import { ProductCard } from "@/components/common/ProductCard";
 import { fetchProductReviews, submitProductReview } from "@/services/reviewService";
 import { theme } from "@/theme";
@@ -51,7 +52,7 @@ export function ProductDetailPage() {
     const loadLive = async () => {
       try {
         // 1. Try direct ID/SKU lookup from backend
-        let res = await fetch(`http://localhost:5000/api/products/${id}`);
+        let res = await fetch(`${API_BASE}/products/${id}`);
         let data = null;
         if (res.ok) {
           const json = await res.json();
@@ -63,7 +64,7 @@ export function ProductDetailPage() {
           const storeP = getProduct(id) || products.find((p) => String(p.id) === String(id) || String(p._id) === String(id));
           const altId = storeP?._id || storeP?.sku;
           if (altId && altId !== id) {
-            const altRes = await fetch(`http://localhost:5000/api/products/${altId}`);
+            const altRes = await fetch(`${API_BASE}/products/${altId}`);
             if (altRes.ok) {
               const altJson = await altRes.json();
               data = altJson.data || altJson;
@@ -73,7 +74,7 @@ export function ProductDetailPage() {
 
         // 3. If still not loaded, fetch products list and match by id, sku, or name
         if (!data || !data.name) {
-          const listRes = await fetch(`http://localhost:5000/api/products`);
+          const listRes = await fetch(`${API_BASE}/products`);
           if (listRes.ok) {
             const listJson = await listRes.json();
             const all = Array.isArray(listJson.data) ? listJson.data : (Array.isArray(listJson) ? listJson : []);

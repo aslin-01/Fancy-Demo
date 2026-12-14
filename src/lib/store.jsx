@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, useMemo, useRef } from "react";
 import { productService } from "@/services/productService";
-
-const API_BASE = "http://localhost:5000/api";
+import { API_BASE } from "@/lib/api";
 
 const StoreContext = createContext(null);
 

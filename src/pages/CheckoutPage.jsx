@@ -23,6 +23,7 @@ import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PaymentGatewayModal } from "@/components/checkout/PaymentGatewayModal";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { theme } from "@/theme";
+import { API_BASE } from "@/lib/api";
 
 export function CheckoutPage() {
   const {
@@ -219,7 +220,7 @@ export function CheckoutPage() {
       if (customerToken) {
         headers.Authorization = `Bearer ${customerToken}`;
       }
-      const response = await fetch("http://localhost:5000/api/orders", {
+      const response = await fetch(`${API_BASE}/orders`, {
         method: "POST",
         credentials: "include",
         headers,
