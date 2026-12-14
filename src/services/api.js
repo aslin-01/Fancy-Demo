@@ -1,4 +1,4 @@
-const PROD_API_BASE = 'https://ecommerce-bibin.onrender.com/api';
+const PROD_API_BASE = 'https://ecommerce-bibin-1.onrender.com/api';
 const LOCAL_API_BASE = 'http://localhost:5000/api';
 
 const isLocalhost =
