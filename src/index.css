@@ -344,3 +344,13 @@ input[type="checkbox"]:not(.sr-only):focus-visible {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}

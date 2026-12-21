@@ -10,7 +10,7 @@ import {
   Tag,
   Star,
   LogOut,
-  Users,
+  Globe,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
@@ -68,9 +68,9 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
       badge: pendingReviewsCount > 0 ? pendingReviewsCount : null,
     },
     {
-      id: 'users',
-      label: 'Users',
-      icon: Users,
+      id: 'website-users',
+      label: 'Website Users',
+      icon: Globe,
       badge: null,
     },
     {
@@ -81,16 +81,18 @@ export function Sidebar({ activeTab, setActiveTab, productCount, orderCount, ret
     },
   ];
 
-  const visibleNavItems = allowedPages && Array.isArray(allowedPages) && allowedPages.length > 0
+  const isSuperAdmin = /super\s*admin/i.test(user?.role || '');
+  const visibleNavItems = allowedPages && Array.isArray(allowedPages) && allowedPages.length > 0 && !isSuperAdmin
     ? navItems.filter((item) =>
         allowedPages.includes(item.id) ||
-        (item.id === 'reviews' && allowedPages.includes('products'))
+        (item.id === 'reviews' && allowedPages.includes('products')) ||
+        (item.id === 'website-users' && (allowedPages.includes('users') || allowedPages.includes('user-access')))
       )
     : navItems;
 
   return (
     <aside
-      className={`${theme.sidebar.container} relative transition-all duration-200 ${
+      className={`${theme.sidebar.container} relative transition-all duration-200 print:hidden ${
         isCollapsed ? '!w-[72px]' : 'w-64'
       }`}
     >

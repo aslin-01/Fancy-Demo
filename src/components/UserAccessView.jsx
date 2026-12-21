@@ -29,6 +29,7 @@ import {
   Tv,
   Tag,
   Star,
+  Globe,
 } from 'lucide-react';
 import { api, STORE_URL } from '../services/api';
 import { CustomDropdown } from './CustomDropdown';
@@ -45,8 +46,8 @@ export const SIDEBAR_MODULES = [
   { id: 'hero-banner', label: 'Hero Banner', icon: Tv,              desc: 'Homepage hero slider & advertisements' },
   { id: 'offers',      label: 'Offers',      icon: Tag,             desc: 'Storefront promotional deals & clearance' },
   { id: 'reviews',     label: 'Reviews',     icon: Star,            desc: 'Moderate, post & reject customer reviews' },
-  { id: 'users',       label: 'Users',       icon: Users,           desc: 'Registered customers & order history' },
-  { id: 'user-access', label: 'User Access', icon: ShieldCheck,     desc: 'User management, roles & permissions' },
+  { id: 'website-users', label: 'Website Users', icon: Globe,           desc: 'Users who signed in on the customer website' },
+  { id: 'user-access',   label: 'User Access',   icon: ShieldCheck,     desc: 'User management, roles & permissions' },
 ];
 
 const ALL_MODULE_IDS = SIDEBAR_MODULES.map((m) => m.id);

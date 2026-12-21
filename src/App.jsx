@@ -9,7 +9,7 @@ import { LowStockPage } from './pages/LowStockPage';
 import { UserAccessView } from './components/UserAccessView';
 import { HeroBannerView } from './components/HeroBannerView';
 import { OffersView } from './components/OffersView';
-import { UsersPage } from './pages/UsersPage';
+import { WebsiteUsersPage } from './pages/WebsiteUsersPage';
 import { AddProductPage } from './pages/AddProductPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { api } from './services/api';
@@ -92,9 +92,13 @@ export function App() {
   useEffect(() => {
     if (user?.allowedPages && Array.isArray(user.allowedPages) && user.allowedPages.length > 0) {
       const effectiveTab = activeTab === 'add-product' ? 'products' : activeTab;
+      const isSuperAdmin = /super\s*admin/i.test(user?.role || '');
       const canSeeReviews =
         effectiveTab === 'reviews' && user.allowedPages.includes('products');
-      if (!user.allowedPages.includes(effectiveTab) && !canSeeReviews) {
+      const canSeeWebsiteUsers =
+        effectiveTab === 'website-users' &&
+        (user.allowedPages.includes('users') || user.allowedPages.includes('user-access'));
+      if (!isSuperAdmin && !user.allowedPages.includes(effectiveTab) && !canSeeReviews && !canSeeWebsiteUsers) {
         setActiveTab(user.allowedPages[0]);
       }
     }
@@ -243,7 +247,7 @@ export function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Global Top Header aligned flush with CF Handlooms sidebar divider */}
-        <header className="h-14 px-8 bg-white/95 backdrop-blur-sm border-b border-[#E6D5B8] flex items-center justify-between sticky top-0 z-20 shrink-0">
+        <header className="h-14 px-8 bg-white/95 backdrop-blur-sm border-b border-[#E6D5B8] flex items-center justify-between sticky top-0 z-20 shrink-0 print:hidden">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-widest text-[#8B5E0B] hidden sm:inline">
               CF Handlooms
@@ -260,7 +264,7 @@ export function App() {
                 'hero-banner': 'Hero Banner',
                 offers: 'Offers',
                 reviews: 'Customer Reviews',
-                users: 'Users',
+                'website-users': 'Website Users',
                 'user-access': 'User Access',
               }[activeTab] || 'Admin Portal')}
             </h2>
@@ -324,7 +328,7 @@ export function App() {
         </header>
 
         {/* Dynamic Page Views */}
-        <main className="p-8 flex-1 overflow-y-auto">
+        <main className="p-8 flex-1 overflow-y-auto print:p-0 print:overflow-visible">
           {activeTab === 'dashboard' && (
             <DashboardView
               stats={stats}
@@ -399,8 +403,8 @@ export function App() {
             />
           )}
 
-          {activeTab === 'users' && (
-            <UsersPage orders={orders} />
+          {activeTab === 'website-users' && (
+            <WebsiteUsersPage orders={orders} />
           )}
 
           {activeTab === 'user-access' && <UserAccessView />}

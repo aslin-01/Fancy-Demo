@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Users,
+  Globe,
   Search,
   Mail,
   Phone,
@@ -24,27 +24,34 @@ function formatDate(raw) {
   });
 }
 
-export function UsersPage({ orders = [] }) {
-  const [customers, setCustomers] = useState([]);
+function isWebsiteCustomer(u) {
+  const role = String(u?.role || '').trim().toLowerCase();
+  return !role || role === 'customer' || role === 'authorized customer';
+}
+
+export function WebsiteUsersPage({ orders = [] }) {
+  const [websiteUsers, setWebsiteUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
-    const loadCustomers = async () => {
+    const loadWebsiteUsers = async () => {
       setLoading(true);
       try {
         const res = await api.getCustomers();
         const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-        if (isMounted) setCustomers(list);
+        if (isMounted) {
+          setWebsiteUsers(list.filter(isWebsiteCustomer));
+        }
       } catch (err) {
-        console.error('Failed to load users:', err);
+        console.error('Failed to load website users:', err);
       } finally {
         if (isMounted) setLoading(false);
       }
     };
-    loadCustomers();
+    loadWebsiteUsers();
     return () => {
       isMounted = false;
     };
@@ -52,14 +59,14 @@ export function UsersPage({ orders = [] }) {
 
   const filteredUsers = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return customers;
-    return customers.filter(
+    if (!q) return websiteUsers;
+    return websiteUsers.filter(
       (u) =>
         (u.name || '').toLowerCase().includes(q) ||
         (u.email || '').toLowerCase().includes(q) ||
         (u.phone || '').includes(q)
     );
-  }, [customers, searchTerm]);
+  }, [websiteUsers, searchTerm]);
 
   const {
     currentPage,
@@ -88,15 +95,15 @@ export function UsersPage({ orders = [] }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className={theme.typography.pageTitle}>
-                Users &amp; Customers
+                Website Users
               </h1>
               <span className={theme.badges.pill}>
-                <Users className="w-3 h-3 text-[#8B5E0B]" />
-                {customers.length} {customers.length === 1 ? 'User' : 'Users'}
+                <Globe className="w-3 h-3 text-[#8B5E0B]" />
+                {websiteUsers.length} {websiteUsers.length === 1 ? 'Signed-In User' : 'Signed-In Users'}
               </span>
             </div>
             <p className={theme.typography.pageSubtitle}>
-              Registered users, contact details, order counts, and purchase totals.
+              Customers who signed in on the storefront website, their contact info, and order activity.
             </p>
           </div>
 
@@ -112,7 +119,7 @@ export function UsersPage({ orders = [] }) {
           </div>
         </div>
 
-        {/* Users Table */}
+        {/* Website Users Table */}
         <div className={theme.table.wrapper}>
           <div className={theme.table.scroll}>
             <table className={theme.table.cleanTable}>
@@ -121,64 +128,73 @@ export function UsersPage({ orders = [] }) {
                   <th className={theme.table.headCellFirst}>User Name</th>
                   <th className={theme.table.headCell}>Email</th>
                   <th className={theme.table.headCell}>Phone</th>
+                  <th className={theme.table.headCell}>Status</th>
                   <th className={theme.table.headCell}>Orders</th>
                   <th className={theme.table.headCell}>Total Spent</th>
-                  <th className={theme.table.headCell}>Joined Date</th>
+                  <th className={theme.table.headCell}>Signed Up</th>
                   <th className={theme.table.headCellLast}>Actions</th>
                 </tr>
               </thead>
               <tbody className={theme.table.body}>
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-16 text-center text-xs text-[#6E5D47]">
-                      Loading users...
+                    <td colSpan={8} className="py-16 text-center text-xs text-[#6E5D47]">
+                      Loading website users...
                     </td>
                   </tr>
                 ) : paginatedUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-16 text-center text-[#6E5D47]">
-                      <Users className="w-9 h-9 mx-auto mb-2 opacity-30 text-[#8B5E0B]" />
-                      <p className={theme.typography.emptyTitle}>No users found</p>
-                      <p className="text-xs text-[#6E5D47] mt-1">
-                        {searchTerm
-                          ? `No users match "${searchTerm}".`
-                          : 'Registered storefront customers and users will appear here.'}
-                      </p>
+                    <td colSpan={8} className="py-16 text-center text-[#6E5D47]">
+                      <Globe className="w-9 h-9 mx-auto mb-2 opacity-30 text-[#8B5E0B]" />
+                      <p className="text-sm font-medium text-[#12100D]">No website users found</p>
+                      <p className="text-xs mt-1">Customers who sign in on the website will appear here.</p>
                     </td>
                   </tr>
                 ) : (
                   paginatedUsers.map((u) => (
                     <tr key={u._id || u.email} className={theme.table.rowHover}>
-                      <td className={theme.table.cellFirst}>
+                      <td className={`${theme.table.cellFirst} whitespace-nowrap`}>
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[#B87D14] text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#F5EEDB] border border-[#E6D5B8] text-[#8B5E0B] font-semibold flex items-center justify-center text-xs shrink-0">
                             {(u.name || 'U').substring(0, 2).toUpperCase()}
                           </div>
-                          <p className="font-display font-semibold text-sm text-[#12100D] whitespace-nowrap">
+                          <span className={theme.table.cellPrimary}>
                             {u.name || 'Customer'}
-                          </p>
+                          </span>
                         </div>
                       </td>
 
-                      <td className={theme.table.cell}>
-                        <span className="text-xs text-[#8B5E0B] font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-                          <Mail className="w-3.5 h-3.5 text-[#8B5E0B] shrink-0" />
-                          <span>{u.email}</span>
-                        </span>
+                      <td className={`${theme.table.cell} whitespace-nowrap`}>
+                        <div className="flex items-center gap-1.5 text-xs text-[#8B5E0B]">
+                          <Mail className="w-3.5 h-3.5 shrink-0" />
+                          <span>{u.email || '—'}</span>
+                        </div>
                       </td>
 
-                      <td className={`${theme.table.cell} text-xs text-[#6E5D47] font-mono whitespace-nowrap`}>
+                      <td className={`${theme.table.cell} font-mono text-xs text-[#4A3E2D] whitespace-nowrap`}>
                         {u.phone || '—'}
                       </td>
 
-                      <td className={theme.table.cell}>
-                        <span className={theme.badges.pill}>
-                          <ShoppingBag className="w-3 h-3 text-[#8B5E0B]" />
-                          {u.orderCount ?? 0}
+                      <td className={`${theme.table.cell} whitespace-nowrap`}>
+                        <span
+                          className={
+                            u.status === 'Suspended'
+                              ? theme.badges.mutedPill
+                              : theme.badges.activePill
+                          }
+                        >
+                          {u.status || 'Active'}
                         </span>
                       </td>
 
-                      <td className={`${theme.table.cell} text-sm font-semibold text-[#8B5E0B] tabular-nums whitespace-nowrap`}>
+                      <td className={`${theme.table.cell} whitespace-nowrap`}>
+                        <span className={theme.badges.tagGold}>
+                          <ShoppingBag className="w-3 h-3 mr-1" />
+                          {u.orderCount ?? 0} {(u.orderCount ?? 0) === 1 ? 'order' : 'orders'}
+                        </span>
+                      </td>
+
+                      <td className={theme.table.cellAmount}>
                         ₹{Number(u.totalSpent || 0).toLocaleString('en-IN')}
                       </td>
 
@@ -207,7 +223,7 @@ export function UsersPage({ orders = [] }) {
         </div>
       </div>
 
-      {/* External Pagination */}
+      {/* Pagination */}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -217,10 +233,10 @@ export function UsersPage({ orders = [] }) {
         onPageSizeChange={setPageSize}
       />
 
-      {/* User Details Modal */}
+      {/* User Detail Modal */}
       {selectedUser && (
         <div
-          className="fixed inset-0 z-50 bg-[#12100D]/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
           onClick={() => setSelectedUser(null)}
         >
           <div
@@ -242,7 +258,7 @@ export function UsersPage({ orders = [] }) {
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}
-                className={theme.buttons.iconSquare}
+                className={theme.buttons.iconCircle}
                 title="Close"
               >
                 <X className="w-4 h-4" />
@@ -264,7 +280,7 @@ export function UsersPage({ orders = [] }) {
                 <div className="rounded-lg border border-[#E6D5B8] bg-[#FAF7F2]/60 p-3 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E5D47] flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-[#8B5E0B]" />
-                    Joined On
+                    Signed Up
                   </span>
                   <p className="font-semibold text-[#12100D]">
                     {formatDate(selectedUser.createdAt)}
@@ -323,4 +339,4 @@ export function UsersPage({ orders = [] }) {
   );
 }
 
-export default UsersPage;
+export default WebsiteUsersPage;

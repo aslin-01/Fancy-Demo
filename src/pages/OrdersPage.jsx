@@ -273,6 +273,7 @@ export const OrdersPage = ({ orders, onOrderUpdated, onNotify }) => {
 // Sub-component: Order Detail Inner Page
 const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
   const [trackingInput, setTrackingInput] = useState(order.trackingNumber || '');
+  const [showAddressModal, setShowAddressModal] = useState(false);
   const formattedDate = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString('en-IN', {
         month: 'short',
@@ -283,7 +284,7 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
 
   return (
     <div className="space-y-6">
-      <div className={theme.cards.unifiedClipped}>
+      <div className={`${theme.cards.unifiedClipped} print:border-none print:shadow-none ${showAddressModal ? 'print:hidden' : ''}`}>
         {/* Top Page Header */}
         <div className={theme.cards.detailHeaderGrid}>
           <div className="min-w-0 md:justify-self-start">
@@ -309,7 +310,7 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
             <StatusBadge status={order.orderStatus} />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 md:justify-self-end">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 md:justify-self-end print:hidden">
             <button
               type="button"
               onClick={() => window.print()}
@@ -331,34 +332,75 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
 
         {/* Page Content Body */}
         <div className="p-6 space-y-5 bg-white">
-          {/* Customer & Shipping */}
+          {/* From & To (Patron Details & Shipping Destination) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Left Card: Hardcoded FROM Address */}
             <div className={theme.cards.detailSubcard}>
-              <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
-                <User className="w-3.5 h-3.5 text-[#8B5E0B]" />
-                <span>Patron Details</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                  <MapPin className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                  <span>From</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddressModal(true)}
+                  className={`${theme.buttons.iconCircle} print:hidden`}
+                  title="Print From & To Address Label"
+                  aria-label="Print From and To Address"
+                >
+                  <Printer className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                </button>
               </div>
-              <p className="text-sm font-semibold text-[#12100D] pt-0.5">{order.customerName}</p>
+              <p className="text-sm font-semibold text-[#12100D] pt-0.5">
+                R.BIBIN RAJ
+              </p>
+              <p className="text-xs text-[#6E5D47] leading-relaxed">
+                4-176 A1, Chalachal Veedu,
+                <br />
+                Arumanai Post, Kanniyakumari,
+                <br />
+                Tamil Nadu, India - 629 151
+              </p>
+              <p className="text-xs font-medium text-[#12100D] tabular-nums pt-0.5">
+                PH: +91-9025457770, 8722152721
+              </p>
+            </div>
+
+            {/* Right Card: TO (Patron Details & Shipping Destination from Website Order) */}
+            <div className={theme.cards.detailSubcard}>
+              <div className="flex items-center justify-between gap-2">
+                <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                  <User className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                  <span>To • Patron Details &amp; Shipping Destination</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddressModal(true)}
+                  className={`${theme.buttons.iconCircle} print:hidden`}
+                  title="Print From & To Address Label"
+                  aria-label="Print From and To Address"
+                >
+                  <Printer className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                </button>
+              </div>
+              <p className="text-sm font-semibold text-[#12100D] pt-0.5">
+                {order.customerName}
+              </p>
               {order.customerEmail && (
                 <p className="text-xs text-[#6E5D47] break-all">{order.customerEmail}</p>
               )}
               {order.customerPhone && (
                 <p className="text-xs text-[#6E5D47] tabular-nums">{order.customerPhone}</p>
               )}
-            </div>
-
-            <div className={theme.cards.detailSubcard}>
-              <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
-                <MapPin className="w-3.5 h-3.5 text-[#8B5E0B]" />
-                <span>Shipping Destination</span>
+              <div className="pt-2 mt-1.5 border-t border-[#E6D5B8]/60">
+                <p className="text-xs font-medium text-[#12100D] leading-relaxed">
+                  {order.shippingAddress?.address || '—'}
+                </p>
+                <p className="text-xs text-[#6E5D47]">
+                  {[order.shippingAddress?.city, order.shippingAddress?.state].filter(Boolean).join(', ')}
+                  {order.shippingAddress?.pin ? ` - ${order.shippingAddress.pin}` : ''}
+                </p>
               </div>
-              <p className="text-xs font-medium text-[#12100D] leading-relaxed pt-0.5">
-                {order.shippingAddress?.address || '—'}
-              </p>
-              <p className="text-xs text-[#6E5D47]">
-                {[order.shippingAddress?.city, order.shippingAddress?.state].filter(Boolean).join(', ')}
-                {order.shippingAddress?.pin ? ` - ${order.shippingAddress.pin}` : ''}
-              </p>
             </div>
           </div>
 
@@ -427,7 +469,7 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
           </div>
 
           {/* Courier Tracking & Order Notes */}
-          <div className={`${theme.cards.detailSubcard} !bg-[#FAF7F2]/40 text-xs !space-y-3`}>
+          <div className={`${theme.cards.detailSubcard} !bg-[#FAF7F2]/40 text-xs !space-y-3 print:hidden`}>
             <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
               <Truck className="w-3.5 h-3.5 text-[#8B5E0B]" />
               <span>Courier Tracking ID</span>
@@ -478,7 +520,7 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
               <StatusBadge status={order.orderStatus} />
             )}
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 print:hidden">
             <button
               type="button"
               onClick={() => window.print()}
@@ -497,6 +539,105 @@ const OrderDetailPage = ({ order, onBack, onStatusChange, onTrackingSave }) => {
           </div>
         </div>
       </div>
+      {/* From & To Address Print Modal */}
+      {showAddressModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 print:static print:bg-transparent print:backdrop-blur-none print:p-0"
+          onClick={() => setShowAddressModal(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-xl border border-[#E6D5B8] bg-white overflow-hidden shadow-xl print:max-w-none print:border-none print:shadow-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-5 py-4 border-b border-[#E6D5B8]/80 bg-[#FAF7F2] flex items-center justify-between gap-3 print:hidden">
+              <div>
+                <span className={theme.typography.eyebrow}>
+                  Shipping Address Label
+                </span>
+                <h3 className="font-display text-base font-semibold text-[#12100D] mt-0.5">
+                  Order {order.orderNumber}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddressModal(false)}
+                className={theme.buttons.iconCircle}
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Printable From & To Body */}
+            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 print:grid-cols-2 print:p-0">
+              <div className={theme.cards.detailSubcard}>
+                <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                  <MapPin className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                  <span>From</span>
+                </div>
+                <p className="text-sm font-semibold text-[#12100D] pt-0.5">
+                  R.BIBIN RAJ
+                </p>
+                <p className="text-xs text-[#6E5D47] leading-relaxed">
+                  4-176 A1, Chalachal Veedu,
+                  <br />
+                  Arumanai Post, Kanniyakumari,
+                  <br />
+                  Tamil Nadu, India - 629 151
+                </p>
+                <p className="text-xs font-medium text-[#12100D] tabular-nums pt-0.5">
+                  PH: +91-9025457770, 8722152721
+                </p>
+              </div>
+
+              <div className={theme.cards.detailSubcard}>
+                <div className={`flex items-center gap-1.5 ${theme.typography.sectionHeading}`}>
+                  <User className="w-3.5 h-3.5 text-[#8B5E0B]" />
+                  <span>To • Patron Details &amp; Shipping Destination</span>
+                </div>
+                <p className="text-sm font-semibold text-[#12100D] pt-0.5">
+                  {order.customerName}
+                </p>
+                {order.customerEmail && (
+                  <p className="text-xs text-[#6E5D47] break-all">{order.customerEmail}</p>
+                )}
+                {order.customerPhone && (
+                  <p className="text-xs text-[#6E5D47] tabular-nums">{order.customerPhone}</p>
+                )}
+                <div className="pt-2 mt-1.5 border-t border-[#E6D5B8]/60">
+                  <p className="text-xs font-medium text-[#12100D] leading-relaxed">
+                    {order.shippingAddress?.address || '—'}
+                  </p>
+                  <p className="text-xs text-[#6E5D47]">
+                    {[order.shippingAddress?.city, order.shippingAddress?.state].filter(Boolean).join(', ')}
+                    {order.shippingAddress?.pin ? ` - ${order.shippingAddress.pin}` : ''}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 py-3.5 border-t border-[#E6D5B8]/80 bg-[#FAF7F2]/60 flex items-center justify-end gap-2 print:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAddressModal(false)}
+                className={theme.buttons.neutral}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className={theme.buttons.solidGold}
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Label</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
