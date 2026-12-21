@@ -1,4 +1,4 @@
-import { API_BASE } from "@/lib/api";
+const API_BASE = "http://localhost:5000/api";
 
 export async function fetchProductReviews(productId, token = "") {
   if (!productId) {

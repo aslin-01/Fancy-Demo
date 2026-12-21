@@ -1,5 +1,3 @@
-import { API_BASE as API_URL } from '@/lib/api';
-
 const LEGACY_STORAGE_KEYS = [
   'cf-cart',
   'vk-cart',
@@ -28,6 +26,7 @@ const LEGACY_STORAGE_KEYS = [
   'mf_categories_list_v3',
   'mf_categories_list_v4',
 ];
+const API_URL = 'http://localhost:5000/api';
 
 class ProductService {
   constructor() {

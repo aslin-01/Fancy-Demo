@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Mail, Lock, ShieldCheck, ArrowRight, ShieldAlert, Sparkles, CheckCircle2 } from "lucide-react";
 import { theme } from "@/theme";
-import { API_BASE } from "@/lib/api";
 
 // Default seed of allowed emails if backend is offline or storage is empty
 const DEFAULT_ALLOWED_EMAILS = ["admin@cfhandlooms.com", "orders@cfhandlooms.com", "priya.sharma@example.com"];
@@ -41,7 +40,7 @@ export function AccessGate() {
 
     try {
       // 1. First attempt verification against backend API
-      const res = await fetch(`${API_BASE}/auth/verify-access?email=${encodeURIComponent(clean)}`, {
+      const res = await fetch(`http://localhost:5000/api/auth/verify-access?email=${encodeURIComponent(clean)}`, {
         signal: AbortSignal.timeout(3000),
       }).catch(() => null);
 
