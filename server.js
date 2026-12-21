@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
@@ -16,6 +17,7 @@ const exchangeRoutes  = require('./routes/exchangeRoutes');
 const bannerRoutes    = require('./routes/bannerRoutes');
 const offerRoutes     = require('./routes/offerRoutes');
 const reviewRoutes    = require('./routes/reviewRoutes');
+const paymentRoutes   = require('./routes/paymentRoutes');
 
 process.on('uncaughtException', (err) => {
   console.error('CRITICAL UNCAUGHT EXCEPTION:', err);
@@ -39,7 +41,14 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({
+  limit: '50mb',
+  verify: (req, _res, buf) => {
+    if (req.originalUrl && req.originalUrl.startsWith('/api/payments/webhook')) {
+      req.rawBody = buf;
+    }
+  },
+}));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 if (process.env.NODE_ENV !== 'production') {
@@ -76,6 +85,7 @@ app.use('/api/exchanges',  exchangeRoutes);
 app.use('/api/banners',    bannerRoutes);
 app.use('/api/offers',     offerRoutes);
 app.use('/api/reviews',    reviewRoutes);
+app.use('/api/payments',   paymentRoutes);
 
 // Error Handling Middlewares
 app.use(notFound);

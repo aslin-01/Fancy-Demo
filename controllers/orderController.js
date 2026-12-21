@@ -79,7 +79,7 @@ const createOrder = async (req, res) => {
       paymentStatus:
         finalTotal === 0
           ? 'Paid'
-          : paymentStatus && ['Pending', 'Paid', 'Failed', 'Refunded'].includes(paymentStatus)
+          : paymentStatus && ['Pending', 'Paid', 'Failed'].includes(paymentStatus)
             ? paymentStatus
             : paymentMethod === 'cod'
               ? 'Pending'
@@ -248,14 +248,84 @@ const cancelOrder = async (req, res) => {
     }
 
     const reason = String(req.body?.reason || '').trim();
+    const creditAmount =
+      Number(order.totalAmount || 0) + Number(order.exchangeCreditUsed || 0);
+    const shouldIssueExchangeCredit =
+      order.paymentStatus === 'Paid' && creditAmount > 0;
+
     order.orderStatus = 'Cancelled';
-    if (order.paymentStatus === 'Paid') {
-      order.paymentStatus = 'Refunded';
+    let createdExchange = null;
+
+    if (shouldIssueExchangeCredit) {
+      // Keep paymentStatus as Paid (full paid amount becomes Exchange ID credit)
+      let exchangeId = '';
+      for (let i = 0; i < 12; i += 1) {
+        const candidate = `EXID-${Math.floor(100000 + Math.random() * 900000)}`;
+        const exists = await Exchange.exists({ exchangeId: candidate });
+        if (!exists) {
+          exchangeId = candidate;
+          break;
+        }
+      }
+      if (!exchangeId) {
+        exchangeId = `EXID-${Date.now().toString().slice(-6)}`;
+      }
+
+      const items = Array.isArray(order.items) ? order.items : [];
+      const firstItem = items[0] || {};
+      const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it.qty || 1)), 0) || 1;
+      const summaryName =
+        items.length > 0
+          ? items.map((it) => `${it.name}${Number(it.qty || 1) > 1 ? ` (×${it.qty})` : ''}`).join(', ')
+          : `Cancelled Order ${order.orderNumber}`;
+
+      createdExchange = await Exchange.create({
+        exchangeId,
+        order: order._id,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail,
+        customerPhone: order.customerPhone || '',
+        shippingCity: order.shippingAddress?.city || '',
+        shippingState: order.shippingAddress?.state || '',
+        originalProductId: String(firstItem.productId || firstItem.product || ''),
+        productName: summaryName,
+        itemImage: firstItem.image || '',
+        qty: totalQty,
+        originalAmount: creditAmount,
+        selectedItems: items.map((it) => {
+          const qty = Math.max(1, Number(it.qty || 1));
+          const unitPrice = Number(it.price || 0);
+          return {
+            productId: String(it.productId || it.product || ''),
+            productName: String(it.name || 'Saree').trim(),
+            itemImage: String(it.image || ''),
+            qty,
+            unitPrice,
+            lineTotal: unitPrice * qty,
+          };
+        }),
+        reason: 'Other',
+        description: reason
+          ? `Auto-generated Exchange ID on order cancellation: ${reason}`
+          : 'Auto-generated Exchange ID on order cancellation.',
+        adminNotes: `Full paid credit (₹${creditAmount.toLocaleString('en-IN')}) issued automatically upon pre-dispatch cancellation of order ${order.orderNumber}.`,
+        status: 'Selection Unlocked',
+        verifiedAt: new Date(),
+      });
+
+      order.exchangeId = createdExchange.exchangeId;
     }
+
     if (reason) {
       order.notes = order.notes
         ? `${order.notes} | Cancelled: ${reason}`
         : `Cancelled: ${reason}`;
+    }
+    if (createdExchange) {
+      order.notes = order.notes
+        ? `${order.notes} | Exchange ID Issued: ${createdExchange.exchangeId} (₹${creditAmount.toLocaleString('en-IN')})`
+        : `Exchange ID Issued: ${createdExchange.exchangeId} (₹${creditAmount.toLocaleString('en-IN')})`;
     }
 
     // Restore product stock if product ObjectIds were stored
@@ -272,7 +342,10 @@ const cancelOrder = async (req, res) => {
     res.json({
       success: true,
       data: updatedOrder,
-      message: 'Order cancelled successfully',
+      exchange: createdExchange,
+      message: createdExchange
+        ? `Order cancelled. Exchange ID ${createdExchange.exchangeId} issued for ₹${creditAmount.toLocaleString('en-IN')}.`
+        : 'Order cancelled successfully',
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
