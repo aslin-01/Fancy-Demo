@@ -111,6 +111,7 @@ export function PaymentSection({
   errors,
   onClearError,
   total,
+  razorpayEnabled = false,
 }) {
   const [showCvv, setShowCvv] = useState(false);
   const [upiVerified, setUpiVerified] = useState(false);
@@ -199,7 +200,22 @@ export function PaymentSection({
       </div>
 
       {/* Method-Specific Details Panel */}
-      <div className="mt-6 rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/55 p-5">
+      {razorpayEnabled ? (
+        <div className="mt-6 rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/70 p-5 flex items-start gap-3">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-[#B87D14] mt-0.5" />
+          <div className="space-y-1 text-xs leading-relaxed text-foreground/85">
+            <p className="font-semibold text-sm text-foreground">
+              Secured by Razorpay Checkout ({formatINR(total)})
+            </p>
+            <p>
+              Clicking the payment button below will open Razorpay&apos;s official encrypted checkout where you can complete payment via{" "}
+              <strong>UPI / QR (GPay, PhonePe, Paytm)</strong>,{" "}
+              <strong>Credit / Debit Card</strong>, or <strong>Net Banking</strong>.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 rounded-xl border border-[#E6D5B8] bg-[#FAF7F2]/55 p-5">
         {/* 1. UPI FLOW */}
         {payment === "upi" && (
           <div className="space-y-4">
@@ -645,7 +661,8 @@ export function PaymentSection({
             )}
           </div>
         )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

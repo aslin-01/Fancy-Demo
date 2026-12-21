@@ -20,6 +20,12 @@ import ProfilePage from "@/pages/ProfilePage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
 import ExchangePage from "@/pages/ExchangePage";
 import ContactPage from "@/pages/ContactPage";
+import {
+  PrivacyPolicyPage,
+  TermsConditionsPage,
+  ReplacementPolicyPage,
+  ShippingPolicyPage,
+} from "@/pages/PolicyPage";
 
 // Direct section components for individual routes
 import Category from "@/components/home/Category";
@@ -56,6 +62,10 @@ export function App() {
             <Route path="exchange/:exchangeId" element={<ExchangePage />} />
             <Route path="order-success" element={<OrderSuccessPage />} />
             <Route path="contact" element={<ContactPage />} />
+            <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="terms-and-conditions" element={<TermsConditionsPage />} />
+            <Route path="replacement-policy" element={<ReplacementPolicyPage />} />
+            <Route path="shipping-policy" element={<ShippingPolicyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

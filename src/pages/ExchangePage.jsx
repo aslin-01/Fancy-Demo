@@ -39,6 +39,7 @@ import {
 import { normalizeOrderStatus } from "@/components/orders/OrderTracker";
 import { useStore } from "@/lib/store";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
+import { getRazorpayConfig, openRazorpayCheckout } from "@/lib/razorpay";
 import { theme } from "@/theme";
 
 function formatDateTime(iso) {
@@ -114,6 +115,17 @@ function ExchangeDetailView({ exchangeId }) {
   const [paymentErrors, setPaymentErrors] = useState({});
   const [gatewayOpen, setGatewayOpen] = useState(false);
   const [confirmingReplacement, setConfirmingReplacement] = useState(false);
+  const [razorpayEnabled, setRazorpayEnabled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getRazorpayConfig().then((cfg) => {
+      if (active) setRazorpayEnabled(Boolean(cfg.enabled));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadDetail = async (showToast = false) => {
     setLoading(true);
@@ -237,7 +249,7 @@ function ExchangeDetailView({ exchangeId }) {
     }
   };
 
-  const handleConfirmReplacementClick = (e) => {
+  const handleConfirmReplacementClick = async (e) => {
     e.preventDefault();
     if (!pickedProduct) {
       toast.error("Please select an eligible replacement product first.");
@@ -252,6 +264,84 @@ function ExchangeDetailView({ exchangeId }) {
 
     if (extraAmount === 0) {
       finalizeReplacementSelection("");
+      return;
+    }
+
+    if (razorpayEnabled) {
+      if (confirmingReplacement) return;
+      setConfirmingReplacement(true);
+      try {
+        const exchangeIdentifier = exchange.requestNumber || exchange._id;
+        const replacementProductId = pickedProduct._id || pickedProduct.id;
+
+        const createRes = await fetch("http://localhost:5000/api/payments/create-exchange-order", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            exchangeIdentifier,
+            replacementProductId,
+            replacementAmount: Number(pickedProduct.price),
+          }),
+        });
+        const createData = await createRes.json();
+        if (!createRes.ok || !createData?.success) {
+          toast.error(createData?.message || "Could not initialize Razorpay checkout.");
+          setConfirmingReplacement(false);
+          return;
+        }
+
+        const rzpOrder = createData.data;
+        const rzpResponse = await openRazorpayCheckout({
+          keyId: rzpOrder.keyId,
+          razorpayOrderId: rzpOrder.razorpayOrderId,
+          amount: rzpOrder.amount,
+          currency: rzpOrder.currency || "INR",
+          description: `Exchange Balance — ${pickedProduct.name}`,
+          prefill: {
+            name: exchange.customerName || "",
+            email: exchange.customerEmail || "",
+            contact: exchange.customerPhone || "",
+          },
+          methodHint: payment,
+        });
+
+        const verifyRes = await fetch("http://localhost:5000/api/payments/verify-exchange", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...rzpResponse,
+            exchangeIdentifier,
+            replacementProductId,
+            replacementProductName: pickedProduct.name,
+            replacementProductImage: pickedProduct.image || "",
+            replacementAmount: Number(pickedProduct.price),
+            paymentMethod: payment,
+          }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData?.success) {
+          toast.error(verifyData?.message || "Razorpay payment verification failed.");
+          setConfirmingReplacement(false);
+          return;
+        }
+
+        setExchange(verifyData.data);
+        setPickedProduct(null);
+        toast.success(
+          verifyData.message ||
+            `Paid ${formatINR(extraAmount)} balance via Razorpay and confirmed replacement!`
+        );
+      } catch (err) {
+        if (err?.code === "PAYMENT_CANCELLED") {
+          toast.info("Payment cancelled before completion.");
+        } else {
+          toast.error(err?.message || "Could not complete Razorpay exchange payment.");
+        }
+      } finally {
+        setConfirmingReplacement(false);
+      }
       return;
     }
 
@@ -993,6 +1083,7 @@ function ExchangeDetailView({ exchangeId }) {
                           errors={paymentErrors}
                           onClearError={handleClearPaymentError}
                           total={extraAmount}
+                          razorpayEnabled={razorpayEnabled}
                         />
                       )}
 

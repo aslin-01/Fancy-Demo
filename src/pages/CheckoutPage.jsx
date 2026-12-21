@@ -22,6 +22,7 @@ import {
 import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PaymentGatewayModal } from "@/components/checkout/PaymentGatewayModal";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
+import { getRazorpayConfig, openRazorpayCheckout } from "@/lib/razorpay";
 import { theme } from "@/theme";
 
 export function CheckoutPage() {
@@ -59,6 +60,17 @@ export function CheckoutPage() {
   const [paymentErrors, setPaymentErrors] = useState({});
   const [gatewayOpen, setGatewayOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [razorpayEnabled, setRazorpayEnabled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getRazorpayConfig().then((cfg) => {
+      if (active) setRazorpayEnabled(Boolean(cfg.enabled));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const buyNowId = searchParams.get("buyNow") || "";
   const buyNowQty = Math.max(1, parseInt(searchParams.get("qty") || "1", 10) || 1);
@@ -287,6 +299,157 @@ export function CheckoutPage() {
     );
   };
 
+  const startRazorpayCheckout = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (customerToken) {
+        headers.Authorization = `Bearer ${customerToken}`;
+      }
+
+      const itemsPayload = lines.map((l) => ({
+        productId: l.product._id || l.product.id || l.product.sku,
+        name: l.product.name,
+        image: l.product.image,
+        price: l.product.price,
+        qty: l.qty,
+        sku: l.product.sku,
+      }));
+
+      const createRes = await fetch("http://localhost:5000/api/payments/create-order", {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: JSON.stringify({
+          items: itemsPayload,
+          exchangeId: appliedExchange ? appliedExchange.exchangeId : "",
+          customerEmail: customerProfile.email,
+        }),
+      });
+      const createData = await createRes.json();
+      if (!createRes.ok || !createData?.success) {
+        toast.error(createData?.message || "Could not initialize Razorpay checkout.");
+        setSubmitting(false);
+        return;
+      }
+
+      const rzpOrder = createData.data;
+      const rzpResponse = await openRazorpayCheckout({
+        keyId: rzpOrder.keyId,
+        razorpayOrderId: rzpOrder.razorpayOrderId,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency || "INR",
+        description: `CF Handlooms — ${lines.length} Saree Item(s)`,
+        prefill: {
+          name: customerProfile.name,
+          email: customerProfile.email,
+          contact: customerProfile.phone,
+        },
+        methodHint: payment,
+      });
+
+      const verifyRes = await fetch("http://localhost:5000/api/payments/verify", {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: JSON.stringify({
+          ...rzpResponse,
+          customerName: customerProfile.name,
+          customerEmail: customerProfile.email,
+          customerPhone: customerProfile.phone,
+          shippingAddress: {
+            address: customerProfile.address,
+            city: customerProfile.city,
+            state: customerProfile.state,
+            pin: customerProfile.pin,
+          },
+          items: itemsPayload,
+          exchangeId: appliedExchange ? appliedExchange.exchangeId : "",
+          paymentMethod: payment,
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData?.success) {
+        toast.error(verifyData?.message || "Razorpay payment verification failed.");
+        setSubmitting(false);
+        return;
+      }
+
+      const savedOrder = verifyData.data || {};
+      const finalOrderId = savedOrder.orderNumber || "VK" + Date.now().toString().slice(-8);
+      const resolvedMethod = verifyData.paymentMethod || savedOrder.paymentMethod || payment;
+
+      if (appliedExchange) {
+        const replacementSummary = lines
+          .map((l) => `${l.product.name} (×${l.qty})`)
+          .join(", ");
+        markExchangeRedeemed(
+          verifyData.exchange || appliedExchange.exchangeId,
+          {
+            orderId: finalOrderId,
+            subtotal: orderSubtotal,
+            totalAmount: total,
+            replacementSummary,
+          }
+        );
+      }
+
+      addCustomerOrder({
+        orderId: finalOrderId,
+        customerName: customerProfile.name,
+        customerEmail: customerProfile.email,
+        customerPhone: customerProfile.phone,
+        shippingAddress: {
+          address: customerProfile.address,
+          city: customerProfile.city,
+          state: customerProfile.state,
+          pin: customerProfile.pin,
+        },
+        items: lines.map((l) => ({
+          productId: l.product.id || l.product.sku,
+          name: l.product.name,
+          image: l.product.image,
+          price: l.product.price,
+          qty: l.qty,
+        })),
+        subtotal: orderSubtotal,
+        shippingFee: shipping,
+        totalAmount: total,
+        exchangeId: appliedExchange ? appliedExchange.exchangeId : "",
+        exchangeCreditUsed: exchangeCredit,
+        paymentMethod: resolvedMethod,
+        paymentStatus: "Paid",
+        paymentLabel: `Razorpay (${resolvedMethod.toUpperCase()})`,
+        paymentDetail: `Verified online payment (${rzpResponse.razorpay_payment_id})`,
+        paymentRef: rzpResponse.razorpay_payment_id,
+        notes: savedOrder.notes || "",
+        createdAt: savedOrder.createdAt || new Date().toISOString(),
+        orderStatus: appliedExchange ? "Processing" : "Pending",
+        status: appliedExchange ? "Processing" : "Confirmed",
+      });
+
+      if (!buyNowId) {
+        clearCart();
+      }
+      setSubmitting(false);
+      navigate(
+        `/order-success?order=${finalOrderId}&total=${total}&method=${resolvedMethod}&status=Paid&detail=${encodeURIComponent(
+          `Razorpay Ref: ${rzpResponse.razorpay_payment_id}`
+        )}&exchangeId=${encodeURIComponent(
+          appliedExchange?.exchangeId || ""
+        )}&credit=${exchangeCredit}`
+      );
+    } catch (err) {
+      if (err?.code === "PAYMENT_CANCELLED") {
+        toast.info("Payment cancelled. Your cart is still saved.");
+      } else {
+        toast.error(err?.message || "Could not complete Razorpay payment.");
+      }
+      setSubmitting(false);
+    }
+  };
+
   const placeOrder = async (e) => {
     e.preventDefault();
     if (!hasSavedAddress) {
@@ -304,6 +467,11 @@ export function CheckoutPage() {
 
     if (total === 0 && appliedExchange) {
       await completeOrder(appliedExchange.exchangeId);
+      return;
+    }
+
+    if (razorpayEnabled) {
+      await startRazorpayCheckout();
       return;
     }
 
@@ -326,7 +494,7 @@ export function CheckoutPage() {
         ? activeMethodConfig.cta(formatINR(total))
         : "Place Order";
   const liveValidationErrors =
-    total === 0 && appliedExchange
+    (total === 0 && appliedExchange) || razorpayEnabled
       ? hasSavedAddress
         ? {}
         : { address: "Save your personal delivery address first." }
@@ -461,6 +629,7 @@ export function CheckoutPage() {
               errors={paymentErrors}
               onClearError={handleClearPaymentError}
               total={total}
+              razorpayEnabled={razorpayEnabled}
             />
           )}
         </div>

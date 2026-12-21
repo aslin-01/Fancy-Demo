@@ -62,22 +62,30 @@ export function TrackOrderPage() {
   };
 
   const status = trackedOrder ? normalizeOrderStatus(trackedOrder) : "";
+  const isCancelled = status === "Cancelled";
+  const usedExchangeCredit = Number(trackedOrder?.exchangeCreditUsed || 0);
   const linkedReplacementExchange = trackedOrder
-    ? customerExchanges.find(
-        (ex) =>
-          (trackedOrder.exchangeId &&
-            String(ex.exchangeId || "").toUpperCase() ===
-              String(trackedOrder.exchangeId || "").toUpperCase()) ||
+    ? customerExchanges.find((ex) => {
+        const matchesReplacementOrder =
           String(ex.replacementOrderNumber || "").toUpperCase() ===
-            String(trackedOrder.orderId || "").toUpperCase()
-      )
+          String(trackedOrder.orderId || "").toUpperCase();
+        if (matchesReplacementOrder) return true;
+        // On a cancelled order with no exchangeCreditUsed, order.exchangeId is the
+        // newly issued store credit voucher — NOT credit applied to pay for this order.
+        if (isCancelled && usedExchangeCredit <= 0) return false;
+        return (
+          Boolean(trackedOrder.exchangeId) &&
+          String(ex.exchangeId || "").toUpperCase() ===
+            String(trackedOrder.exchangeId || "").toUpperCase()
+        );
+      })
     : null;
   const exchangeCredit = trackedOrder
-    ? Number(
-        trackedOrder.exchangeCreditUsed ||
-          linkedReplacementExchange?.originalAmount ||
-          0
-      )
+    ? usedExchangeCredit > 0
+      ? usedExchangeCredit
+      : linkedReplacementExchange
+        ? Number(linkedReplacementExchange.originalAmount || 0)
+        : 0
     : 0;
   const extraPaidAmount = trackedOrder ? Number(trackedOrder.totalAmount || 0) : 0;
   const totalPaidWithExchange = extraPaidAmount + exchangeCredit;
@@ -288,7 +296,15 @@ export function TrackOrderPage() {
                   <strong className="text-foreground">Payment:</strong>{" "}
                   {trackedOrder.paymentLabel || trackedOrder.paymentMethod.toUpperCase()}
                   {trackedOrder.paymentDetail ? ` (${trackedOrder.paymentDetail})` : ""}
-                  {trackedOrder.paymentStatus ? ` — ${trackedOrder.paymentStatus}` : ""}
+                  {trackedOrder.paymentStatus
+                    ? ` — ${
+                        status === "Cancelled" && trackedOrder.exchangeId
+                          ? "Paid (Exchange Credit Issued)"
+                          : String(trackedOrder.paymentStatus).toLowerCase() === "refunded"
+                            ? "Paid (Replacement Only)"
+                            : trackedOrder.paymentStatus
+                      }`
+                    : ""}
                 </p>
               )}
               {trackedOrder.shippingAddress && (

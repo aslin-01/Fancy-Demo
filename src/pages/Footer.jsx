@@ -92,39 +92,34 @@ export function Footer() {
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-primary-foreground/70">
             <li>
-              <Link to="/profile?tab=orders" className="hover:text-gold">
-                Delivery in 5 Days
+              <Link to="/privacy-policy" className="hover:text-gold">
+                Privacy Policy
               </Link>
             </li>
             <li>
-              <Link to="/profile?tab=orders" className="hover:text-gold">
-                5-Day Saree Exchange Policy
+              <Link to="/terms-and-conditions" className="hover:text-gold">
+                Terms &amp; Conditions
               </Link>
             </li>
             <li>
-              <Link to="/shop" className="hover:text-gold">
-                Wholesale &amp; Export Inquiries
+              <Link to="/replacement-policy" className="hover:text-gold">
+                Cancellation &amp; Replacement Policy
               </Link>
             </li>
             <li>
-              <a
-                href="https://wa.me/c/919025457770"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-gold"
-              >
-                WhatsApp Catalog
-              </a>
+              <Link to="/shipping-policy" className="hover:text-gold">
+                Shipping &amp; Delivery Policy
+              </Link>
             </li>
             <li>
-              <a
-                href="https://www.instagram.com/cfhandlooms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-gold"
-              >
-                @cfhandlooms Instagram
-              </a>
+              <Link to="/contact" className="hover:text-gold">
+                Contact Us
+              </Link>
+            </li>
+            <li>
+              <Link to="/exchange" className="hover:text-gold">
+                5-Day Saree Exchange
+              </Link>
             </li>
           </ul>
         </div>

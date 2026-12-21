@@ -6,10 +6,12 @@ import {
   Ban,
   CheckCircle2,
   Clock,
+  Copy,
   Loader2,
   Package,
   PackageCheck,
   ShieldCheck,
+  ShoppingBag,
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -121,12 +123,26 @@ export function OrderTracker({ order, onOrderChange }) {
       String(ex.replacementOrderNumber || "").toUpperCase() ===
         String(order?.orderId || "").toUpperCase()
   );
-  const exchangeHistory =
-    replacementExchange ||
-    (orderExchange &&
-    (orderExchange.replacementProductName || orderExchange.replacementOrderNumber)
-      ? orderExchange
-      : null);
+  const exchangeHistory = isCancelled
+    ? null
+    : replacementExchange ||
+      (orderExchange &&
+      (orderExchange.replacementProductName || orderExchange.replacementOrderNumber)
+        ? orderExchange
+        : null);
+  const cancelledExchangeId =
+    isCancelled
+      ? order?.exchangeId || replacementExchange?.exchangeId || orderExchange?.exchangeId || ""
+      : "";
+  const cancelledExchangeCredit =
+    isCancelled
+      ? Number(
+          order?.exchangeCreditIssued ||
+            replacementExchange?.originalAmount ||
+            orderExchange?.originalAmount ||
+            Number(order?.totalAmount || 0) + Number(order?.exchangeCreditUsed || 0)
+        )
+      : 0;
 
   useEffect(() => {
     if (status === "Delivered" && order?.orderId) {
@@ -156,7 +172,11 @@ export function OrderTracker({ order, onOrderChange }) {
     try {
       const updated = await cancelCustomerOrder(order.orderId, finalReason);
       setConfirmOpen(false);
-      toast.success(`Order ${order.orderId} has been cancelled.`);
+      toast.success(
+        updated?.exchangeId
+          ? `Order ${order.orderId} cancelled. Exchange ID ${updated.exchangeId} generated!`
+          : `Order ${order.orderId} has been cancelled.`
+      );
       if (onOrderChange) onOrderChange(updated);
     } catch (err) {
       toast.error(err.message || "Could not cancel order.");
@@ -221,11 +241,15 @@ export function OrderTracker({ order, onOrderChange }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-rose-700">Order Cancelled</p>
                   <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
-                    {order.paymentStatus === "Refunded"
-                      ? "Refund Initiated"
+                    {cancelledExchangeId
+                      ? "Exchange Credit Issued"
                       : order.paymentMethod === "cod"
                         ? "No Charge (COD)"
-                        : `Payment: ${order.paymentStatus || "Refunded"}`}
+                        : `Payment: ${
+                            String(order.paymentStatus || "").toLowerCase() === "refunded"
+                              ? "Paid (Replacement Only)"
+                              : order.paymentStatus || "Cancelled"
+                          }`}
                   </span>
                 </div>
                 {(order.cancelledAt || order.updatedAt) && (
@@ -237,8 +261,49 @@ export function OrderTracker({ order, onOrderChange }) {
                   <p className="text-rose-900 pt-0.5">
                     <strong>Reason:</strong>{" "}
                     {order.cancelReason ||
-                      order.notes.split("Cancelled:").pop()?.trim()}
+                      order.notes.split("Cancelled:").pop()?.split("|")[0]?.trim()}
                   </p>
+                )}
+                {cancelledExchangeId && (
+                  <div className="mt-2.5 rounded-lg border border-[#B87D14]/60 bg-gradient-to-r from-[#FAF7F2] to-[#F5EEDB]/80 p-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Exchange Product ID (Store Credit)
+                        </p>
+                        <p className="font-mono text-sm font-bold text-[#8B5E0B] tracking-wider">
+                          {cancelledExchangeId}
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-[#B87D14]/45 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#4D3004]">
+                        Credit: {formatINR(cancelledExchangeCredit)}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-foreground/80 leading-relaxed">
+                      Use this Exchange ID at checkout to buy another saree worth{" "}
+                      <strong>{formatINR(cancelledExchangeCredit)} or above</strong> (pay only the extra difference, if any).
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(cancelledExchangeId);
+                          toast.success(`Copied Exchange ID ${cancelledExchangeId}`);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#E6D5B8] bg-white px-3 py-1 text-[11px] font-semibold text-[#8B5E0B] hover:border-[#B87D14] transition-colors cursor-pointer"
+                      >
+                        <Copy className="h-3 w-3" />
+                        <span>Copy ID</span>
+                      </button>
+                      <Link
+                        to={`/shop?exchangeId=${encodeURIComponent(cancelledExchangeId)}`}
+                        className={theme.buttons.primarySm}
+                      >
+                        <ShoppingBag className="h-3.5 w-3.5" />
+                        <span>Shop &amp; Use Exchange ID</span>
+                      </Link>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -591,7 +656,7 @@ export function OrderTracker({ order, onOrderChange }) {
                   <div>
                     <p className="font-semibold">Cancel Order {order.orderId}?</p>
                     <p className="text-muted-foreground mt-0.5">
-                      Select a cancellation reason below. Prepaid payments are refunded automatically.
+                      Select a cancellation reason below. Cancelling a paid order automatically generates an Exchange ID credit for your full paid amount to purchase another saree.
                     </p>
                   </div>
                 </div>

@@ -689,12 +689,29 @@ export function StoreProvider({ children }) {
         );
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success && data.data) {
+          const issuedExchange = data.exchange || null;
+          if (issuedExchange) {
+            const exKey = String(
+              issuedExchange.exchangeId || issuedExchange.requestNumber || issuedExchange._id || ""
+            ).toUpperCase();
+            setCustomerExchanges((prev) => {
+              const idx = prev.findIndex(
+                (ex) =>
+                  String(ex.exchangeId || ex.requestNumber || ex._id || "").toUpperCase() === exKey
+              );
+              return idx >= 0
+                ? prev.map((ex, i) => (i === idx ? { ...ex, ...issuedExchange } : ex))
+                : [issuedExchange, ...prev];
+            });
+          }
           const updated = {
             ...(localMatch || {}),
             orderId: data.data.orderNumber || targetId,
             orderStatus: "Cancelled",
             status: "Cancelled",
             paymentStatus: data.data.paymentStatus || localMatch?.paymentStatus,
+            exchangeId: data.data.exchangeId || issuedExchange?.exchangeId || localMatch?.exchangeId || "",
+            exchangeCreditIssued: issuedExchange ? Number(issuedExchange.originalAmount || 0) : undefined,
             notes: data.data.notes || localMatch?.notes || "",
             cancelReason: reason,
             cancelledAt: new Date().toISOString(),
@@ -734,10 +751,7 @@ export function StoreProvider({ children }) {
         if (["Shipped", "Delivered", "Cancelled"].includes(curStatus)) {
           throw new Error(`Order cannot be cancelled because it is already ${curStatus}.`);
         }
-        const nextPayStatus =
-          localMatch.paymentStatus === "Paid"
-            ? "Refunded"
-            : localMatch.paymentStatus || "Pending";
+        const nextPayStatus = localMatch.paymentStatus || "Pending";
         const updated = {
           ...localMatch,
           orderStatus: "Cancelled",
