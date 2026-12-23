@@ -1,6 +1,7 @@
 const Exchange = require('../models/Exchange');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const { notifyOwnerOrderPlaced } = require('../utils/ownerNotificationEmail');
 
 const EXCHANGE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000; // 5 days from delivery
 const TERMINAL_STATUSES = ['Rejected', 'Inspection Rejected', 'Exchanged'];
@@ -282,6 +283,10 @@ const updateExchangeStatus = async (req, res) => {
 
     const updated = await exchange.save();
 
+    if (createdReplacementOrder) {
+      notifyOwnerOrderPlaced(createdReplacementOrder, { exchange: updated }).catch(() => {});
+    }
+
     res.json({
       success: true,
       data: updated,
@@ -360,6 +365,7 @@ const selectReplacementProduct = async (req, res) => {
 
     // Create replacement order record linked to original order if available
     let replacementOrderNumber = `VK-EX-${Math.floor(100000 + Math.random() * 900000)}`;
+    let createdReplacementOrder = null;
     if (exchange.order) {
       const originalOrder = await Order.findById(exchange.order);
       if (originalOrder) {
@@ -389,6 +395,7 @@ const selectReplacementProduct = async (req, res) => {
           notes: `Replacement order for Exchange ${exchange.requestNumber} (Original order ${exchange.orderNumber}, Credit ₹${originalCredit}, Extra paid ₹${extraAmount})`,
         });
         replacementOrderNumber = repOrder.orderNumber;
+        createdReplacementOrder = repOrder;
       }
     }
 
@@ -412,6 +419,10 @@ const selectReplacementProduct = async (req, res) => {
     exchange.status = 'Replacement Ordered';
 
     const updated = await exchange.save();
+
+    if (createdReplacementOrder) {
+      notifyOwnerOrderPlaced(createdReplacementOrder, { exchange: updated }).catch(() => {});
+    }
 
     res.json({
       success: true,

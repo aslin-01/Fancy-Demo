@@ -3,6 +3,7 @@ const Razorpay = require('razorpay');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Exchange = require('../models/Exchange');
+const { notifyOwnerOrderPlaced } = require('../utils/ownerNotificationEmail');
 
 const FREE_SHIPPING_THRESHOLD = 5000;
 const STANDARD_SHIPPING_FEE = 149;
@@ -370,6 +371,8 @@ const verifyRazorpayPayment = async (req, res) => {
       updatedExchange = await ex.save();
     }
 
+    notifyOwnerOrderPlaced(order, { exchange: updatedExchange }).catch(() => {});
+
     return res.status(201).json({
       success: true,
       data: order,
@@ -558,6 +561,7 @@ const verifyExchangeRazorpayPayment = async (req, res) => {
     const resolvedMethod = normalizePaymentMethod(fetchedPayment.method, paymentMethod);
     let replacementOrderNumber = `VK-EX-${Math.floor(100000 + Math.random() * 900000)}`;
 
+    let createdReplacementOrder = null;
     if (exchange.order) {
       const originalOrder = await Order.findById(exchange.order);
       if (originalOrder) {
@@ -590,6 +594,7 @@ const verifyExchangeRazorpayPayment = async (req, res) => {
           notes: `Replacement order for Exchange ${exchange.requestNumber} (Original order ${exchange.orderNumber}, Credit ₹${originalCredit}, Extra paid ₹${extraAmount}, Razorpay Ref: ${razorpay_payment_id})`,
         });
         replacementOrderNumber = repOrder.orderNumber;
+        createdReplacementOrder = repOrder;
       }
     }
 
@@ -613,6 +618,10 @@ const verifyExchangeRazorpayPayment = async (req, res) => {
     exchange.status = 'Replacement Ordered';
 
     const updated = await exchange.save();
+
+    if (createdReplacementOrder) {
+      notifyOwnerOrderPlaced(createdReplacementOrder, { exchange: updated }).catch(() => {});
+    }
 
     return res.json({
       success: true,

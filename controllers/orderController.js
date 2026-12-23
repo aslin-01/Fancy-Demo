@@ -1,6 +1,10 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Exchange = require('../models/Exchange');
+const {
+  notifyOwnerOrderPlaced,
+  notifyOwnerOrderCancelled,
+} = require('../utils/ownerNotificationEmail');
 
 // @desc    Create new order (from website checkout or admin)
 // @route   POST /api/orders
@@ -119,6 +123,8 @@ const createOrder = async (req, res) => {
       updatedExchange = await appliedExchange.save();
     }
 
+    notifyOwnerOrderPlaced(order, { exchange: updatedExchange }).catch(() => {});
+
     res.status(201).json({
       success: true,
       data: order,
@@ -205,6 +211,11 @@ const updateOrderStatus = async (req, res) => {
     if (paymentStatus) order.paymentStatus = paymentStatus;
 
     const updatedOrder = await order.save();
+
+    notifyOwnerOrderCancelled(updatedOrder, {
+      reason,
+      exchange: createdExchange,
+    }).catch(() => {});
 
     res.json({
       success: true,
@@ -338,6 +349,11 @@ const cancelOrder = async (req, res) => {
     }
 
     const updatedOrder = await order.save();
+
+    notifyOwnerOrderCancelled(updatedOrder, {
+      reason,
+      exchange: createdExchange,
+    }).catch(() => {});
 
     res.json({
       success: true,
