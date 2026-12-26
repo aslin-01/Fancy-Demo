@@ -1,5 +1,11 @@
-export const API_BASE = 'http://localhost:5000/api';
-export const STORE_URL = 'http://localhost:3000';
+const rawApiBase =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV
+    ? 'http://localhost:5000/api'
+    : 'https://ecommerce-bibin-1.onrender.com/api');
+
+export const API_BASE = rawApiBase.replace(/\/+$/, '');
+export const STORE_URL = import.meta.env.VITE_STORE_URL || 'http://localhost:3000';
 
 const getHeaders = () => {
   const token = sessionStorage.getItem('cf_admin_token');
