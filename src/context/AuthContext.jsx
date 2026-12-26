@@ -52,18 +52,58 @@ export const AuthProvider = ({ children }) => {
       api.checkHealth().then((isOnline) => setBackendOnline(isOnline));
     }, 15000);
 
-    // If token exists, verify validity against backend
+    // If token exists, verify validity and sync latest user permissions from backend
     if (token) {
       api.getProfile()
         .then((res) => {
-          if (!res || !res.success) {
+          if (!res || !res.success || res.data?.status === 'Suspended') {
             logout();
+            return;
+          }
+          if (res.data) {
+            setUser((prev) => {
+              const merged = {
+                ...(prev || {}),
+                ...res.data,
+                token: prev?.token || token,
+              };
+              sessionStorage.setItem('cf_admin_user', JSON.stringify(merged));
+              return merged;
+            });
           }
         })
         .catch(() => {
           logout();
         });
     }
+
+    const handleUserAccessUpdated = (event) => {
+      const updated = event?.detail;
+      if (!updated) return;
+      setUser((prev) => {
+        if (!prev) return prev;
+        const sameId = updated.id && prev._id && String(updated.id) === String(prev._id);
+        const sameEmail =
+          updated.email && prev.email && updated.email.toLowerCase() === prev.email.toLowerCase();
+        if (!sameId && !sameEmail) return prev;
+        if (updated.status === 'Suspended') {
+          setTimeout(() => logout(), 0);
+          return prev;
+        }
+        const merged = {
+          ...prev,
+          name: updated.name ?? prev.name,
+          role: updated.role ?? prev.role,
+          allowedPages: Array.isArray(updated.allowedPages) ? updated.allowedPages : prev.allowedPages,
+          status: updated.status ?? prev.status,
+          canAccessWebsite:
+            updated.canAccessWebsite !== undefined ? updated.canAccessWebsite : prev.canAccessWebsite,
+        };
+        sessionStorage.setItem('cf_admin_user', JSON.stringify(merged));
+        return merged;
+      });
+    };
+    window.addEventListener('cf_admin_user_updated', handleUserAccessUpdated);
 
     // Auto-logout when any API call returns 401 Unauthorized
     const handleUnauthorized = () => {
@@ -106,6 +146,7 @@ export const AuthProvider = ({ children }) => {
     return () => {
       clearInterval(interval);
       window.removeEventListener('auth:unauthorized', handleUnauthorized);
+      window.removeEventListener('cf_admin_user_updated', handleUserAccessUpdated);
       if (channel) channel.close();
     };
   }, [token, logout]);

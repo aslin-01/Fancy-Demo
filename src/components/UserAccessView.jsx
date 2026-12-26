@@ -202,31 +202,42 @@ export function UserAccessView() {
     }
 
     if (editingUser) {
-      const updated = users.map((u) =>
-        (u.id === editingUser.id || u.email.toLowerCase() === editingUser.email.toLowerCase())
-          ? {
-              ...u,
-              name: cleanName,
-              email: cleanEmail,
-              phone: formData.phone.trim(),
-              role: formData.role,
-              allowedPages: formData.allowedPages,
-              status: formData.status,
-              canAccessWebsite: formData.canAccessWebsite,
-            }
-          : u
-      );
-      saveUsers(updated);
-
-      if (editingUser.id && !editingUser.id.startsWith('auth-')) {
-        api.updateUserAccess(editingUser.id, {
+      try {
+        const payload = {
           name: cleanName,
+          email: cleanEmail,
           phone: formData.phone.trim(),
           role: formData.role,
           allowedPages: formData.allowedPages,
           status: formData.status,
           canAccessWebsite: formData.canAccessWebsite,
-        }).catch(() => {});
+        };
+
+        let targetId = editingUser.id;
+        if (!targetId || String(targetId).startsWith('auth-')) {
+          const latest = await api.getAuthorizedUsers().catch(() => null);
+          const match = (latest?.data || []).find(
+            (u) => (u.email || '').toLowerCase() === (editingUser.email || '').toLowerCase()
+          );
+          if (match?.id) targetId = match.id;
+        }
+
+        let savedUser = { ...editingUser, ...payload };
+        if (targetId && !String(targetId).startsWith('auth-')) {
+          const res = await api.updateUserAccess(targetId, payload);
+          if (res?.data) savedUser = res.data;
+        }
+
+        const updated = users.map((u) =>
+          (u.id === editingUser.id || u.email.toLowerCase() === editingUser.email.toLowerCase())
+            ? savedUser
+            : u
+        );
+        saveUsers(updated);
+        window.dispatchEvent(new CustomEvent('cf_admin_user_updated', { detail: savedUser }));
+      } catch (err) {
+        alert(err?.message || 'Failed to update user access.');
+        return;
       }
     } else {
       const alreadyExists = users.some((u) => u.email.toLowerCase() === cleanEmail);
@@ -235,8 +246,7 @@ export function UserAccessView() {
         return;
       }
 
-      const newUser = {
-        id: `auth-${Date.now()}`,
+      const payload = {
         name: cleanName,
         email: cleanEmail,
         phone: formData.phone.trim(),
@@ -244,11 +254,20 @@ export function UserAccessView() {
         allowedPages: formData.allowedPages,
         status: formData.status,
         canAccessWebsite: formData.canAccessWebsite,
-        joinedDate: new Date().toISOString().substring(0, 10),
       };
 
-      saveUsers([newUser, ...users]);
-      api.createAuthorizedUser(newUser).catch(() => {});
+      try {
+        const res = await api.createAuthorizedUser(payload);
+        const createdUser = res?.data || {
+          id: `auth-${Date.now()}`,
+          ...payload,
+          joinedDate: new Date().toISOString().substring(0, 10),
+        };
+        saveUsers([createdUser, ...users]);
+      } catch (err) {
+        alert(err?.message || 'Failed to create user.');
+        return;
+      }
     }
 
     setViewMode('list');
@@ -256,7 +275,7 @@ export function UserAccessView() {
   };
 
   // Toggle user status (Active / Suspended)
-  const handleToggleAccess = (user) => {
+  const handleToggleAccess = async (user) => {
     const newStatus = user.status === 'Active' ? 'Suspended' : 'Active';
     const newCanAccess = newStatus === 'Active';
 
@@ -273,11 +292,18 @@ export function UserAccessView() {
 
     saveUsers(updated);
 
-    if (user.id && !user.id.startsWith('auth-')) {
-      api.updateUserAccess(user.id, {
-        status: newStatus,
-        canAccessWebsite: newCanAccess,
-      }).catch(() => {});
+    if (user.id && !String(user.id).startsWith('auth-')) {
+      try {
+        const res = await api.updateUserAccess(user.id, {
+          status: newStatus,
+          canAccessWebsite: newCanAccess,
+        });
+        if (res?.data) {
+          window.dispatchEvent(new CustomEvent('cf_admin_user_updated', { detail: res.data }));
+        }
+      } catch (err) {
+        alert(err?.message || 'Failed to update user status.');
+      }
     }
   };
 
