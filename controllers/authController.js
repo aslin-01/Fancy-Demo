@@ -412,17 +412,31 @@ const createAuthorizedUser = async (req, res) => {
 // @access  Public / Admin
 const updateUserAccess = async (req, res) => {
   try {
-    const { name, phone, role, status, canAccessWebsite, allowedPages } = req.body;
+    const { name, email, phone, role, status, canAccessWebsite, allowedPages } = req.body;
     const user = await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    if (name) user.name = name;
+    if (email !== undefined) {
+      const trimmedEmail = String(email).toLowerCase().trim();
+      if (trimmedEmail && trimmedEmail !== user.email) {
+        const duplicate = await User.findOne({ email: trimmedEmail, _id: { $ne: user._id } });
+        if (duplicate) {
+          return res.status(400).json({
+            success: false,
+            message: `Another user with email "${trimmedEmail}" already exists.`,
+          });
+        }
+        user.email = trimmedEmail;
+      }
+    }
+
+    if (name !== undefined && String(name).trim()) user.name = String(name).trim();
     if (phone !== undefined) user.phone = phone;
-    if (role) user.role = role;
-    if (status) user.status = status;
+    if (role !== undefined && String(role).trim()) user.role = String(role).trim();
+    if (status !== undefined) user.status = status;
     if (canAccessWebsite !== undefined) user.canAccessWebsite = canAccessWebsite;
     if (allowedPages !== undefined) user.allowedPages = allowedPages;
 
@@ -430,7 +444,17 @@ const updateUserAccess = async (req, res) => {
 
     res.json({
       success: true,
-      data: user,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        role: user.role || 'Staff',
+        status: user.status || 'Active',
+        canAccessWebsite: user.canAccessWebsite !== false,
+        allowedPages: Array.isArray(user.allowedPages) ? user.allowedPages : [],
+        joinedDate: user.createdAt ? user.createdAt.toISOString().substring(0, 10) : '2026-10-24',
+      },
       message: `User access updated successfully.`,
     });
   } catch (error) {
