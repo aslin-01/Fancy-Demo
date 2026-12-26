@@ -2,7 +2,7 @@ const rawApiBase =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? 'http://localhost:5000/api'
-    : 'https://ecommerce-bibin-1.onrender.com/api');
+    : 'https://api.cfhandlooms.com/api');
 
 export const API_BASE = rawApiBase.replace(/\/+$/, '');
 export const STORE_URL = import.meta.env.VITE_STORE_URL || 'http://localhost:3000';
