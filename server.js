@@ -34,13 +34,16 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Middlewares
-app.use(compression({ threshold: 1024 }));
-app.use(cors({
+const corsOptions = {
   origin: (origin, callback) => callback(null, origin || true),
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  optionsSuccessStatus: 204,
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({
   limit: '50mb',
   verify: (req, _res, buf) => {
