@@ -57,7 +57,15 @@ if (process.env.NODE_ENV !== 'production') {
   }));
 }
 
-// Health check endpoint
+// Root & health check endpoints
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    service: 'CF Handlooms E-Commerce Backend API',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   const isDbConnected = mongoose.connection.readyState === 1;
   res.json({
