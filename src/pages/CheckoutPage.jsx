@@ -23,6 +23,7 @@ import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { PaymentGatewayModal } from "@/components/checkout/PaymentGatewayModal";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { getRazorpayConfig, openRazorpayCheckout } from "@/lib/razorpay";
+import { API_BASE } from "@/lib/api";
 import { theme } from "@/theme";
 
 export function CheckoutPage() {
@@ -231,7 +232,7 @@ export function CheckoutPage() {
       if (customerToken) {
         headers.Authorization = `Bearer ${customerToken}`;
       }
-      const response = await fetch("http://localhost:5000/api/orders", {
+      const response = await fetch(`${API_BASE}/orders`, {
         method: "POST",
         credentials: "include",
         headers,
@@ -317,7 +318,7 @@ export function CheckoutPage() {
         sku: l.product.sku,
       }));
 
-      const createRes = await fetch("http://localhost:5000/api/payments/create-order", {
+      const createRes = await fetch(`${API_BASE}/payments/create-order`, {
         method: "POST",
         credentials: "include",
         headers,
@@ -349,7 +350,7 @@ export function CheckoutPage() {
         methodHint: payment,
       });
 
-      const verifyRes = await fetch("http://localhost:5000/api/payments/verify", {
+      const verifyRes = await fetch(`${API_BASE}/payments/verify`, {
         method: "POST",
         credentials: "include",
         headers,

@@ -40,6 +40,7 @@ import { normalizeOrderStatus } from "@/components/orders/OrderTracker";
 import { useStore } from "@/lib/store";
 import { CustomerAuthGate } from "@/components/auth/CustomerAuthGate";
 import { getRazorpayConfig, openRazorpayCheckout } from "@/lib/razorpay";
+import { API_BASE } from "@/lib/api";
 import { theme } from "@/theme";
 
 function formatDateTime(iso) {
@@ -274,7 +275,7 @@ function ExchangeDetailView({ exchangeId }) {
         const exchangeIdentifier = exchange.requestNumber || exchange._id;
         const replacementProductId = pickedProduct._id || pickedProduct.id;
 
-        const createRes = await fetch("http://localhost:5000/api/payments/create-exchange-order", {
+        const createRes = await fetch(`${API_BASE}/payments/create-exchange-order`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -306,7 +307,7 @@ function ExchangeDetailView({ exchangeId }) {
           methodHint: payment,
         });
 
-        const verifyRes = await fetch("http://localhost:5000/api/payments/verify-exchange", {
+        const verifyRes = await fetch(`${API_BASE}/payments/verify-exchange`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
